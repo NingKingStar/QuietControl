@@ -85,6 +85,8 @@ try {
   await call('inspect_window',{window:w},true);
   const window=next.window;
   if(live) {
+    // A newly visible Character Map can still be creating its controls.
+    await delay(120);
     const {items,view}=await call('inspect_window',{window});
     const edit=at(items,'104'), select=at(items,'103');
     const value=rows=>rows.find(r=>r.id==='104').state.replace(/\r$/,'');
@@ -94,13 +96,15 @@ try {
       {action:'click',...select,expectName:'no action'}
     ]},true);
     await call('desktop_click',{window,...select,readback:true},true);
+    await call('desktop_type',{window,...edit,text:'line 1\nline 2'},true);
+    await call('desktop_type',{window,...edit,text:'x'.repeat(2049)},true);
     const checked=await call('inspect_window',{window});
     assert.equal(value(checked.items),'');
     const typed=unpack(await call('desktop_plan',{window,view:checked.view,steps:[
       {action:'type',...edit,text:'QuietControl 42'}],readback:true,resultsOnly:true}));
     assert.equal(value(typed),'QuietControl 42');
     assert.equal(value((await call('inspect_window',{window})).items),'QuietControl 42');
-    console.log('PASS Windows Character Map: replace and read text, Select blocked, zero screenshots');
+    console.log('PASS Character Map: replace and read text, Select/multiline/oversized input blocked, zero screenshots');
   }
   child.stdin.end();
   assert.equal((await done)[0],0);

@@ -2,7 +2,7 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
-**v0.6.1-preview 支持免登录临时桌面、暂停输入和批量核验。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
+**v0.6.2-preview 支持免登录临时桌面、暂停输入和批量核验。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
 
 | 适用情况 | MCP 服务 | 能力和限制 |
 | --- | --- | --- |
@@ -42,6 +42,8 @@
 
 动作传 `readback: true` 可合并一次回读，按 page.columns 解读 page.rows。dispatched 仅表示已发出，异步界面需再次核实。超时、状态变化或结果不明时不要直接重试。结束后调用 `desktop_stop`，确认 `desktop_status` 的 pid 为 0。直接使用 `--mcp-desktop` 时只开放练习窗口的八个工具，测试在关闭标准输入后结束。
 
+原生对话框在点击“确定”后可能立即关闭。自 v0.6.2 起，单步操作发出后如果窗口检查或回读失败，工具会让旧窗口标识失效，返回 MCP 错误并在正文中标明 `dispatched: true` 和 `verified: false`。请先检查 `desktop_status`，再用 `list_windows` 和 `inspect_window` 核实应用最终收到的值。不要重复点击。超时仍会中止实例。刚启动的程序可能还在创建窗口，等相关控件位置与状态稳定后再操作。
+
 ### 免登录桌面的批量操作
 
 `desktop_plan` 接受 1 至 8 步，只执行已获授权的动作。先取 `list_windows` 的 window，再取 `inspect_window` 返回的 view 和控件 xy。view 绑定当前窗口及最近读取的控件页，只能使用一次。下面是首次打开练习程序时的示例，使用时替换两个标识并核实坐标。
@@ -77,7 +79,12 @@ node .\test-desktop-plan.mjs --soak
 node .\test-interactive.mjs --charmap
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test-desktop-guards.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -CharacterMap
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -Workflows -CharacterMap -Rounds 5
 ~~~
+
+`-Workflows` 每轮启动三个独立实例。测试宿主使用项目里的 MCP 实现和隔离启动逻辑，分别打开 Windows 原生颜色、字体对话框和测试用订单窗口。对话框关闭后核对系统实际返回值。订单先故意填错数量，纠正后保存、清空并从 CSV 恢复，同时由测试端独立核对文件内容。`-CharacterMap` 另用编译好的 QuietDesktop.exe 在系统字符映射表中改稿，不点击选择和复制。测试不使用应用选择器。
+
+明细和临时文件在 `bin/workflows-*`。每行记录一项任务，`actionMs` 从识别到窗口算起，`coldMs` 从启动 MCP 算起，都截止到最终核验，包含等待界面稳定的时间。首轮在计时后采样进程工作集及累计 CPU 时间。测试不调用模型。精确值不符时会报告失败，包括系统按整像素返回近似字号的情况。桌面状态变化也会使验证失败。用户操作会影响采样，脚本另行报告前台窗口和焦点是否命中过测试进程。有限频率的采样无法排除短暂变化。
 
 本机测试使用 Windows 11 x64 的练习程序。每组预热 3 轮，在同一实例中交替进行两种调用方式，每种计时 30 轮。两种方式都核实了输入框全文和计数。以下结果来自 `--bench --results-only`，不含模型推理、网络、首次启动和截图。速度会随机器和应用变化。
 

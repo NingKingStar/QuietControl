@@ -136,16 +136,21 @@ internal sealed partial class Mcp {
                 break;
             default: throw new ArgumentException("临时桌面不支持此操作。");
         }
-        desktop.CheckInput(target);
-        if(readback) {
-            try {
-                var page=DesktopPage(target,control,0,true);
-                desktop.CheckInput(target);
-                return Message(json.Serialize(new {dispatched=true,page}),false);
-            }
-            catch(TimeoutException) { throw; }
-            catch(Exception e) { return Message(json.Serialize(new {dispatched=true,readbackError=e.Message}),false); }
+        // OK in a native dialog often destroys the window synchronously. A
+        // failed postcondition must not be mistaken for an unsent click.
+        try {
+            desktop.CheckInput(target);
+            if(!readback) return Message(json.Serialize(new {dispatched=true}),false);
+            var page=DesktopPage(target,control,0,true);
+            desktop.CheckInput(target);
+            return Message(json.Serialize(new {dispatched=true,page}),false);
         }
-        return Message(json.Serialize(new {dispatched=true}),false);
+        catch(TimeoutException) { throw; }
+        catch(Exception e) {
+            lastDesktopPage=null;
+            windows.Clear();
+            return Message(json.Serialize(new {dispatched=true,verified=false,readbackError=e.Message,
+                hint="动作已发出，结果尚未核实。请用 list_windows 重新列出窗口并核对结果，勿重复操作。"}),true);
+        }
     }
 }

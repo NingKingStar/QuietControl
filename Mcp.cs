@@ -111,7 +111,7 @@ internal sealed partial class Mcp {
         switch(Field(request,"method")) {
             case "initialize":
                 object toolCaps=desktopMode=="interactive"?(object)new {listChanged=true}:new {};
-                result=new {protocolVersion="2025-06-18",capabilities=new {tools=toolCaps},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.1-preview"}}; break;
+                result=new {protocolVersion="2025-06-18",capabilities=new {tools=toolCaps},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.2-preview"}}; break;
             case "ping": result=new {}; break;
             case "tools/list": result=new {tools=desktopMode!=null?DesktopTools():childMode?ChildTools():Tools()}; break;
             case "tools/call":
