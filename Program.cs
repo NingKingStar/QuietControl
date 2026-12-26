@@ -4,6 +4,12 @@ using System.Runtime.InteropServices;
 internal static class Program {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [STAThread] static int Main(string[] args) {
+        if(args.Length==1 && args[0]=="--viewer") {
+            try {
+                SetProcessDpiAwarenessContext(new IntPtr(-4));
+                return DesktopViewer.Run();
+            } catch(Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+        }
 #if DESKTOP_SERVER
         // A client may supply only the executable. Never fall through to
         // the interactive UIA demo or open a different service on a typo.

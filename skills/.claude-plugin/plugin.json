@@ -1,6 +1,6 @@
 {
   "name": "quiet-control",
-  "version": "0.6.4-preview",
+  "version": "0.7.0-preview",
   "description": "QuietControl 在 Windows 临时桌面中操作应用并核对结果。自选程序需用户授权，截图和界面内容可能传给模型。",
   "author": {
     "name": "NingKingStar"

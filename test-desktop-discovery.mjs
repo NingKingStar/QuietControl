@@ -101,4 +101,5 @@ async function verify(lazy,launch=args) {
 const advertisedVersion=await verify(false);
 await verify(true);
 // Older binaries show the UIA demo on unknown commands. Do not probe those.
-if (advertisedVersion==='0.6.4-preview') await verify(false,[]);
+const [major,minor,patch]=advertisedVersion.split('-')[0].split('.').map(Number);
+if (major>0 || (major===0 && (minor>6 || (minor===6 && patch>=4)))) await verify(false,[]);

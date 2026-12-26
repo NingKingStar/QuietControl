@@ -4,6 +4,7 @@ using System.Windows.Forms;
 
 // Created on the user's ordinary STA desktop, separate from the test worker.
 internal sealed class DesktopPanel : Form {
+    internal event Action<bool> PauseChanged;
     internal volatile string ApprovedPath;
     internal volatile bool Stopped;
     internal volatile string Status;
@@ -74,6 +75,16 @@ internal sealed class DesktopPanel : Form {
         inputState.Padding=new Padding(12,0,12,0);
         inputState.BackColor=Color.FromArgb(239,245,252);
         AddButton(stop,"取消",306,394,106,false);
+        var watch=new Button { Name="watch",AccessibleName="查看操作过程" };
+        AddButton(watch,"查看操作过程",24,394,146,false);
+        watch.Click+=(s,e)=>{
+            try {
+                var info=new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath,"--viewer"){
+                    UseShellExecute=false,CreateNoWindow=true
+                };
+                using(var process=System.Diagnostics.Process.Start(info)) {}
+            } catch(Exception) { state.Text="查看器未启动。可稍后重试，不影响当前任务。"; }
+        };
         AddButton(start,"授权并启动测试",422,394,158,true);
         AddButton(pause,"暂停输入",306,394,158,true);
         pause.Visible=false;
@@ -152,6 +163,7 @@ internal sealed class DesktopPanel : Form {
         System.Threading.Interlocked.Increment(ref PauseRevision);
 #pragma warning restore 0420
         if(!hold) Paused=false;
+        if(PauseChanged!=null) PauseChanged(hold);
         pause.Text=hold ? "恢复输入" : "暂停输入";
         title.Text=hold ? "AI 输入已暂停" : "已授权临时实例";
         inputState.BackColor=hold ? Color.FromArgb(255,238,212) : Color.FromArgb(239,245,252);

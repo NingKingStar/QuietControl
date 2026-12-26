@@ -4,13 +4,14 @@
 param(
     [Parameter(ParameterSetName='Check')][switch]$Check,
     [Parameter(ParameterSetName='Demo',Mandatory)][switch]$Demo,
+    [Parameter(ParameterSetName='Viewer',Mandatory)][switch]$Viewer,
     [Parameter(ParameterSetName='Session',Mandatory)][switch]$Session,
     [Parameter(ParameterSetName='Run',Mandatory)][scriptblock]$Run,
     [Parameter(ParameterSetName='Session')][Parameter(ParameterSetName='Run')]
     [switch]$AllowPickerAndClose
 )
 $ErrorActionPreference = 'Stop'
-$expectedHash = '8E3B5CB0DDF549B480B1668B96DDC373B3BC8DEAABE85964DB7071CB6AD1D474'
+$expectedHash = '9AD07E079AD445692F83E854F01861744E7B9A57B8186B9CFA85C20DB9928C4C'
 $exe = [IO.Path]::Combine($PSScriptRoot, 'QuietDesktop.exe')
 if (![Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Platform -ne 'Win32NT') {
     throw 'This skill requires a local Windows x64 desktop.'
@@ -18,6 +19,15 @@ if (![Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Platform
 if (!(Test-Path -LiteralPath $exe -PathType Leaf) -or
     (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash -cne $expectedHash) {
     throw 'Missing or mismatched QuietDesktop.exe. Restore the complete skill from a trusted source.'
+}
+
+if ($Viewer) {
+    $info = [Diagnostics.ProcessStartInfo]::new($exe, '--viewer')
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $viewerProcess = [Diagnostics.Process]::Start($info)
+    $viewerProcess.Dispose()
+    return
 }
 
 $utf8 = [Text.UTF8Encoding]::new($false, $true)

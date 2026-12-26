@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
+import {randomUUID} from 'node:crypto';
 import {appendFileSync,copyFileSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
@@ -22,6 +23,7 @@ const script=join(skill,'scripts','QuietDesktop.ps1');
 const ps=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
 const flags=['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass'];
 const options={cwd:temp,windowsHide:true,env:{
+  QUIETCONTROL_WATCH_TEST:randomUUID().replaceAll('-',''),
   SystemRoot:process.env.SystemRoot,WINDIR:process.env.SystemRoot,PATH:join(process.env.SystemRoot,'System32'),
   HOME:temp,USERPROFILE:temp,APPDATA:temp,LOCALAPPDATA:temp,TEMP:temp,TMP:temp
 }};
@@ -34,7 +36,7 @@ function run(args,extraEnv={},fail=false) {
 }
 
 function unpack() {
-  const files=['SKILL.md','references/usage.md','scripts/QuietDesktop.exe','scripts/QuietDesktop.ps1'];
+  const files=['SKILL.md','references/usage.md','scripts/QuietDesktop.exe','scripts/QuietDesktop.ps1','Viewer.cmd'];
   // Extract only the expected files, then compare all bytes before executing anything.
   run(['-Command',`
     $ErrorActionPreference='Stop'

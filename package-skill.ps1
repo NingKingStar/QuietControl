@@ -17,7 +17,7 @@ $stage = Join-Path $out 'quiet-desktop'
 $archive = Join-Path $out "QuietControl-Skill-$($manifest.version)-win-x64.zip"
 $exe = 'scripts/QuietDesktop.exe'
 $launcher = 'scripts/QuietDesktop.ps1'
-$files = @('SKILL.md', 'references/usage.md', $exe, $launcher)
+$files = @('SKILL.md', 'references/usage.md', $exe, $launcher, 'Viewer.cmd')
 
 if ($RefreshFromBuild) {
     & "$PSScriptRoot\build.ps1" -OutputDirectory "$out\build"

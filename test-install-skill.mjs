@@ -14,7 +14,7 @@ assert.equal(realpathSync(bin),bin,'refusing a linked bin directory');
 const temp=mkdtempSync(join(bin,'install 用户 [A&B] '));
 const repo=join(temp,'checkout');
 const source=join(repo,'skills','quiet-desktop');
-const files=['SKILL.md','references/usage.md','scripts/QuietDesktop.exe','scripts/QuietDesktop.ps1'];
+const files=['SKILL.md','references/usage.md','scripts/QuietDesktop.exe','scripts/QuietDesktop.ps1','Viewer.cmd'];
 const system=process.env.SystemRoot;
 const ps=join(system,'System32','WindowsPowerShell','v1.0','powershell.exe');
 

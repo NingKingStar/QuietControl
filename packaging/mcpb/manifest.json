@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "quiet-desktop",
   "display_name": "QuietControl 后台界面验证",
-  "version": "0.6.4-preview",
+  "version": "0.7.0-preview",
   "description": "在独立桌面验证 Windows x64 应用，需 .NET Framework 4.8。自选程序须由用户授权，窗口内容和截图可能发给模型。",
   "author": { "name": "NingKingStar" },
   "compatibility": { "platforms": ["win32"] },

@@ -303,7 +303,13 @@ internal sealed class DesktopControl {
                 if(bitmap.GetPixel(x,y)!=first) return true;
         return false;
     }
-    internal byte[] Screenshot() {
+    internal byte[] Screenshot() { return Render(false); }
+    internal byte[] PreviewFrame() { return Render(true); }
+    // Keep model screenshots lossless. A local preview has its own smaller
+    // cache and must not make each step wait for a second PNG encode.
+    static readonly Lazy<ImageCodecInfo> jpeg=new Lazy<ImageCodecInfo>(()=>
+        Array.Find(ImageCodecInfo.GetImageEncoders(),c=>c.FormatID==ImageFormat.Jpeg.Guid));
+    byte[] Render(bool preview) {
         Check(root);
         var size=Client(root);
         Need((long)size.Width*size.Height<=4000000,"窗口过大，请缩小窗口后重试。");
@@ -320,7 +326,13 @@ internal sealed class DesktopControl {
             Check(root);
             Need(size==Client(root),"截图时窗口大小改变。");
             if(!HasContent(bitmap)) return null;
-            bitmap.Save(stream,ImageFormat.Png);
+            if(preview) {
+                using(var settings=new EncoderParameters(1)) {
+                    settings.Param[0]=new EncoderParameter(System.Drawing.Imaging.Encoder.Quality,90L);
+                    bitmap.Save(stream,jpeg.Value,settings);
+                }
+                if(stream.Length>WatchBus.MaxFrameBytes) return null;
+            } else bitmap.Save(stream,ImageFormat.Png);
             Need(stream.Length<=5*1024*1024,"PNG 超出大小限制。");
             return stream.ToArray();
         }

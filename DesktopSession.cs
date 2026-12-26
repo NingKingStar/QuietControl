@@ -11,14 +11,17 @@ internal sealed class DesktopSession : IDisposable {
     readonly Thread worker;
     DesktopPanel panel;
     internal readonly LocalDesktop Space;
+    internal readonly DesktopWatch Watch;
     internal bool Stopped { get { return requests.IsAddingCompleted; } }
 
     internal DesktopSession(string mode) {
+        Watch=new DesktopWatch(mode);
         if(mode=="pick") {
             var shown=new TaskCompletionSource<bool>();
             var ui=new Thread(()=>{
                 try {
                     using(panel=new DesktopPanel()) {
+                        panel.PauseChanged+=hold=>Watch.Add(hold ? "pause" : "resume",hold ? "已暂停" : "已恢复");
                         panel.Shown+=(s,e)=>shown.TrySetResult(true);
                         panel.FormClosed+=(s,e)=>requests.CompleteAdding();
                         Application.Run(panel);
@@ -34,7 +37,10 @@ internal sealed class DesktopSession : IDisposable {
         worker=new Thread(()=>{
             try {
                 foreach(var work in requests.GetConsumingEnumerable()) work();
-            } finally { Space.StopProcess(); }
+            } finally {
+                Space.StopProcess();
+                Watch.Add("stop","已结束");
+            }
         }) { IsBackground=true };
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();

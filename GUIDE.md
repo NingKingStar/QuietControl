@@ -82,7 +82,7 @@ gemini mcp list
 
 使用 [Skills CLI](https://github.com/vercel-labs/skills) 的客户端可直接向安装器提供仓库地址，例如 `npx skills add NingKingStar/QuietControl`。只选择当前客户端和需要的范围。私有仓库无法由安装器读取时，可先用自己的 Git 权限正常克隆，再从本地目录安装。
 
-让当前 AI 安装本仓库唯一的技能。支持从 Git 仓库发现技能的客户端可以直接安装完整的 `skills/quiet-desktop` 目录。普通克隆也可在根目录用 Windows PowerShell 运行 `.\install.ps1`。两种方式选一个即可。安装脚本先检查运行程序和空闲状态，再把四个文件复制到当前用户的技能目录。已有相同副本时复用，有差异则保留原文件并报告冲突。
+让当前 AI 安装本仓库唯一的技能。支持从 Git 仓库发现技能的客户端可以直接安装完整的 `skills/quiet-desktop` 目录。普通克隆也可在根目录用 Windows PowerShell 运行 `.\install.ps1`。两种方式选一个即可。安装脚本先检查运行程序和空闲状态，再把技能文件复制到当前用户的技能目录。已有相同副本时复用，有差异则保留原文件并报告冲突。
 
 脚本通过环境变量判断当前客户端。若客户端使用自定义目录，下面的参数供执行安装的 AI 排查。不要将相同技能安装到多个位置。
 
@@ -93,7 +93,7 @@ gemini mcp list
 | [Claude Code](https://code.claude.com/docs/en/skills) | `$CLAUDE_CONFIG_DIR/skills`，默认 `~/.claude/skills` | `-Client Claude` |
 | [OpenCode](https://opencode.ai/docs/skills/) | `$XDG_CONFIG_HOME/opencode/skills`，默认 `~/.config/opencode/skills` | `-Client OpenCode` |
 
-安装后目录内应有 `quiet-desktop/SKILL.md`、`references/usage.md`、`scripts/QuietDesktop.ps1` 和 `scripts/QuietDesktop.exe`。仅复制说明文件无法独立运行。客户端若不刷新技能，可新开对话。用“在 Windows 内置练习窗口填入审核样例 73，计数加一，截图核对后关闭练习”检查实际调用。安装脚本的自检仅能验证程序，客户端能发现技能、模型能选中并完成任务需要分别核实。
+安装后 `quiet-desktop` 目录内应有 `SKILL.md`、`Viewer.cmd`、`references/usage.md`、`scripts/QuietDesktop.ps1` 和 `scripts/QuietDesktop.exe`。仅复制说明文件无法独立运行。客户端若不刷新技能，可新开对话。用“在 Windows 内置练习窗口填入审核样例 73，计数加一，截图核对后关闭练习”检查实际调用。安装脚本的自检仅能验证程序，客户端能发现技能、模型能选中并完成任务需要分别核实。
 
 没有仓库读取权限时，可以由有权限的用户提供独立技能 ZIP。只安装可信副本，随附程序未做数字签名，启动时核对 SHA256。不要绕过系统和组织的执行策略。仅支持云端运行的客户端不能控制本机。
 
@@ -112,22 +112,43 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 
 ## 使用打包好的 MCP
 
-**v0.6.4-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
+**v0.7.0-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
 
 ## 选一个客户端接入
 
 | 使用场景 | 选择的文件 | 第一次使用 |
 | --- | --- | --- |
-| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.6.4-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
-| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.6.4-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
+| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.7.0-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
+| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.7.0-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
 | [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、Cursor、OpenCode v2、其他本地 MCP 客户端 | 同一份 Portable ZIP | 双击 `Setup.cmd`，选 3 至 7 生成当前机器的配置。按提示合并进原文件，保留其他服务。 |
-| Kettu | `QuietControl-Kettu-0.6.4-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
+| Kettu | `QuietControl-Kettu-0.7.0-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
 
 只需在客户端表单中手动添加时，名称填 `quiet-desktop`，类型选 `stdio`，命令选本机 `QuietDesktop.exe` 的绝对路径，参数分两项填 `--mcp-desktop` 和 `--interactive`。从本版起，省略**全部**参数也会进入交互待命。只传第一项会进入固定练习模式。请勿使用 `QuietControl.exe` 代替这个文件。
 
 自检通过表示本机服务可连接。请在目标客户端启用工具并新开对话，要求“只检查后台桌面状态”。新服务应列出 10 个工具，`desktop_status` 返回 `mode=idle`、`pid=0`。是否自动选择工具由客户端和模型决定。自选应用依然需要用户授权，且只支持一个进程。更多用法见[升级、移除与配置说明](packaging/portable/README.md)。
 
 **环境限制** 服务要在已登录的本机 Windows 交互会话运行。使用远程工作区时确认 MCP 进程实际启动的位置。只接受远程服务地址的客户端（如 [ChatGPT 网页版](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)）无法直接加载本地 EXE。本项目不开放网络端口。
+
+## 操作回看
+
+先打开查看器，再让 AI 操作应用。自选应用可在本机授权面板点「查看操作过程」。不同安装方式也可以单独打开窗口。
+
+![内置练习实测，选中第八步后可以查看拖动路径和执行结果](docs/operation-viewer.png)
+
+| 安装方式 | 打开方式 |
+| --- | --- |
+| 源码仓库 | 双击根目录的 `查看操作.cmd` |
+| 独立技能 | 双击技能目录的 `Viewer.cmd`，或用 Windows PowerShell 执行 `.\scripts\QuietDesktop.ps1 -Viewer` |
+| Portable | 双击 `Setup.cmd`，选 8 |
+| 仅有本机程序 | 在程序目录运行 `.\QuietDesktop.exe --viewer`，保留客户端原来的 MCP 启动参数 |
+
+查看器仅显示 v0.7.0-preview 起的 `quiet-desktop` 隔离任务。旧版服务要先更新并重连。网页测试、文件编辑、`quiet-control` 和 `quiet-child` 不出现在这里。窗口默认跟随最新操作，可按任务筛选。选中步骤后可用「上一步」「下一步」或「播放回放」。回放只浏览历史，暂停回放和关闭窗口都不会暂停 AI。要暂停输入请用自选应用授权面板。
+
+同一 Windows 用户和登录会话中的新版服务共享最近 160 条动作和最多 16 张画面，每张上限 1 MiB。筛选只影响显示。「清空记录」清除所有任务的查看器记录。最后一个查看器关闭后释放画面，所有相关服务和查看器退出后动作也会释放。短时运行的技能任务建议提前打开窗口。
+
+查看器按读取、截图、输入、点击和拖动等步骤更新，只采集目标窗口客户区。预览超时、画面无效或超出上限时可能仅有动作记录。查看器不保存文件，不额外发图给模型。动作记录不包含输入正文、窗口标题或文件路径，画面仍可能显示敏感内容。AI 主动调用截图工具时仍可获得原始 PNG。
+
+开发时可运行 `node .\test-viewer.mjs` 验证跨进程记录、隔离练习和清空行为。用 `.\test-viewer-render.ps1 -ImagePath <练习截图路径>` 在独立桌面验证回放控件，传入由内置练习生成的 640 × 400 客户区 PNG。该界面测试使用模拟步骤，只在测试目录下保存演示截图。
 
 ## 三种服务的区别
 
@@ -157,7 +178,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1 -OutputDirectory .\bin\check-pack
 node .\test-desktop-discovery.mjs .\bin\check-pack\quiet-control
 node .\test-desktop-portable.mjs .\bin\check-pack
-node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.6.4-preview-win-x64.mcpb
+node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.7.0-preview-win-x64.mcpb
 ~~~
 
 ### 已有服务或使用其他客户端

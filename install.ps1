@@ -47,7 +47,7 @@ $name = 'quiet-desktop'
 $dest = [IO.Path]::Combine($parent, $name)
 $source = Join-Path $PSScriptRoot 'skills\quiet-desktop'
 $files = [ordered]@{}
-foreach ($file in 'references\usage.md','scripts\QuietDesktop.ps1','scripts\QuietDesktop.exe','SKILL.md') {
+foreach ($file in 'references\usage.md','scripts\QuietDesktop.ps1','scripts\QuietDesktop.exe','Viewer.cmd','SKILL.md') {
     $files[$file] = Join-Path $source $file
 }
 $shared = Join-Path $profileRoot '.agents\skills\quiet-desktop'

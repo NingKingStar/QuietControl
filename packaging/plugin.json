@@ -2,6 +2,6 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "quiet-control",
   "displayName": "QuietControl 后台界面验证",
-  "version": "0.6.4-preview",
+  "version": "0.7.0-preview",
   "description": "Windows x64 桌面应用开发验收。提供 quiet-desktop 本地 MCP 和后台操作技能。自选应用须由用户授权，窗口内容及截图可能发送给所用模型。"
 }
