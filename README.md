@@ -2,7 +2,7 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
-**v0.6.2-preview 支持免登录临时桌面、暂停输入和批量核验。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
+**v0.6.3-preview 将临时桌面服务与后台验证技能打包。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
 
 | 适用情况 | MCP 服务 | 能力和限制 |
 | --- | --- | --- |
@@ -12,9 +12,35 @@
 
 ## 开发时优先在后台验收
 
-本仓库的 [AGENTS.md](AGENTS.md) 给开发助手提供了工具选择规则。支持项目指令的客户端可以直接接受日常任务，例如“检查练习窗口，输入 QuietControl 42，点击计数一次，拖动滑块直到通过，截图核实并清理”。验收其他程序时仍需核对实际构建产物，练习窗口的结果仅适用于练习本身。
+安装后，在启用了工具的新对话里直接说“把 Windows 设置页改好，点保存，重新打开看看设置还在不在”。开发助手可以在需要操作界面时自行选择后台工具。纯代码和单元测试直接用项目工具，网页用独立测试浏览器。自选程序仍由用户在本机选择并授权。
 
-本地开发版的 `quiet-desktop` 在 MCP 初始化时也会提供 `instructions`，不需要增加工具或每步重复发送。客户端决定是否采用这些建议。项目规则无法拦截其他软件的系统输入。若后台工具不可用，保留可完成的非界面检查，说明尚未验证的部分，不自动切换到用户桌面。
+### 新用户使用 Kettu
+
+1. 解压 `QuietControl-Kettu-0.6.3-preview-win-x64.zip` 到独立目录。已有源码的用户可在仓库根目录运行下面的打包命令，直接用输出的 `Plugin folder`。
+2. 在 Kettu 中请求“安装这个本地插件”，附上同时含 `plugin.json` 和 `QuietDesktop.exe` 的文件夹绝对路径。源码里的 `packaging` 只是模板。确认安装内容包含 `quiet-desktop` 服务和[同名技能](skills/quiet-desktop/SKILL.md)。插件只启动本地 MCP，无需修改各项目的说明文件。安装前请核实来源，程序以当前用户身份运行。
+3. 在目标项目新开对话。可先要求“在内置练习窗口输入一段文字并核对结果，结束后关闭练习”。验证自己的应用时请核对实际构建版本和进程。练习结果仅适用于练习窗口。
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
+~~~
+
+打包在独立目录编译，用明确的文件清单生成[插件目录](https://www.kettu.sh/docs/plugins/tools/)和 ZIP。只带临时桌面服务，无个人路径、密钥、项目专用规则或其他两种 MCP。可用 `-OutputDirectory` 指定新目录。执行 `node .\test-desktop-discovery.mjs "插件文件夹路径"` 可检查包里的配置、技能和实际 MCP 握手，无需打开图形窗口。
+
+### 已有服务或使用其他客户端
+
+已单独配置 `quiet-desktop` 的用户避免重复安装服务。更新程序后，在支持技能的客户端单独添加 `skills\quiet-desktop` 文件夹即可。只支持 MCP 的客户端可按下方快速上手配置。连接时会收到 `instructions`，只看工具列表也能从 `desktop_status` 的说明识别使用场景。升级后如客户端暂留了说明变更，请核对后启用该工具。
+
+若客户端读取项目的 `AGENTS.md`，还可从源码目录为指定项目添加相同的操作规则。已装技能的用户通常无需再写项目文件。以下三条命令分别预览、安装或更新、撤销。脚本不会注册 MCP，请先确保项目已启用服务。
+
+~~~powershell
+.\Set-QuietDesktopRules.ps1 -Project 'D:\Projects\MyApp' -WhatIf
+.\Set-QuietDesktopRules.ps1 -Project 'D:\Projects\MyApp'
+.\Set-QuietDesktopRules.ps1 -Project 'D:\Projects\MyApp' -Remove
+~~~
+
+脚本仅维护目标目录 `AGENTS.md` 中标注 QuietControl 的区块，保留原有 UTF-8 文本。检测到区块被手改、标记冲突、链接或不支持的编码时会停止。新建的文件若移除规则后为空也会删除。只在选定项目使用，避免把本仓库的开发和测试要求带到其他项目。
+
+客户端和模型决定是否采用建议。规则无法拦截其他工具发出的系统输入。后台工具不可用时，应继续无界面检查、说明未验证项，禁止自动切换到主桌面。
 
 新版 `desktop_status` 提供 `mode`。空闲时为 `idle`，启动后为 `demo`、`charmap` 或 `pick`。请同时核实 `ready`、`isolated`、`paused` 和 `pid`，单靠模式和进程号无法证明运行的是预期版本。旧服务可能缺少该字段。
 
@@ -93,6 +119,7 @@ type 只写入已识别的普通编辑框并核验全文。click 要求原生按
 node .\test-desktop.mjs --bench
 node .\test-desktop.mjs --bench --readback
 node .\test-desktop-discovery.mjs
+node .\test-desktop-rules.mjs
 node .\test-desktop-plan.mjs --bench
 node .\test-desktop-plan.mjs --bench --results-only
 node .\test-desktop-plan.mjs --soak

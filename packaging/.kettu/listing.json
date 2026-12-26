@@ -1,0 +1,15 @@
+{
+  "language": "zh-CN",
+  "name": "QuietControl 后台界面验证",
+  "description": "让 AI 在独立桌面测试 Windows 软件，尽量避免抢占鼠标和焦点。",
+  "locales": {
+    "en": {
+      "name": "QuietControl for Windows",
+      "description": "Test Windows apps on a separate desktop with local MCP."
+    }
+  },
+  "examples": {
+    "zh-CN": ["检查刚编译的 Windows 应用，验证保存按钮并截图。"],
+    "en": ["Check the Save button in my Windows app and capture its window."]
+  }
+}
