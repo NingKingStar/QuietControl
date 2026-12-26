@@ -135,7 +135,7 @@ try {
   assert.equal(init.serverInfo.name,'quiet-desktop');
   send({method:'notifications/initialized'});
   const tools=(await rpc('tools/list')).tools.map(t=>t.name).sort();
-  assert.deepEqual(tools,['desktop_click','desktop_drag','desktop_screenshot','desktop_status','desktop_type','inspect_window','list_windows']);
+  assert.deepEqual(tools,['desktop_click','desktop_drag','desktop_plan','desktop_screenshot','desktop_status','desktop_type','inspect_window','list_windows']);
   const status=await until(()=>call('desktop_status'),s=>s.ready===true,'desktop never ready');
   assert.equal(status.isolated,true);
   assert(Number.isSafeInteger(status.pid) && status.pid>0 && status.pid!==server.pid);

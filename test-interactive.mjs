@@ -56,7 +56,7 @@ try {
   assert.equal(info.serverInfo.name,'quiet-desktop');
   child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
   const tools=(await rpc('tools/list')).tools;
-  assert.equal(tools.length,9);
+  assert.equal(tools.length,10);
   assert.equal((await call('desktop_status')).pid,0);
   await call('list_windows',{},true);
   await call('desktop_start',{mode:'demo',path:'forbidden.exe'},true);
@@ -64,11 +64,17 @@ try {
   const demo=await start('demo');
   const w=demo.window;
   await call('desktop_start',{mode:'demo'},true);
-  const {items}=await call('inspect_window',{window:w});
-  await call('desktop_type',{window:w,...at(items,'input'),text:'QuietControl 42'});
-  await call('desktop_click',{window:w,...at(items,'counter')});
-  const pass=unpack(await call('desktop_drag',{window:w,x:120,y:285,endX:475,endY:285,readback:true}));
+  const {items,view}=await call('inspect_window',{window:w});
+  const plan=await call('desktop_plan',{window:w,view,steps:[
+    {action:'type',...at(items,'input'),text:'QuietControl 42'},
+    {action:'click',...at(items,'counter'),expectName:'已点击 1 次'},
+    {action:'drag',x:120,y:285,endX:475,endY:285,expectName:'PASS'}
+  ],readback:true,resultsOnly:true});
+  assert(plan.ok && plan.completed===3 && plan.attempted===3 && plan.page.partial,JSON.stringify(plan));
+  const pass=unpack(plan);
   assert(pass.some(row=>row.name==='PASS'));
+  assert(pass.some(row=>row.name==='已点击 1 次'));
+  assert(pass.some(row=>row.state==='QuietControl 42'));
   await call('desktop_stop');
   await checkGone(demo.pid);
   assert.equal((await call('desktop_status')).ready,false);
@@ -79,14 +85,21 @@ try {
   await call('inspect_window',{window:w},true);
   const window=next.window;
   if(live) {
-    const {items}=await call('inspect_window',{window});
+    const {items,view}=await call('inspect_window',{window});
     const edit=at(items,'104'), select=at(items,'103');
     const value=rows=>rows.find(r=>r.id==='104').state.replace(/\r$/,'');
     assert.equal(value(items),'');
+    await call('desktop_plan',{window,view,steps:[
+      {action:'type',...edit,text:'should not be written'},
+      {action:'click',...select,expectName:'no action'}
+    ]},true);
     await call('desktop_click',{window,...select,readback:true},true);
-    assert.equal(value((await call('inspect_window',{window})).items),'');
-    const typed=unpack(await call('desktop_type',{window,...edit,text:'QuietControl 42',readback:true}));
+    const checked=await call('inspect_window',{window});
+    assert.equal(value(checked.items),'');
+    const typed=unpack(await call('desktop_plan',{window,view:checked.view,steps:[
+      {action:'type',...edit,text:'QuietControl 42'}],readback:true,resultsOnly:true}));
     assert.equal(value(typed),'QuietControl 42');
+    assert.equal(value((await call('inspect_window',{window})).items),'QuietControl 42');
     console.log('PASS Windows Character Map: replace and read text, Select blocked, zero screenshots');
   }
   child.stdin.end();

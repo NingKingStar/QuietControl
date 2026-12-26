@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 // Owns one disposable GUI process. The MCP thread is the only thread on
 // the private desktop. The authorization panel stays on the user's desktop.
-internal sealed class LocalDesktop {
+internal sealed partial class LocalDesktop {
     [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
     struct Startup {
         internal int size;
@@ -44,16 +44,16 @@ internal sealed class LocalDesktop {
     readonly DesktopPanel panel;
     IntPtr original,desk,job,process;
     [DllImport("user32.dll")] internal static extern uint GetClipboardSequenceNumber();
-    internal bool ClipboardChanged;
     internal bool CharacterMap {get;private set;}
     string name;
     bool attempted,unresponsive;
     internal int Pid { get; private set; }
     internal string Note { get; private set; }
 
-    internal LocalDesktop(string option,DesktopPanel ui) {
+    internal LocalDesktop(string option,DesktopPanel ui,Func<bool> cancelled) {
         mode=option;
         panel=ui;
+        stopped=cancelled;
         Note=panel==null?"等待创建临时桌面。":"等待用户在本机选择并批准程序。";
     }
     internal static void Require(bool condition,string reason) {
@@ -78,7 +78,7 @@ internal sealed class LocalDesktop {
         } finally { Marshal.FreeHGlobal(p); }
     }
     void CheckDesktop() {
-        Require(panel==null || !panel.Stopped,"本机用户已停止控制。");
+        Require(!stopped() && (panel==null || !panel.Stopped),"已停止控制。");
         Require(desk!=IntPtr.Zero && Input(original,true) && Input(desk,false)
             && NameOf(GetThreadDesktop(GetCurrentThreadId()))==name,
             "桌面已切换、锁定或无法核实，已暂停。");
@@ -176,6 +176,7 @@ internal sealed class LocalDesktop {
             owned=AssignProcessToJobObject(job,process);
             Win(owned,"无法限制测试进程，已取消");
             CheckDesktop();
+            StartObserving();
             Win(ResumeThread(info.thread)!=uint.MaxValue,"启动测试进程失败");
         } finally {
             if(!owned) TerminateProcess(info.process,1);
@@ -196,7 +197,11 @@ internal sealed class LocalDesktop {
             } catch(Exception e) { Note=e.Message; StopProcess(); }
         }
         if(process!=IntPtr.Zero) {
-            try { Check(); Note="临时桌面运行中，测试进程 "+Pid+"。"; }
+            try {
+                Check();
+                ObserveClipboard();
+                Note=PauseReason ?? ("临时桌面运行中，测试进程 "+Pid+"。");
+            }
             catch(Exception e) { Note=e.Message; if(panel!=null) panel.Status=Note; return false; }
         }
         if(panel!=null) panel.Status=Note;

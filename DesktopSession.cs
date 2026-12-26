@@ -24,13 +24,13 @@ internal sealed class DesktopSession : IDisposable {
                         Application.Run(panel);
                     }
                 } catch(Exception e) { shown.TrySetException(e); }
-                finally { requests.CompleteAdding(); }
+                finally { shown.TrySetCanceled(); requests.CompleteAdding(); }
             }) { IsBackground=true };
             ui.SetApartmentState(ApartmentState.STA);
             ui.Start();
             shown.Task.GetAwaiter().GetResult();
         }
-        Space=new LocalDesktop(mode,panel);
+        Space=new LocalDesktop(mode,panel,()=>Stopped);
         worker=new Thread(()=>{
             try {
                 foreach(var work in requests.GetConsumingEnumerable()) work();
@@ -45,7 +45,9 @@ internal sealed class DesktopSession : IDisposable {
         requests.Add(()=>{
             try {
                 if(Stopped) throw new InvalidOperationException("用户已停止测试。");
-                response.SetResult(action());
+                object result=action();
+                if(Stopped) throw new InvalidOperationException("操作已停止，结果不再有效。");
+                response.SetResult(result);
             } catch(Exception e) { response.TrySetException(e); }
         });
         if(Task.WaitAny(new Task[]{response.Task},12000)<0) {

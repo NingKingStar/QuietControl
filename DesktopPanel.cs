@@ -7,13 +7,15 @@ internal sealed class DesktopPanel : Form {
     internal volatile string ApprovedPath;
     internal volatile bool Stopped;
     internal volatile string Status;
+    internal volatile bool Paused;
+    internal volatile int PauseRevision;
 
     readonly TextBox path=new TextBox();
     readonly CheckBox consent=new CheckBox();
-    readonly Button browse=new Button(), start=new Button(), stop=new Button();
+    readonly Button browse=new Button(), start=new Button(), stop=new Button(), pause=new Button();
     readonly Timer poll=new Timer { Interval=250 };
     readonly ToolTip details=new ToolTip();
-    readonly Label state;
+    readonly Label title, subtitle, state, inputState;
     string picked;
     static readonly Color Ink=Color.FromArgb(25,44,68);
     static readonly Color Accent=Color.FromArgb(21,97,173);
@@ -41,9 +43,9 @@ internal sealed class DesktopPanel : Form {
         ForeColor=Ink;
         Font=new Font("Microsoft YaHei UI",10);
 
-        var title=Line("选择要交给 AI 测试的应用",24,18,556,34);
+        title=Line("选择要交给 AI 测试的应用",24,18,556,34);
         title.Font=new Font(Font.FontFamily,15,FontStyle.Bold);
-        Line("仅限本次测试。请选择你信任的本机 Windows 桌面程序。",24,55,556,27);
+        subtitle=Line("仅限本次测试。请选择你信任的本机 Windows 桌面程序。",24,55,556,27);
         path.SetBounds(24,100,438,28);
         path.AccessibleName="本次授权的程序路径";
         path.ReadOnly=true;
@@ -53,22 +55,29 @@ internal sealed class DesktopPanel : Form {
         AddButton(browse,"选择程序…",472,95,108,false);
         browse.Click+=Pick;
 
-        var note=Line("应用与当前桌面共享用户文件和配置。请勿打开敏感软件或有未保存内容的真实文档。单实例应用可能跳回当前桌面。\r\n停止测试、关闭此窗口或断开连接时，临时进程会结束，未保存的内容会丢失。",
-                      24,150,556,106);
+        var note=Line("临时实例共享你的文件、剪贴板和应用配置。单实例应用可能跳回当前桌面。请勿打开敏感软件或含未保存内容的文档。\r\n停止测试、关闭此窗口或断开连接会结束临时进程，未保存的内容会丢失。",
+                      24,145,556,100);
         note.Padding=new Padding(12,0,12,0);
         note.BackColor=Color.FromArgb(255,247,231);
         note.ForeColor=Color.FromArgb(109,64,6);
 
         consent.Text="我允许 AI 操作所选程序的临时实例，并接受上述风险";
-        consent.SetBounds(24,267,556,35);
+        consent.SetBounds(24,250,556,35);
         consent.Enabled=false;
         consent.CheckedChanged+=(s,e)=>start.Enabled=consent.Checked && ApprovedPath==null && !Stopped;
         Controls.Add(consent);
-        state=Line("等待你选择程序并确认。",24,307,556,68);
+        state=Line("等待你选择程序并确认。",24,286,556,46);
         state.ForeColor=Accent;
         state.AutoEllipsis=true;
+        // Separate local pause feedback from asynchronous worker messages.
+        inputState=Line("授权后可随时暂停 AI 输入，或停止整次测试。",24,336,556,48);
+        inputState.Padding=new Padding(12,0,12,0);
+        inputState.BackColor=Color.FromArgb(239,245,252);
         AddButton(stop,"取消",306,394,106,false);
         AddButton(start,"授权并启动测试",422,394,158,true);
+        AddButton(pause,"暂停输入",306,394,158,true);
+        pause.Visible=false;
+        pause.Click+=TogglePause;
         start.Enabled=false;
         CancelButton=stop;
         stop.Click+=(s,e)=>Close();
@@ -124,9 +133,32 @@ internal sealed class DesktopPanel : Form {
         start.Visible=false;
         stop.Left=ClientSize.Width-stop.Width-path.Left;
         stop.Text="停止测试";
+        stop.ForeColor=Color.FromArgb(157,42,40);
+        pause.Visible=true;
+        title.Text="已授权临时实例";
+        subtitle.Text="仅授权下面的程序。停止测试后，本次授权随即结束。";
+        inputState.Text="允许 AI 点击、拖动和输入文字。暂停后仍可读取界面。";
         state.Text="已授权。等待 AI 调用 desktop_status 启动测试。";
         ApprovedPath=picked;
         poll.Start();
+    }
+
+    void TogglePause(object sender,EventArgs args) {
+        if(Stopped || ApprovedPath==null) return;
+        bool hold=!Paused;
+        // The revision changes behind a closed gate on both transitions.
+        if(hold) Paused=true;
+#pragma warning disable 0420 // Interlocked provides a full fence for this volatile field.
+        System.Threading.Interlocked.Increment(ref PauseRevision);
+#pragma warning restore 0420
+        if(!hold) Paused=false;
+        pause.Text=hold ? "恢复输入" : "暂停输入";
+        title.Text=hold ? "AI 输入已暂停" : "已授权临时实例";
+        inputState.BackColor=hold ? Color.FromArgb(255,238,212) : Color.FromArgb(239,245,252);
+        inputState.ForeColor=hold ? Color.FromArgb(115,56,0) : Ink;
+        inputState.Text=hold
+            ? "点击、拖动和文字输入已暂停，AI 仍可读取界面。\r\n恢复后，AI 需要重新读取界面才能继续操作。"
+            : "已恢复输入。AI 需要重新读取界面才能继续操作。";
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e) {
