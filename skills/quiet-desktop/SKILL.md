@@ -1,11 +1,11 @@
 ---
 name: quiet-desktop
-description: 开发或调试 Windows 桌面软件，需要运行看看、截图验收、点击保存、填表、拖动或回读实际结果时优先使用，保持用户鼠标和焦点可用。Use for Windows desktop GUI testing and interaction, including after a build, even without an explicit tool request. Skip code-only tasks and web tests.
+description: QuietControl 用于在后台操控 Windows 桌面软件。用户让你操作电脑、打开应用、填写表单、点击保存、拖动、截图核对，或开发软件后需要实际操作界面时主动使用，避免抢鼠标和焦点。Use for Windows computer use, desktop automation and GUI testing even when the user doesn't name this tool. Skip code-only tasks and web tests.
 ---
 
-# Windows 后台界面验证
+# QuietControl · Windows 后台操控
 
-开发或验收 Windows 桌面应用需要实际操作界面时，默认优先用 `quiet-desktop`，用户无需点名。尊重用户指定的方法。编辑、编译和单元测试直接用项目工具，隐藏后台辅助窗口。网页使用独立测试浏览器或无头实例。
+任务需要实际操作 Windows 应用时，默认优先用 `quiet-desktop`，用户无需点名。包括日常电脑操作、查看界面和开发后的交互验收。尊重用户指定的方法。编辑、编译和单元测试直接用项目工具，隐藏后台辅助窗口。网页使用独立测试浏览器或无头实例。
 
 1. 先查 `desktop_status`。核实实例属于本任务，保留其他任务的窗口。核对刚构建的程序和启动方式。项目有针对该程序的隔离测试命令时可优先用它。
 2. 仅空闲且有 `desktop_start` 时启动。测试自选软件需先说明会弹出本机选择面板，征得同意后用 `pick`，由用户亲自选择和授权。下次查询状态可能启动已批准的应用。不要代操作面板。仅用 `demo` 测练习本身。
