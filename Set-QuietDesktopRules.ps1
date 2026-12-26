@@ -67,7 +67,8 @@ if (!$Remove) {
     $nl = if (!$style.EndsWith("`r") -and $style -match '\r?\n') { $Matches[0] } else { "`r`n" }
     $skill = Read-RuleText (Join-Path $PSScriptRoot 'skills\quiet-desktop\SKILL.md')
     if ($skill -notmatch '(?s)\A\uFEFF?---\r?\n.*?\r?\n---\r?\n(.+)\z') { throw 'Invalid skill front matter.' }
-    $body = $Matches[1].Trim() -replace '\r?\n', $nl
+    # Project rules do not install the optional local skill runtime.
+    $body = ($Matches[1] -split '(?m)^<!-- standalone-skill -->\r?$', 2)[0].Trim() -replace '\r?\n', $nl
     if (!$body -or $body -match "(?i)<!--\s*$tag") { throw 'Invalid skill body.' }
     $hash = Get-RuleDigest $body
     $replacement = ($nl * $gap) + "<!-- $tag begin $origin $gap $hash -->$nl$body$nl<!-- $tag end -->$nl"

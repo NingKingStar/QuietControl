@@ -1,6 +1,41 @@
 # QuietControl · Windows 后台操作工具
 
-使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
+让 AI 在 Windows 临时桌面上打开测试实例，读取界面、截图、输入、点击、拖动并核对结果，用户可以继续使用主桌面。支持本地 Agent Skills 或 MCP stdio。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或额外的模型密钥。
+
+## 直接让 AI 安装技能
+
+在支持[技能发现](https://agentskills.io/specification)且能执行本机 Windows 命令的编程助手中，可以直接发这句话。
+
+> 帮我从 https://github.com/NingKingStar/QuietControl 的 preview/local-desktop 分支安装 skills/quiet-desktop 整个目录，放到你自己的用户级技能目录。先检查来源和文件，已有同名技能时先核对。安装后运行技能自检，确认你能发现它。以后开发 Windows 软件需要截图、输入或点击验收时，优先在后台做，不要动我的鼠标和焦点。
+
+仓库需要读取权限。也可把 `QuietControl-Skill-0.6.4-preview-win-x64.zip` 交给对方，让 AI 解压并安装其中的 `quiet-desktop` 文件夹。完整技能包含 [SKILL.md](skills/quiet-desktop/SKILL.md)、[调用方法](skills/quiet-desktop/references/usage.md)、[PowerShell 入口](skills/quiet-desktop/scripts/QuietDesktop.ps1) 和配套的 `QuietDesktop.exe`。只拿走 Markdown 无法独立运行。只安装来源可信的副本，随附程序未做数字签名，启动时校验文件哈希。遇到系统或组织策略阻止运行时请遵守限制。
+
+| 客户端 | 用户级安装目录 | 仅当前项目 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills/quiet-desktop`，本机 Codex CLI 也验证了 `$CODEX_HOME/skills/quiet-desktop` | `.agents/skills/quiet-desktop` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/quiet-desktop` | `.claude/skills/quiet-desktop` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) | `~/.copilot/skills/quiet-desktop` | `.github/skills/quiet-desktop` |
+
+在目标客户端的有效目录中只装一份。确认 `quiet-desktop/SKILL.md` 直接位于技能目录下。刷新技能或新开对话，试说“在 Windows 内置练习窗口填入审核样例 73，计数加一，截图核对后关闭练习”。模型会根据任务描述选择技能，具体选择仍由客户端和模型决定。
+
+已启用同名 MCP 时优先复用。没有配置 MCP 时，完整技能按需用 Windows PowerShell 5.1 启动自己的临时服务，无需 Kettu、单独注册、开网络端口或修改项目规则。普通编译和单元测试无需启动它。只支持云端执行、禁用本地程序或不能发现技能的环境无法这样自动使用。
+
+自选应用需要用户同意后打开可见的本机面板，由用户亲自选程序和授权。结束或断线会关闭本次测试程序，未保存更改将丢失。仅适用于可新开单进程的应用。临时桌面仍可写真实文件，截图和控件信息可能发送给所用模型。
+
+### 独立技能打包与验证
+
+在仓库根目录运行。打包输出可复制的文件夹和只含该目录的 ZIP。自检返回 10 个工具和空闲状态，练习会执行三步并检查结果。集成测试另需 Node，覆盖无客户端配置、中文路径、真实字符映射表、截图保护、断开清理和程序校验。
+
+~~~powershell
+.\package-skill.ps1 -OutputDirectory .\bin\skill-check
+& .\bin\skill-check\quiet-desktop\scripts\QuietDesktop.ps1 -Check
+& .\bin\skill-check\quiet-desktop\scripts\QuietDesktop.ps1 -Demo
+node .\test-desktop-skill.mjs .\bin\skill-check
+~~~
+
+维护者更新运行程序时可显式执行 `.\package-skill.ps1 -RefreshFromBuild`，从仓库源代码重新构建并替换技能内的 EXE 和校验值。普通打包不会更改源文件。卸载时关闭该技能创建的测试实例并移除所安装的技能目录，单独注册的 MCP 需按原客户端流程管理。
+
+## 通过 MCP 接入
 
 **v0.6.4-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
 

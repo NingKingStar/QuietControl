@@ -1,5 +1,7 @@
 # Generated locally
 *.exe
+# Pinned, self-contained runtime for users who install just this skill.
+!/skills/quiet-desktop/scripts/QuietDesktop.exe
 *.dll
 *.pdb
 *.log

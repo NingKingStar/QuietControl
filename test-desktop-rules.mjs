@@ -105,6 +105,7 @@ try {
   run();
   assert.match(read(), /desktop_status/);
   assert(!read().includes('description:'));
+  assert.doesNotMatch(read(), /standalone-skill|scripts\/|references\/usage/);
   run(remove);
   assert.deepEqual(readdirSync(project), []);
   console.log('PASS bundled skill installs without its YAML metadata');
