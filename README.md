@@ -2,18 +2,20 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
+**推荐使用普通后台模式**。它使用当前 Windows 会话的 UI Automation，不需要再次登录，也不会调用子会话的坐标输入。v0.4.0-preview 新增可选的本机子会话模式，登录后的输入隔离尚未实机验收。两种模式使用独立的启动参数和工具列表，不会自动互相切换。
+
 ## 在新设备上开发
 
 在 Windows 10/11 x64 上安装 Git，用有仓库访问权限的 GitHub 账号登录。运行以下命令需要 64 位 Windows PowerShell 5.1 和 .NET Framework 4.8。测试脚本另外需要 Node.js 18 或以上版本以及交互式 Windows 桌面。
 
 ~~~powershell
-git clone https://github.com/NingKingStar/QuietControl.git
+git clone --branch preview/child-session https://github.com/NingKingStar/QuietControl.git
 Set-Location QuietControl
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 node .\test.mjs
 ~~~
 
-首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`。脚本会根据 [mcp.example.json](mcp.example.json) 生成带本机绝对路径的 `mcp.json`。已有配置会保留。每台设备都需要在 AI 客户端里单独添加这个服务。
+上面的命令会获取子会话预览分支。需要稳定版时，克隆默认的 `main` 分支即可。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`。脚本会根据 [mcp.example.json](mcp.example.json) 生成带本机绝对路径的 `mcp.json`。已有配置会保留。每台设备都需要在 AI 客户端里单独添加这个服务。
 
 切换设备前先提交并推送改动。在另一台设备已有的工作目录里运行 `git pull --ff-only`，再重新构建。若程序文件被占用，请先关闭练习窗口和使用该程序的 MCP 会话。
 
@@ -111,8 +113,36 @@ traffic 统计正式轮的工具调用总数、参数和返回正文的 UTF-8 �
 
 --compare --plan 在同一个测试进程中交替比较三次单步回读和一次批量执行加独立复查。两组验证相同的最终状态。统计包括批量后的独立读取。
 
-## 子会话环境检查
+## 可选的本机子会话预览
 
-使用 64 位 Windows PowerShell 执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-child-session.ps1 -Json`。脚本只读检查 Windows 版本、RDP ActiveX 组件与子会话开关。它不会启用功能、登录或连接子会话。v0.3 使用当前 Windows 会话，不提供独立的系统鼠标和键盘。
+普通后台模式用 `mcp.json`。只有需要测试独立 Windows 会话时才选用 `mcp.child.json`。子会话复用当前 Windows 用户，可能启动自启软件、共享用户文件、争用应用配置，也可能遇到单实例应用跳回主会话。它不能把当前正在编辑的窗口迁移过去。请先保存工作，初次只用内置测试窗口。
+
+如果开机直接进入桌面，仍有可能被要求单独完成 Windows 登录。系统限制本地空密码账户的远程交互式登录时，空密码可能导致连接失败。请取消验证、使用普通模式，不要关闭安全策略或在聊天中发送登录信息。参见 [微软的空密码登录策略说明](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/accounts-limit-local-account-use-of-blank-passwords-to-console-logon-only)。
+
+### 首次检查和配置
+
+1. 在 64 位 Windows PowerShell 中运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\check-child-session.ps1 -Json`。它只读检查系统版本、RDP ActiveX、空密码登录限制与子会话开关，不测试密码。enabled_unverified 表示功能已开启，不能证明本机能登录。
+2. 仅在明确需要此功能且开关为关闭时，以管理员身份运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\set-child-session.ps1 -Action Enable`。该开关会保留，脚本不开放远程桌面端口，也不修改登录策略。之后的应用与测试使用普通权限。需要关闭时先注销子会话，再以管理员身份运行同一脚本并将 Enable 换成 Disable。
+3. 运行 `node .\test-child.mjs` 确认组件可加载、两种工具列表彼此独立、未连接时拒绝输入。这个测试不会登录。普通服务的测试仍然是 `node .\test.mjs`。
+
+### 实机验收
+
+在项目目录运行以下命令打开可见预览。请只在 Windows 自己的验证窗口中操作。
+
+~~~powershell
+Start-Process .\QuietControl.exe -ArgumentList '--child-test' -Wait -PassThru -RedirectStandardOutput .\child-test.log -RedirectStandardError .\child-errors.log
+Get-Content -Encoding UTF8 .\child-test.log
+~~~
+
+测试程序只尝试连接本机。若系统忽略初始程序，预览会给出工作端启动参数。在子会话内从同一路径运行 QuietControl.exe 并附上该参数，不能在主会话里启动工作端来代替。未核实会话和进程身份时，测试不会发送输入。
+
+独立会话建立后，程序应在子会话内打开专用测试窗口，截取客户区、输入测试文字、点一次按钮并拖动自绘滑块。测试期间请暂时不动鼠标、不切换窗口。预览启动与身份验证可能激活操作窗口，日志分别记录连接阶段和实际输入阶段。只有子会话应用显示 PASS 且输入前后主桌面鼠标坐标、前台窗口均一致才通过。首尾采样无法排除短暂变化。测试停止后在子会话内保存并注销。关闭预览只是断开连接，不会强制注销、丢弃文件或接管已有的子会话。
+
+### 用 AI 客户端接入
+
+- 构建脚本按本机路径生成 `mcp.child.json`。使用预编译包时，复制 `mcp.child.example.json` 并修改路径。服务名为 `quiet-child`，启动参数为 `--mcp-child --app QuietControl`。它需要用户在预览里点“连接并允许”。不要与单独的实机验收同时运行。
+- 默认只针对工作端创建的独立测试程序。若要测试其他程序，把最后一个参数改成明确授权的进程名，在子会话内自行打开该程序并切到前台。进程名筛选不能验证程序来源，请避开敏感程序。先停止控制再接管预览。停止后若要重新使用，请注销子会话并重启该服务。
+- 用 `child_status` 查看连接，`list_windows` 找到目标，`inspect_window` 读取界面。用 `child_screenshot` 获取目标前台窗口客户区 PNG，再按截图像素调用 `child_click`、`child_drag` 和 `child_type`。只允许在同一已核实的非控制台会话中操作。目标被最小化、失去前台、遮挡或会话断开时可能拒绝执行。仅在需要时请求截图，截图和窗口数据可能进入客户端及其模型提供方。
+- 无论是截图还是输入，都不要操作登录、支付和敏感信息界面。应用收到动作后可能发生意外跳转。超时、断连或返回错误时可能已有部分动作生效，重新核实后再决定下一步。
 
 参考资料见 [Windows AutoSetFocus](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomation2-get_autosetfocus)、[Windows 子会话](https://learn.microsoft.com/windows/win32/termserv/child-sessions) 和 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)。

@@ -1,7 +1,24 @@
 ﻿using System;
 using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 internal static class Program {
+    [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [STAThread] static int Main(string[] args) {
+        if(args.Length>0 && (args[0].StartsWith("--child-") || args[0]=="--mcp-child")) {
+            try {
+                SetProcessDpiAwarenessContext(new IntPtr(-4));
+                int host;
+                if(args.Length==2 && args[0]=="--child-worker" && int.TryParse(args[1],out host))
+                    return Task.Run(()=>ChildLink.Worker(host)).GetAwaiter().GetResult();
+                if(args.Length==1 && args[0]=="--child-surface") return ChildSurface.Run();
+                if(args.Length==1 && args[0]=="--child-probe") return ChildHost.Probe();
+                if(args.Length==1 && args[0]=="--child-test") return ChildHost.ShowHost("QuietControl",true);
+                if(args.Length==3 && args[0]=="--mcp-child" && args[1]=="--app" &&
+                   !string.IsNullOrWhiteSpace(args[2]) && args[2].IndexOfAny(System.IO.Path.GetInvalidFileNameChars())<0)
+                    return ChildHost.ShowHost(args[2],false);
+                return 2;
+            } catch(Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+        }
         if(args.Length==1 && args[0]=="--verify") return Task.Run(()=>Demo.Verify()).Result;
         if(args.Length>0 && args[0]=="--mcp") {
             if(args.Length!=1 && (args.Length!=3 || args[1]!="--app" || string.IsNullOrWhiteSpace(args[2]))) return 2;

@@ -9,6 +9,7 @@ obj/
 
 # Local paths and credentials
 /mcp.json
+/mcp.child.json
 .env
 .env.*
 !.env.example

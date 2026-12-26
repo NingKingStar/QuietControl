@@ -33,6 +33,10 @@ try {
   send({method:'notifications/initialized'});
   await rpc('ping');
   assert.deepEqual((await rpc('tools/list')).tools.map(t=>t.name).sort(),['act','execute_plan','inspect_window','list_windows']);
+  for(const name of ['child_click','child_type','child_drag','child_screenshot']) {
+    await call(name,{window:'invalid'},true);
+  }
+  console.log('PASS main server rejects child-only commands');
   let target;
   for(let i=0;i<30 && !target;i++) {
     await delay(100);

@@ -8,7 +8,7 @@ using System.Web.Script.Serialization;
 using Map=System.Collections.Generic.Dictionary<string,object>;
 
 internal sealed partial class Mcp {
-    readonly JavaScriptSerializer json=new JavaScriptSerializer();
+    readonly JavaScriptSerializer json=ChildLink.Serializer();
     readonly Dictionary<string,Target> windows=new Dictionary<string,Target>();
     readonly Dictionary<string,Item> controls=new Dictionary<string,Item>();
     Target current;
@@ -110,14 +110,15 @@ internal sealed partial class Mcp {
         object result;
         switch(Field(request,"method")) {
             case "initialize":
-                result=new {protocolVersion="2025-06-18",capabilities=new {tools=new {}},serverInfo=new {name="quiet-control",version="0.3.0"}}; break;
+                result=new {protocolVersion="2025-06-18",capabilities=new {tools=new {}},serverInfo=new {name=childMode?"quiet-child":"quiet-control",version="0.4.0-preview"}}; break;
             case "ping": result=new {}; break;
-            case "tools/list": result=new {tools=Tools()}; break;
+            case "tools/list": result=new {tools=childMode?ChildTools():Tools()}; break;
             case "tools/call":
                 try {
                     var p=(Map)request["params"];
-                    var output=Call(Field(p,"name"),p.ContainsKey("arguments") ? (Map)p["arguments"]:new Map());
-                    result=new {content=new[]{new {type="text",text=json.Serialize(output)}},isError=false};
+                    string name=Field(p,"name");
+                    var args=p.ContainsKey("arguments") ? (Map)p["arguments"]:new Map();
+                    result=childMode?Forward(name,args):Message(json.Serialize(Call(name,args)),false);
                 } catch(Exception e) {
                     result=new {content=new[]{new {type="text",text=e.Message}},isError=true};
                 }

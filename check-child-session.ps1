@@ -13,6 +13,7 @@ $systemDll = Join-Path ([Environment]::SystemDirectory) 'mstscax.dll'
 # CLSID_MsRdpClient10NotSafeForScripting, Windows 10+ desktop.
 $key = 'HKEY_CLASSES_ROOT\CLSID\{A0C63C30-F08D-4AB4-907C-34905D770C7D}\InprocServer32'
 $registeredDll = [Microsoft.Win32.Registry]::GetValue($key, '', $null)
+$blankPolicy = [Microsoft.Win32.Registry]::GetValue('HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa','LimitBlankPasswordUse',$null)
 $result = [ordered]@{
     edition = $os.EditionID
     version = $os.DisplayVersion
@@ -20,6 +21,7 @@ $result = [ordered]@{
     interactive = [Environment]::UserInteractive
     rdpDllPresent = [IO.File]::Exists($systemDll)
     rdpClient10Registered = $registeredDll -eq $systemDll
+    limitBlankPasswordUse = $blankPolicy
     childSessionsEnabled = $null
     currentSessionHasChild = $null
     status = 'unknown'
@@ -34,7 +36,7 @@ namespace QuietControl {
     public static class ChildSessionQuery {
         [DllImport("wtsapi32.dll")]
         public static extern bool WTSIsChildSessionsEnabled(out bool enabled);
-        [DllImport("wtsapi32.dll")]
+        [DllImport("wtsapi32.dll", SetLastError=true)]
         public static extern bool WTSGetChildSessionId(out uint id);
     }
 }
@@ -48,6 +50,9 @@ namespace QuietControl {
             $child = [uint32]::MaxValue
             if ([QuietControl.ChildSessionQuery]::WTSGetChildSessionId([ref]$child)) {
                 $result.currentSessionHasChild = $child -ne [uint32]::MaxValue
+            } elseif ([Runtime.InteropServices.Marshal]::GetLastWin32Error() -eq 1168) {
+                # On some Windows versions ERROR_NOT_FOUND means no child is assigned yet.
+                $result.currentSessionHasChild = $false
             }
         }
     }
@@ -67,6 +72,9 @@ if ($result.childSessionsEnabled -eq $false) {
 } elseif ($result.currentSessionHasChild -eq $false) {
     $result.status = 'enabled_unverified'
     $result.summary = '子会话已启用。尚未验证实际连接、输入隔离和应用兼容性。'
+}
+if ($blankPolicy -eq 1) {
+    $result.summary += ' 本机限制空密码登录。如果 Windows 要求身份验证且账户无密码，请取消并使用普通后台模式。'
 }
 
 if ($Json) { ConvertTo-Json -InputObject $result -Compress } else { [pscustomobject]$result }
