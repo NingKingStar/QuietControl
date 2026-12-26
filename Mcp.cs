@@ -110,7 +110,8 @@ internal sealed partial class Mcp {
         object result;
         switch(Field(request,"method")) {
             case "initialize":
-                result=new {protocolVersion="2025-06-18",capabilities=new {tools=new {}},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.0-preview"}}; break;
+                object toolCaps=desktopMode=="interactive"?(object)new {listChanged=true}:new {};
+                result=new {protocolVersion="2025-06-18",capabilities=new {tools=toolCaps},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.1-preview"}}; break;
             case "ping": result=new {}; break;
             case "tools/list": result=new {tools=desktopMode!=null?DesktopTools():childMode?ChildTools():Tools()}; break;
             case "tools/call":
@@ -133,10 +134,23 @@ internal sealed partial class Mcp {
         using(var reader=new StreamReader(Console.OpenStandardInput(),utf8))
         using(var writer=new StreamWriter(Console.OpenStandardOutput(),utf8){AutoFlush=true,NewLine="\n"}) {
             string line;
+            bool initialized=false,advertised=false;
             while((line=reader.ReadLine())!=null) {
                 try {
-                    var response=Handle(json.Deserialize<Map>(line));
+                    var request=json.Deserialize<Map>(line);
+                    var method=Field(request,"method");
+                    var response=Handle(request);
                     if(response!=null) writer.WriteLine(json.Serialize(response));
+                    // Lazy hosts may answer discovery from an older binary's tool list.
+                    // Ask for fresh discovery once, only when a call preceded tools/list.
+                    if(desktopMode=="interactive" && !advertised) {
+                        if(method=="notifications/initialized" && response==null) initialized=true;
+                        if(method=="tools/list" && response!=null) advertised=true;
+                        if(initialized && method=="tools/call" && response!=null) {
+                            advertised=true;
+                            writer.WriteLine(json.Serialize(new {jsonrpc="2.0",method="notifications/tools/list_changed"}));
+                        }
+                    }
                 } catch(Exception) {
                     writer.WriteLine(json.Serialize(new {jsonrpc="2.0",id=(object)null,error=new {code=-32700,message="Invalid request"}}));
                 }

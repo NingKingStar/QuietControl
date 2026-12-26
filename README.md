@@ -2,7 +2,7 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
-**v0.6.0-preview 支持免登录临时桌面、暂停输入和批量核验。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
+**v0.6.1-preview 支持免登录临时桌面、暂停输入和批量核验。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
 
 | 适用情况 | MCP 服务 | 能力和限制 |
 | --- | --- | --- |
@@ -19,6 +19,8 @@
 > 用 quiet-desktop 的 demo 模式启动临时桌面。找到练习窗口，读出 input 和 counter 的 xy 坐标，写入 QuietControl 42，点一次计数按钮。把滑块从 (120,285) 拖到 (475,285)，用 readback 确认 PASS。用 desktop_stop 结束练习并确认已空闲。不要操作主桌面。
 
 从旧版升级时，如果 Kettu 暂时保留了新增工具，在 Marketplace 打开 `quiet-desktop` 的服务页，核对并接受 `desktop_plan` 变更，再开一个项目对话。原有单步工具可以独立使用。
+
+若市场显示 10 个工具，而对话仍只有 9 个，可以在项目对话里调用一次 `desktop_status`，再检查 `desktop_plan` 是否可用。部分客户端会先返回[缓存的工具列表](https://github.com/KettuAI/Kettu/blob/main/src/agent-host/mcp-router/answers.ts)。从 v0.6.1 起，交互模式在初始化完成后，若先收到工具调用、尚未收到工具列表请求，就在调用返回后发一次 [MCP 工具列表变更通知](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#list-changed-notification)。这只会提示客户端重新查询，不会更改授权。若当前会话不支持动态更新，请打开新对话。
 
 ### 测试自己的应用
 
@@ -68,6 +70,7 @@ type 只写入已识别的普通编辑框并核验全文。click 要求已识别
 ~~~powershell
 node .\test-desktop.mjs --bench
 node .\test-desktop.mjs --bench --readback
+node .\test-desktop-discovery.mjs
 node .\test-desktop-plan.mjs --bench
 node .\test-desktop-plan.mjs --bench --results-only
 node .\test-desktop-plan.mjs --soak
