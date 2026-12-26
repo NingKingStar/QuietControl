@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "quiet-control": {
+      "command": "C:\\dev\\QuietControl\\QuietControl.exe",
+      "args": ["--mcp", "--app", "QuietControl"]
+    }
+  }
+}

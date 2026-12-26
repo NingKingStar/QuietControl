@@ -1,0 +1,19 @@
+# Generated locally
+*.exe
+*.dll
+*.pdb
+*.log
+*.zip
+bin/
+obj/
+
+# Local paths and credentials
+/mcp.json
+.env
+.env.*
+!.env.example
+
+# Local editor state
+.vs/
+*.user
+*.suo
