@@ -1,4 +1,6 @@
 // Run with node benchmark.mjs next to QuietControl.exe. No AI or user app required.
+// --plan times execute_plan plus an independent inspection.
+// --compare --plan alternates readback and plan on the same fixture.
 import { spawn, execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -11,12 +13,17 @@ const launch = (...args) => spawn(exe, args, { windowsHide: true });
 const rounds = 30, warmups = 3;
 const resources = process.argv.includes('--resources');
 const compare = process.argv.includes('--compare');
-let readback = process.argv.includes('--readback');
+const readback = process.argv.includes('--readback');
+const plan = process.argv.includes('--plan');
+assert(!(plan && readback), 'Choose --plan, --readback or --compare --plan.');
 assert(!(compare && (readback || resources)), '--compare runs both modes in one process. Run --resources separately.');
-const traffic = { calls: 0, resultTextBytes: 0, requestArgsBytes: 0 };
+const modes = plan ? ['readback','plan'] : ['separate','readback'];
+const traffic = Object.fromEntries(modes.map(m => [m, { calls:0, resultTextBytes:0, requestArgsBytes:0 }]));
+let mode = plan ? 'plan' : readback ? 'readback' : 'separate';
 let recording = false;
-const samples = { task: [], actRpc: [], verifyAfterRpc: [], step: [] };
-const paired = { separate: [], readback: [] };
+const samples = plan && !compare ? { task: [], planRpc: [], finalInspect: [] }
+                                : { task: [], actRpc: [], verifyAfterRpc: [], step: [] };
+const paired = Object.fromEntries(modes.map(m => [m, []]));
 const millis = n => Number(n.toFixed(2));
 function stats(values) {
   const sorted = [...values].sort((a,b) => a-b);
@@ -70,9 +77,9 @@ async function tool(name, args = {}) {
   const res = await rpc('tools/call', { name, arguments: args });
   assert(!res.isError, res.content[0].text);
   if (recording) {
-    traffic.calls++;
-    traffic.resultTextBytes += Buffer.byteLength(res.content[0].text);
-    traffic.requestArgsBytes += Buffer.byteLength(JSON.stringify(args));
+    traffic[mode].calls++;
+    traffic[mode].resultTextBytes += Buffer.byteLength(res.content[0].text);
+    traffic[mode].requestArgsBytes += Buffer.byteLength(JSON.stringify(args));
   }
   return JSON.parse(res.content[0].text);
 }
@@ -80,7 +87,8 @@ try {
   await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {},
                             clientInfo: { name: 'local-benchmark', version: '1' } });
   send({ method: 'notifications/initialized' });
-  await rpc('tools/list', {});
+  const tools = await rpc('tools/list', {});
+  if (plan) assert(tools.tools.some(t=>t.name==='execute_plan'), 'Rebuild QuietControl with execute_plan support');
   let target;
   for (let i=0; i<100 && !target; i++) {
     target = (await tool('list_windows')).find(w => w.pid === fixture.pid);
@@ -101,44 +109,67 @@ try {
   for (let round=1; round<=warmups+total; round++) {
     const measure = round > warmups;
     // ABBA alternation keeps the two modes close in time on the same machine.
-    if (compare) readback = [1,2].includes((round-warmups-1+4)%4);
+    if (compare) mode = modes[[1,2].includes((round-warmups-1+4)%4) ? 1 : 0];
     if (measure && !recording) {
       if (resources) before = sample();
       recording = true;
     }
     const text = '后台测试 ' + round;
     const taskStart = start();
-    for (const [name,action,expected] of [
+    const checks = [
       ['练习文本','写入',text],
       ['启用练习选项','切换',round%2 ? 'ToggleState_On' : 'ToggleState_Off'],
       ['计数加一','点击','已点击 ' + round + ' 次']
-    ]) {
-      const find = item => item.name===name && item.action===action;
-      const matches = items.filter(find);
+    ];
+    const getArgs = ([name,action]) => {
+      const matches = items.filter(item => item.name===name && item.action===action);
       assert.equal(matches.length, 1, name);
       const args = { token: matches[0].token, action };
       if (action==='写入') args.text = text;
-      if (readback) args.readback = true;
+      return args;
+    };
+    const confirmed = ([name,action,expected]) => action==='点击'
+      ? items.some(i=>i.name===expected)
+      : items.some(i=>i.name===name && i.action===action && i.state===expected);
+    if (mode==='plan') {
+      const steps = checks.map(getArgs);
+      steps[1].expectState = checks[1][2];
+      steps[2].expectName = checks[2][2];
+      const begin = start();
+      const result = await tool('execute_plan', {window:target.window,steps});
+      const dispatched = start();
+      assert(!result.conflict && result.ok===true && result.completed===steps.length &&
+             Array.isArray(result.steps) && result.steps.length===steps.length, JSON.stringify(result));
+      if (result.foregroundChanged && measure) foregroundChanges++;
+      // A plan consumes the old page. Verify all three effects in a single fresh page.
+      items = await inspect();
+      for (const check of checks) assert(confirmed(check), 'plan state not confirmed: '+check[1]);
+      if (measure && !compare) {
+        samples.planRpc.push(dispatched-begin);
+        samples.finalInspect.push(start()-dispatched);
+      }
+    } else for (const check of checks) {
+      const args = getArgs(check);
+      if (mode==='readback') args.readback = true;
       const begin = start();
       const result = await tool('act', args);
       const dispatched = start();
-      assert(result.dispatched);
-      // A foreground change invalidates the returned page. Only this isolated
-      // fixture test can resume by inspecting its own PID without human review.
-      if (readback && !result.foregroundChanged) assert(result.page, result.readbackError || 'missing readback');
+      assert(result.dispatched && !result.conflict, 'Action blocked or interrupted: '+args.action);
+      // v0.2 omitted the page on unrelated foreground changes; v0.3 reports conflicts.
+      if (mode==='readback' && !result.foregroundChanged) assert(result.page, result.readbackError || 'missing readback');
       if (result.foregroundChanged && measure) foregroundChanges++;
       // Re-read on delayed UI updates. Never retry the action itself.
       for (let attempt=0;;attempt++) {
-        if (readback && result.page && !attempt) {
+        if (mode==='readback' && result.page && !attempt) {
           const {columns, rows} = result.page;
           items = rows.map(row => Object.fromEntries(row.map((v,i)=>[columns[i],v])));
         } else items = await inspect();
-        if (action==='点击' ? items.some(i=>i.name===expected) : items.find(find)?.state===expected) break;
-        assert(start()-dispatched < 2000, 'state not confirmed: '+action);
+        if (confirmed(check)) break;
+        assert(start()-dispatched < 2000, 'state not confirmed: '+args.action);
         if (measure) retries++;
         await delay(10);
       }
-      if (measure) {
+      if (measure && !compare) {
         const done = start();
         samples.actRpc.push(dispatched-begin);
         samples.verifyAfterRpc.push(done-dispatched);
@@ -148,14 +179,14 @@ try {
     if (measure) {
       const ms = start()-taskStart;
       samples.task.push(ms);
-      if (compare) paired[readback ? 'readback' : 'separate'].push(ms);
+      if (compare) paired[mode].push(ms);
     }
   }
   const perTask = resources ? usage(before, sample(), rounds) : undefined;
-  if (compare) console.log(JSON.stringify({unit:'ms',separate:stats(paired.separate),
-    readback:stats(paired.readback),foregroundChanges,retries}));
+  if (compare) console.log(JSON.stringify({unit:'ms', ...Object.fromEntries(modes.map(m=>[m,stats(paired[m])])),
+    traffic,foregroundChanges,retries}));
   else console.log(JSON.stringify({ unit:'ms', startupToFirstRead:ready, items:items.length, warmups, rounds,
-    readback, idle, perTask, traffic,
+    readback, plan, idle, perTask, traffic:traffic[mode],
     foregroundChanges, retries, ...Object.fromEntries(Object.entries(samples).map(([key,v])=>[key,stats(v)])) }));
 } finally {
   clearTimeout(timer);

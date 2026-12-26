@@ -12,7 +12,7 @@ internal static class Demo {
     public static Process Launch(bool test=false) {
         return Process.Start(Process.GetCurrentProcess().MainModule.FileName, test ? "--fixture" : "--demo");
     }
-    public static void Show(bool test) {
+    public static void Show(bool test, bool popup=false) {
         var panel = new StackPanel { Margin=new Thickness(24) };
         var win = new Window { Title="QuietControl · 练习窗口", Width=370, Height=315,
             ShowActivated=false, ShowInTaskbar=!test, Content=panel, FontSize=16, FontFamily=new FontFamily("Microsoft YaHei UI") };
@@ -21,6 +21,11 @@ internal static class Demo {
         var button=new Button { Content="计数加一", Height=42 };
         int count=0;
         button.Click+=(s,e)=>label.Text="已点击 "+(++count)+" 次";
+        if(test && popup) button.Click+=(s,e)=>{
+            new Window { Owner=win, Title="QuietControl · 测试提示", ShowActivated=false,
+                ShowInTaskbar=false, Opacity=0, IsHitTestVisible=false, Left=-10000, Top=-10000,
+                Width=180, Height=100 }.Show();
+        };
         var input=new TextBox { Text="可以在后台替换这段文字", Padding=new Thickness(6), Margin=new Thickness(0,16,0,16) };
         var check=new CheckBox { Content="启用练习选项" };
         AutomationProperties.SetName(input,"练习文本");
@@ -38,6 +43,13 @@ internal static class Demo {
         using(var file=new StreamWriter("verify.log",false))
         using(var p=Launch(true)) {
             try {
+                if(InteractionGuard.Classify(false,22,33,true)!=null ||
+                    InteractionGuard.Classify(false,33,33,true)!="target_foreground" ||
+                    InteractionGuard.Classify(true,22,33,true)!="target_foreground" ||
+                    InteractionGuard.Classify(false,22,33,false)!="target_disabled" ||
+                    InteractionGuard.Classify(false,0,33,true)!="foreground_unknown")
+                    throw new Exception("guard decision mismatch");
+                file.WriteLine("PASS focus rules (synthetic)");
                 p.WaitForInputIdle(5000);
                 Target w=null;
                 for(int i=0;i<50 && w==null;i++) {
@@ -56,8 +68,12 @@ internal static class Demo {
                 Engine.Point start,end;
                 if(!Engine.GetCursorPos(out start) || fg==w.Handle) throw new Exception("invalid baseline");
                 foreach(var item in new[]{v,c,b,choice}) {
-                    Engine.Run(w,item,"中文测试 123");
-                    Thread.Sleep(150);
+                    using(var guard=new InteractionGuard(w)) {
+                        guard.Check();
+                        Engine.Run(w,item,"中文测试 123",guard.Check);
+                        Thread.Sleep(150);
+                        guard.Check();
+                    }
                     if(!Engine.GetCursorPos(out end)) throw new Exception("cursor unavailable");
                     file.WriteLine("{0} cursorSame={1} foregroundSame={2}",item.Action,start.Equals(end),fg==Engine.GetForegroundWindow());
                     if(fg!=Engine.GetForegroundWindow() || !start.Equals(end)) throw new Exception("desktop changed during test");
