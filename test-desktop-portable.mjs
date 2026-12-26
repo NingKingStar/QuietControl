@@ -66,6 +66,7 @@ try {
     if(profile==='VSCode')entry.type='stdio';
     assert.deepEqual(JSON.parse(setup(profile)),{[profile==='VSCode'?'servers':'mcpServers']:{[ms]:entry}});
   }
+  assert.deepEqual(JSON.parse(setup('OpenCode')),{mcp:{servers:{[ms]:{type:'local',command:[exe,...flags]}}}});
   const toml=setup('Toml').split(/\r?\n/);
   assert.equal(toml[0],'[mcp_servers.quiet-desktop]');
   assert.equal(JSON.parse(toml[1].split(' = ')[1]),exe);

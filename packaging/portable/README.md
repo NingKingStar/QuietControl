@@ -14,6 +14,7 @@
 | Cursor | 选 4。把 `mcpServers` 条目合并到项目的 `.cursor/mcp.json` 或用户 MCP 设置。 |
 | 其他支持 JSON 的客户端 | 选 5，按客户端要求合并 `mcpServers`。 |
 | Codex 手动配置 | 选 6，将表项加入 `config.toml`，若已有同名表则仅更新路径和参数。 |
+| [OpenCode v2](https://opencode.ai/docs/mcp-servers/) | 选 7，将本地服务加入 `opencode.jsonc` 的 `mcp.servers`，保留其他服务。 |
 
 不要用示例覆盖原文件。若客户端使用表单，服务名称填 `quiet-desktop`，传输选 `stdio`，程序选解压后的 `QuietDesktop.exe` 绝对路径，参数依次为 `--mcp-desktop`、`--interactive`。本版直接省略全部参数也会后台待命。只传第一个参数会进入固定练习模式。
 

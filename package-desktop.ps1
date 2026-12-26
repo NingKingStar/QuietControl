@@ -1,7 +1,10 @@
 #requires -Version 5.1
 # Build client packages without changing client settings.
 [CmdletBinding()]
-param([ValidateNotNullOrEmpty()][string]$OutputDirectory)
+param(
+    [ValidateNotNullOrEmpty()][string]$OutputDirectory,
+    [switch]$UseBundledRuntime
+)
 $ErrorActionPreference = 'Stop'
 $meta = Join-Path $PSScriptRoot 'packaging'
 $manifest = Get-Content -LiteralPath "$meta\plugin.json" -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -13,7 +16,23 @@ if (!$OutputDirectory) {
 }
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 if (Test-Path -LiteralPath $out) { throw 'Choose a new package directory.' }
-& "$PSScriptRoot\build.ps1" -OutputDirectory "$out\build"
+if ($UseBundledRuntime) {
+    # The skill verifies its own SHA256 pin before launching. Read the same
+    # pin and the idle handshake result without starting a desktop session.
+    $scripts = Join-Path $PSScriptRoot 'skills\quiet-desktop\scripts'
+    $runtime = & "$scripts\QuietDesktop.ps1" -Run {
+        [pscustomobject]@{version=$hello.server.version; hash=$expectedHash}
+    }
+    if ($runtime.version -cne $manifest.version) { throw 'Bundled runtime and package versions differ.' }
+    [IO.Directory]::CreateDirectory("$out\build") | Out-Null
+    $image = "$out\build\QuietDesktop.exe"
+    [IO.File]::Copy("$scripts\QuietDesktop.exe", $image)
+    if ((Get-FileHash -LiteralPath $image -Algorithm SHA256).Hash -cne $runtime.hash) {
+        throw 'Bundled runtime changed during packaging.'
+    }
+} else {
+    & "$PSScriptRoot\build.ps1" -OutputDirectory "$out\build"
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 # Positive lists only. Never package local mcp.json, user settings or test files.
 function New-DesktopBundle([string]$Folder, [string]$Name, [string]$Extension,

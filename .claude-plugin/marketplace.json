@@ -1,0 +1,13 @@
+{
+  "name": "quietcontrol",
+  "description": "QuietControl for Windows x64",
+  "owner": {
+    "name": "NingKingStar"
+  },
+  "plugins": [
+    {
+      "name": "quiet-control",
+      "source": "./skills"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 # Only the menu's confirmed action or an explicit -Register writes client settings.
 [CmdletBinding(PositionalBinding=$false)]
 param(
-    [ValidateSet('Check','Menu','Codex','ClaudeCode','VSCode','Cursor','Json','Toml')]
+    [ValidateSet('Check','Menu','Codex','ClaudeCode','VSCode','Cursor','OpenCode','CodeBuddy','Json','Toml')]
     [string]$Client='Check',
     [switch]$Register
 )
@@ -90,11 +90,11 @@ if ($Client -in 'Check','Menu') {
     Write-Output "本机自检通过  $name $version  |  10 个工具  |  idle"
     Write-Output '检查未启动目标应用。请在固定目录使用，注册后不要移动或删除。'
     if ($Client -eq 'Check') { return }
-    Write-Output '1 Codex CLI    2 Claude Code    3 VS Code    4 Cursor    5 通用 MCP JSON    6 Codex TOML    0 退出'
+    Write-Output '1 Codex CLI    2 Claude Code    3 VS Code    4 Cursor    5 通用 MCP JSON    6 Codex TOML    7 OpenCode v2    0 退出'
     $choice = Read-Host '选择客户端'
     if ($choice -eq '0') { return }
-    if ($choice -notmatch '^[1-6]$') { throw '选择无效。' }
-    $Client = @('Codex','ClaudeCode','VSCode','Cursor','Json','Toml')[[int]$choice - 1]
+    if ($choice -notmatch '^[1-7]$') { throw '选择无效。' }
+    $Client = @('Codex','ClaudeCode','VSCode','Cursor','Json','Toml','OpenCode')[[int]$choice - 1]
     if ($Client -in 'Codex','ClaudeCode') {
         Write-Output "将用 $Client 的命令行注册当前用户的本地服务 $exe"
         Write-Output '服务以当前用户身份运行，窗口内容和截图可能传给模型。'
@@ -109,12 +109,17 @@ if ($Client -in 'Codex','Toml') {
     Write-Output "[mcp_servers.$name]"
     Write-Output ('command = ' + (ConvertTo-Json -InputObject $exe -Compress))
     Write-Output 'args = ["--mcp-desktop", "--interactive"]'
+} elseif ($Client -eq 'OpenCode') {
+    # OpenCode v2 nests local servers under mcp.servers.
+    $entry = [ordered]@{type='local'; command=(@($exe) + $flags)}
+    @{mcp=@{servers=@{$name=$entry}}} | ConvertTo-Json -Depth 6
 } else {
     $entry = [ordered]@{command=$exe; args=$flags}
     if ($Client -eq 'VSCode') {
         $entry.type = 'stdio'
         $config = @{servers=@{$name=$entry}}
     } else {
+        if ($Client -eq 'CodeBuddy') { $entry.type = 'stdio' }
         $config = @{mcpServers=@{$name=$entry}}
     }
     $config | ConvertTo-Json -Depth 5

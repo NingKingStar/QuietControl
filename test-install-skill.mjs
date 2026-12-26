@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {appendFileSync,copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,
-  readdirSync,realpathSync,rmSync,statSync,utimesSync} from 'node:fs';
+  readdirSync,realpathSync,renameSync,rmSync,statSync,utimesSync,writeFileSync} from 'node:fs';
 import {basename,dirname,join,parse,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -17,6 +17,33 @@ const source=join(repo,'skills','quiet-desktop');
 const files=['SKILL.md','references/usage.md','scripts/QuietDesktop.exe','scripts/QuietDesktop.ps1'];
 const system=process.env.SystemRoot;
 const ps=join(system,'System32','WindowsPowerShell','v1.0','powershell.exe');
+
+function checkManifests() {
+  const json=path=>JSON.parse(readFileSync(join(root,path),'utf8'));
+  const version=json('packaging/plugin.json').version;
+  for (const [catalog,dir] of [['.agents/plugins','.codex-plugin'],['.claude-plugin','.claude-plugin']]) {
+    const market=json(catalog+'/marketplace.json');
+    assert.equal(market.name,'quietcontrol');
+    assert.equal(market.plugins.length,1);
+    const [entry]=market.plugins;
+    const base=entry.source.path??entry.source;
+    assert.equal(base,'./skills');
+    const manifest=json(base+'/'+dir+'/plugin.json');
+    assert.equal(entry.name,manifest.name);
+    assert.equal(manifest.name,'quiet-control');
+    assert.equal(manifest.version,version);
+    assert.equal(manifest.skills,'./quiet-desktop');
+    assert(!manifest.mcpServers,'a plugin must not start a second MCP service');
+    for(const file of files) assert(existsSync(join(root,base,manifest.skills,file)));
+  }
+  const extension=json('gemini-extension.json');
+  assert.equal(extension.version,version);
+  assert.deepEqual(extension.mcpServers,{'quiet-desktop':{
+    command:'${extensionPath}/skills/quiet-desktop/scripts/QuietDesktop.exe',
+    args:['--mcp-desktop','--interactive']
+  }});
+  console.log('PASS native plugin paths, single skill and Gemini extension configuration');
+}
 
 function profile(name) {
   const home=join(temp,name);
@@ -37,6 +64,7 @@ function profile(name) {
     assert(Number.isInteger(r.status) && (r.status!==0)===fail,
       JSON.stringify({name,args,fail,status:r.status,stdout:r.stdout,stderr:r.stderr}));
     assert.deepEqual(readdirSync(cwd),[],'installer wrote to the working project');
+    return r.stdout.trim();
   }
   function verify(dir) {
     const found=readdirSync(home,{recursive:true}).filter(p=>files.some(f=>basename(f)===basename(p)));
@@ -49,6 +77,7 @@ function profile(name) {
 }
 
 try {
+  checkManifests();
   for(const file of ['install.ps1',...files.map(f=>'skills/quiet-desktop/'+f)]) {
     const target=join(repo,file);
     mkdirSync(dirname(target),{recursive:true});
@@ -99,6 +128,86 @@ try {
   opencode.run(['-Client','OpenCode']);
   opencode.verify(join(opencode.env.XDG_CONFIG_HOME,'opencode','skills','quiet-desktop'));
   console.log('PASS Codex, Claude and OpenCode user paths, custom homes and explicit client override');
+
+  const homes={Qwen:'.qwen',Kimi:'.kimi-code',TraeCN:'.trae-cn',TraeCLI:'.trae',
+    CodeBuddy:'.codebuddy',Qoder:'.qoder',CodeArts:'.codeartsdoer'};
+  for (const [client,subdir] of Object.entries(homes)) {
+    const p=profile(client);
+    p.run(['-Client',client]);
+    p.verify(join(p.home,subdir,'skills','quiet-desktop'));
+  }
+  const qwen=profile('Qwen custom');
+  qwen.env.QWEN_CODE='1';
+  qwen.env.QWEN_HOME=join(qwen.home,'qwen profile');
+  qwen.run();
+  qwen.verify(join(qwen.env.QWEN_HOME,'skills','quiet-desktop'));
+  const kimi=profile('Kimi custom');
+  kimi.env.KIMI_CODE_HOME=join(kimi.home,'kimi profile');
+  kimi.run();
+  kimi.verify(join(kimi.env.KIMI_CODE_HOME,'skills','quiet-desktop'));
+  console.log('PASS Chinese client skill paths and custom Qwen and Kimi profiles');
+
+  // Only the MCP route needs the portable setup implementation.
+  const setup='packaging/portable/Setup.ps1';
+  mkdirSync(dirname(join(repo,setup)),{recursive:true});
+  copyFileSync(join(root,setup),join(repo,setup));
+  const mcp=profile('MCP only');
+  const options=client=>['-Mode','MCP','-Client',client];
+  const name='quiet-desktop',flags=['--mcp-desktop','--interactive'];
+  const entry=JSON.parse(mcp.run(options('Json'))).mcpServers[name];
+  const exe=entry.command;
+  assert(exe.startsWith(join(mcp.env.LOCALAPPDATA,'QuietControl','mcp')+'\\'));
+  assert.deepEqual(readFileSync(exe),readFileSync(join(source,'scripts','QuietDesktop.exe')));
+  assert.deepEqual(entry,{command:exe,args:flags});
+  assert.deepEqual(JSON.parse(mcp.run(options('VSCode'))),{servers:{[name]:{...entry,type:'stdio'}}});
+  assert.deepEqual(JSON.parse(mcp.run(options('Cursor'))),{mcpServers:{[name]:entry}});
+  for(const client of ['Qwen','Kimi','Qoder','CodeArts','TraeCLI']) {
+    assert.deepEqual(JSON.parse(mcp.run(options(client))),{mcpServers:{[name]:entry}});
+  }
+  assert.deepEqual(JSON.parse(mcp.run(options('CodeBuddy'))),{mcpServers:{[name]:{...entry,type:'stdio'}}});
+  mcp.run(options('TraeCN'),true); // This profile deliberately contains spaces.
+  assert.deepEqual(JSON.parse(mcp.run(options('OpenCode'))),{mcp:{servers:{[name]:{type:'local',command:[exe,...flags]}}}});
+  assert.equal(JSON.parse(mcp.run(options('Codex')).split(/\r?\n/)[1].split(' = ')[1]),exe);
+  assert(!existsSync(join(mcp.home,'.agents')));
+  mcp.run(['-Client','Codex','-Register'],true);
+  mcp.run([...options('VSCode'),'-Register'],true);
+  const log=join(mcp.home,'registration.json');
+  mcp.env.QC_LOG=log;
+  mcp.env.PATH=mcp.home+';'+mcp.env.PATH;
+  for(const tool of ['codex','claude'])writeFileSync(join(mcp.home,tool+'.ps1'),`
+    if ($args[1] -eq 'get') { Write-Output "No MCP server named 'quiet-desktop' found."; exit 1 }
+    if ($args[1] -ne 'add') { exit 2 }
+    [IO.File]::WriteAllText($env:QC_LOG, (ConvertTo-Json -InputObject $args -Compress))
+    exit 0`);
+  mcp.run(options('Claude'));
+  assert(!existsSync(log));
+  for (const client of ['Codex','Claude']) {
+    mcp.run([...options(client),'-Register']);
+    const prefix=client==='Codex'?[]:['--transport','stdio','--scope','user'];
+    assert.deepEqual(JSON.parse(readFileSync(log)),['mcp','add',...prefix,name,'--',exe,...flags]);
+  }
+  // Unavailable checkout must not break a client's stored command.
+  const away=join(temp,'detached');
+  renameSync(repo,away);
+  try {
+    const calls=[
+      {id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},
+        clientInfo:{name:'quiet-install-test',version:'1'}}},
+      {method:'notifications/initialized'},
+      {id:2,method:'tools/list',params:{}},
+      {id:3,method:'tools/call',params:{name:'desktop_status',arguments:{}}}
+    ].map(msg=>JSON.stringify({jsonrpc:'2.0',...msg})).join('\n')+'\n';
+    const r=spawnSync(exe,entry.args,{cwd:mcp.home,env:mcp.env,windowsHide:true,encoding:'utf8',
+      input:calls,timeout:12000});
+    assert.equal(r.status,0,r.stderr);
+    const [init,list,status]=r.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line).result);
+    assert.equal(init.serverInfo.name,name);
+    assert.equal(list.tools.length,10);
+    assert.equal(JSON.parse(status.content[0].text).mode,'idle');
+  } finally { renameSync(away,repo); }
+  appendFileSync(exe,'modified');
+  mcp.run(options('Json'),true);
+  console.log('PASS standalone MCP configs, stable user path, opt-in registration and tamper check');
 
   appendFileSync(join(dest,'SKILL.md'),'\nLocal instructions\n');
   const snapshot=installed.map(f=>readFileSync(f));
