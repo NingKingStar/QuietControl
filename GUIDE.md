@@ -112,16 +112,16 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 
 ## 使用打包好的 MCP
 
-**v0.7.0-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
+**v0.8.0-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
 
 ## 选一个客户端接入
 
 | 使用场景 | 选择的文件 | 第一次使用 |
 | --- | --- | --- |
-| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.7.0-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
-| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.7.0-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
+| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.8.0-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
+| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.8.0-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
 | [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、Cursor、OpenCode v2、其他本地 MCP 客户端 | 同一份 Portable ZIP | 双击 `Setup.cmd`，选 3 至 7 生成当前机器的配置。按提示合并进原文件，保留其他服务。 |
-| Kettu | `QuietControl-Kettu-0.7.0-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
+| Kettu | `QuietControl-Kettu-0.8.0-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
 
 只需在客户端表单中手动添加时，名称填 `quiet-desktop`，类型选 `stdio`，命令选本机 `QuietDesktop.exe` 的绝对路径，参数分两项填 `--mcp-desktop` 和 `--interactive`。从本版起，省略**全部**参数也会进入交互待命。只传第一项会进入固定练习模式。请勿使用 `QuietControl.exe` 代替这个文件。
 
@@ -129,11 +129,11 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 
 **环境限制** 服务要在已登录的本机 Windows 交互会话运行。使用远程工作区时确认 MCP 进程实际启动的位置。只接受远程服务地址的客户端（如 [ChatGPT 网页版](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)）无法直接加载本地 EXE。本项目不开放网络端口。
 
-## 操作回看
+## 实时观看
 
-先打开查看器，再让 AI 操作应用。自选应用可在本机授权面板点「查看操作过程」。不同安装方式也可以单独打开窗口。
+任务前或进行中都可以打开直播窗口。自选应用可在本机授权面板点「观看直播」。
 
-![内置练习实测，选中第八步后可以查看拖动路径和执行结果](docs/operation-viewer.png)
+![独立桌面中运行的内置练习，实时窗口显示输入、点击和拖动完成时的应用界面](docs/operation-viewer.png)
 
 | 安装方式 | 打开方式 |
 | --- | --- |
@@ -142,13 +142,15 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 | Portable | 双击 `Setup.cmd`，选 8 |
 | 仅有本机程序 | 在程序目录运行 `.\QuietDesktop.exe --viewer`，保留客户端原来的 MCP 启动参数 |
 
-查看器仅显示 v0.7.0-preview 起的 `quiet-desktop` 隔离任务。旧版服务要先更新并重连。网页测试、文件编辑、`quiet-control` 和 `quiet-child` 不出现在这里。窗口默认跟随最新操作，可按任务筛选。选中步骤后可用「上一步」「下一步」或「播放回放」。回放只浏览历史，暂停回放和关闭窗口都不会暂停 AI。要暂停输入请用自选应用授权面板。
+只显示当前 Windows 用户和登录会话中由 v0.8.0-preview 起的 `quiet-desktop` 启动的隔离应用。旧服务需要更新并重连。文件编辑、网页测试、`quiet-control` 和 `quiet-child` 的操作不在此窗口中显示。
 
-同一 Windows 用户和登录会话中的新版服务共享最近 160 条动作和最多 16 张画面，每张上限 1 MiB。筛选只影响显示。「清空记录」清除所有任务的查看器记录。最后一个查看器关闭后释放画面，所有相关服务和查看器退出后动作也会释放。短时运行的技能任务建议提前打开窗口。
+默认自动跟随最近操作的任务，右上角可以固定一个任务。应用自己刷新内容时，画面也会更新。圆点标出 AI 的操作位置，拖动时显示移动方向。底栏按顺序提示最近最多 8 次输入、点击或拖动。快速批量操作可能在一次显示刷新内完成。直播不会给 AI 的操作加等待时间，也不会保存历史画面。
 
-查看器按读取、截图、输入、点击和拖动等步骤更新，只采集目标窗口客户区。预览超时、画面无效或超出上限时可能仅有动作记录。查看器不保存文件，不额外发图给模型。动作记录不包含输入正文、窗口标题或文件路径，画面仍可能显示敏感内容。AI 主动调用截图工具时仍可获得原始 PNG。
+直播采用 [Windows DWM 实时缩略图](https://learn.microsoft.com/en-us/windows/win32/dwm/thumbnail-ovw)，只映射经核验的目标窗口客户区。同一应用弹出对话框时可跟随切换，每次只显示一个窗口。窗口内容可能包含敏感信息。观看不触发截图、录制或向模型发送图片。AI 根据任务主动请求的 `desktop_screenshot` 仍可返回 PNG。
 
-开发时可运行 `node .\test-viewer.mjs` 验证跨进程记录、隔离练习和清空行为。用 `.\test-viewer-render.ps1 -ImagePath <练习截图路径>` 在独立桌面验证回放控件，传入由内置练习生成的 640 × 400 客户区 PNG。该界面测试使用模拟步骤，只在测试目录下保存演示截图。
+最小化和关闭查看器会断开本窗口的映射，AI 继续工作。要暂停 AI 请使用授权面板。如果无法核实目标、应用暂停或连接失效，查看器会解除映射。受保护的内容或不支持窗口合成的应用可能空白，工具不会自动截取主桌面。
+
+运行 `node .\test-viewer.mjs` 验证无人观看、动态窗口、动作提示和零额外截图调用。运行 `.\test-viewer-render.ps1` 在独立桌面验证窗口映射、切换任务、最小化和断开。DWM 合成内容无法仅凭查看器自己的客户区截图验收。
 
 ## 三种服务的区别
 
@@ -178,7 +180,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1 -OutputDirectory .\bin\check-pack
 node .\test-desktop-discovery.mjs .\bin\check-pack\quiet-control
 node .\test-desktop-portable.mjs .\bin\check-pack
-node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.7.0-preview-win-x64.mcpb
+node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.8.0-preview-win-x64.mcpb
 ~~~
 
 ### 已有服务或使用其他客户端

@@ -83,6 +83,7 @@ internal static class Engine {
         return list;
     }
 
+    internal static bool OwnedBy(IntPtr window,IntPtr owner) { return GetWindow(window,4)==owner; }
     internal static bool HasModalChild(Target target) {
         if(IsWindowEnabled(target.Handle)) return false;
         bool found=false;

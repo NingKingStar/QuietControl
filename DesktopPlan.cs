@@ -181,8 +181,6 @@ internal sealed partial class Mcp {
                 }
                 desktop.CheckInput(target);
                 completed++;
-                session.Watch.Add(s.Action,"已核验",()=>desktop.Preview(target,control,listedWindows),
-                    s.X,s.Y,s.Action=="drag"?s.EndX:-1,s.Action=="drag"?s.EndY:-1);
             }
             if(readback) {
                 page=true.Equals(partial)?ResultsPage(view,control,fields):DesktopPage(target,control,0,true);
@@ -190,7 +188,7 @@ internal sealed partial class Mcp {
             }
         } catch(TimeoutException) { throw; }
         catch(Exception e) {
-            session.Watch.Add("error",attempted>completed?"待核实":"未完成");
+            session.Watch.Add("error",target);
             lastDesktopPage=null;
             page=null;
             reason=e.Message+" 请重新检查窗口，勿重放已尝试的操作。";

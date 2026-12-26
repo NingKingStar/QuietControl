@@ -11,7 +11,7 @@ param(
     [switch]$AllowPickerAndClose
 )
 $ErrorActionPreference = 'Stop'
-$expectedHash = '9AD07E079AD445692F83E854F01861744E7B9A57B8186B9CFA85C20DB9928C4C'
+$expectedHash = '679713AF8E456A5728CB5EDE73BAFD32192C89452F408CF8E222932876BB61DF'
 $exe = [IO.Path]::Combine($PSScriptRoot, 'QuietDesktop.exe')
 if (![Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Platform -ne 'Win32NT') {
     throw 'This skill requires a local Windows x64 desktop.'

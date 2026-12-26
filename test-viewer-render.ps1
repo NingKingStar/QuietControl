@@ -1,17 +1,12 @@
 #requires -Version 5.1
-# Use a 640x400 PNG captured from the isolated built-in demo, never a desktop image.
-param([Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$ImagePath)
+# Test --viewer with native DWM links to two private test windows.
+param()
 $ErrorActionPreference = 'Stop'
-$sample = Get-Item -LiteralPath $ImagePath
-if ($sample -isnot [IO.FileInfo] -or $sample.Extension -ne '.png' -or $sample.Length -gt 5MB) {
-    throw 'Expected a demo client PNG of at most 5 MiB.'
-}
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $dir = Join-Path $PSScriptRoot ('bin\viewer-render-' + [guid]::NewGuid().ToString('N'))
     [IO.Directory]::CreateDirectory($dir) | Out-Null
     Write-Output "Viewer test output: $dir"
-    [IO.File]::Copy($sample.FullName, "$dir\demo.png")
     if (!(Test-Path -LiteralPath .\Interop.UIA.dll)) { .\Import.ps1 }
     $exe = Join-Path $dir 'ViewerRender.exe'
     $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
@@ -28,13 +23,13 @@ try {
     $hostProcess = Start-Process -FilePath $exe -WorkingDirectory $dir -WindowStyle Hidden -PassThru
     try {
         $null = $hostProcess.Handle
-        if (!$hostProcess.WaitForExit(20000)) {
+        if (!$hostProcess.WaitForExit(35000)) {
             $hostProcess.Kill()
             throw 'Viewer render test timed out.'
         }
         Get-Content -LiteralPath "$dir\viewer.log" -Encoding UTF8
         if ($hostProcess.ExitCode) { throw "Viewer render test failed ($($hostProcess.ExitCode))." }
-        foreach ($name in 'empty','click','history','latest') {
+        foreach ($name in 'empty','live','compact','switched','unavailable','paused','stalled','restored') {
             if (!(Test-Path -LiteralPath "$dir\$name.png" -PathType Leaf)) { throw "Missing $name.png" }
         }
     } finally { $hostProcess.Dispose() }

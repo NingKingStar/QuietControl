@@ -75,8 +75,8 @@ internal sealed class DesktopPanel : Form {
         inputState.Padding=new Padding(12,0,12,0);
         inputState.BackColor=Color.FromArgb(239,245,252);
         AddButton(stop,"取消",306,394,106,false);
-        var watch=new Button { Name="watch",AccessibleName="查看操作过程" };
-        AddButton(watch,"查看操作过程",24,394,146,false);
+        var watch=new Button { Name="watch",AccessibleName="观看直播" };
+        AddButton(watch,"观看直播",24,394,146,false);
         watch.Click+=(s,e)=>{
             try {
                 var info=new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath,"--viewer"){

@@ -71,7 +71,7 @@ internal sealed partial class Mcp {
             return active.Invoke(()=>{
                 try { return DesktopCall(name,args); }
                 catch(Exception) {
-                    active.Watch.Add("error","待核实");
+                    active.Watch.Add("error");
                     throw;
                 }
             });
@@ -119,7 +119,7 @@ internal sealed partial class Mcp {
     }
     object DesktopCall(string name,Map args) {
         bool ready=desktop.Ready();
-        if(ready) session.Watch.Started(desktop.Pid);
+        if(ready) session.Watch.Started(desktop);
         if(name=="desktop_status")
             return Message(json.Serialize(new {mode=desktop.Mode,ready,isolated=ready,pid=desktop.Pid,paused=desktop.PauseReason!=null,status=desktop.Note}),false);
         if(!ready) throw new InvalidOperationException(desktop.Note);
@@ -128,7 +128,7 @@ internal sealed partial class Mcp {
             var found=Engine.Windows(desktop.Pid,listedWindows);
             foreach(var w in found) desktop.Check(w);
             foreach(var w in found) windows.Add(Token(),w);
-            if(windows.Count>0) session.Watch.Add("window","已列出");
+            if(windows.Count>0) session.Watch.Add("window");
             return Message(json.Serialize(windows.Select(e=>new {window=e.Key,pid=e.Value.Pid,title=e.Value.Title,
                 enabled=Engine.IsWindowEnabled(e.Value.Handle)}).ToArray()),false);
         }
@@ -136,7 +136,7 @@ internal sealed partial class Mcp {
         if(!windows.TryGetValue(Field(args,"window"),out target))
             throw new InvalidOperationException("窗口标识已失效，请重新列出测试窗口。");
         desktop.Check(target);
-        var control=new DesktopControl(desktop,target);
+        var control=new DesktopControl(desktop,target,session.Watch);
         object readback;
         if(args.TryGetValue("readback",out readback) && !(readback is bool)) throw new ArgumentException("readback 必须为布尔值。");
         switch(name) {
@@ -154,12 +154,12 @@ internal sealed partial class Mcp {
                     if(ids.Any(id=>String.IsNullOrWhiteSpace(id) || id.Length>256 || id.Any(char.IsControl)) ||
                        ids.Distinct().Count()!=ids.Length) throw new ArgumentException("控件 id 无效或重复。");
                 }
-                var inspected=DesktopPage(target,control,(int)offset,false,false,ids);
-                session.Watch.Add("inspect","已读取",()=>desktop.Preview(target,control,listedWindows));
-                return Message(json.Serialize(inspected),false);
+                session.Watch.Add("inspect",target);
+                return Message(json.Serialize(DesktopPage(target,control,(int)offset,false,false,ids)),false);
             case "desktop_screenshot":
                 lastDesktopPage=null;
                 int revision=desktop.Revision;
+                session.Watch.Add("screenshot",target);
                 byte[] bytes=desktop.Capture(control.Screenshot);
                 desktop.Check(target);
                 if(!Engine.IsWindowEnabled(target.Handle) || Engine.HasNewWindow(target,listedWindows,false,true)) {
@@ -168,12 +168,10 @@ internal sealed partial class Mcp {
                 }
                 if(bytes==null) {
                     var page=DesktopPage(target,control,0,true,true);
-                    session.Watch.Add("screenshot","仅控件");
                     return Message(json.Serialize(new {imageAvailable=false,source="controls",page,
                         hint="窗口未绘制有效图像。仅用可核实控件的非空 xy，没有可用坐标时请暂停。"}),false);
                 }
                 desktop.Observed(target,revision);
-                session.Watch.Add("screenshot","已截图",()=>bytes);
                 return new {content=new[]{new {type="image",mimeType="image/png",data=Convert.ToBase64String(bytes)}},isError=false};
         }
         var snapshot=lastDesktopPage;
@@ -183,7 +181,7 @@ internal sealed partial class Mcp {
             if(name=="desktop_plan") return DesktopPlan(target,control,snapshot,args,true.Equals(readback));
             return SingleDesktopInput(target,control,name,args,true.Equals(readback),snapshot);
         } catch(DesktopControl.InterruptedInput e) {
-            session.Watch.Add("error","待核实");
+            session.Watch.Add("error",target);
             lastDesktopPage=null;
             if(e.Phase=="modal") ForgetWindows();
             return Message(json.Serialize(new {dispatched=true,verified=false,phase=e.Phase,readbackError=e.Message,
@@ -215,17 +213,14 @@ internal sealed partial class Mcp {
         // failed postcondition must not be mistaken for an unsent click.
         try {
             desktop.CheckInput(target);
-            object page=readback?DesktopPage(target,control,0,true):null;
-            if(readback) desktop.CheckInput(target);
-            session.Watch.Add(name.Substring("desktop_".Length),"已发送",()=>desktop.Preview(target,control,listedWindows),
-                Coord(args,"x"),Coord(args,"y"),name=="desktop_drag"?Coord(args,"endX"):-1,
-                name=="desktop_drag"?Coord(args,"endY"):-1);
             if(!readback) return Message(json.Serialize(new {dispatched=true}),false);
+            object page=DesktopPage(target,control,0,true);
+            desktop.CheckInput(target);
             return Message(json.Serialize(new {dispatched=true,page}),false);
         }
         catch(TimeoutException) { throw; }
         catch(Exception e) {
-            session.Watch.Add("error","待核实");
+            session.Watch.Add("error",target);
             ForgetWindows();
             return Message(json.Serialize(new {dispatched=true,verified=false,readbackError=e.Message,
                 hint="动作已发出，结果尚未核实。请用 list_windows 重新列出窗口并核对结果，勿重复操作。"}),true);

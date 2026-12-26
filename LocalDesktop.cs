@@ -7,8 +7,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-// Owns one disposable GUI process. The MCP thread is the only thread on
-// the private desktop. The authorization panel stays on the user's desktop.
+// Owns one disposable GUI process. The MCP worker and optional renderers
+// run on the private desktop. The authorization panel stays on the user's desktop.
 internal sealed partial class LocalDesktop {
     [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
     struct Startup {
@@ -47,7 +47,8 @@ internal sealed partial class LocalDesktop {
     [DllImport("user32.dll")] internal static extern uint GetClipboardSequenceNumber();
     internal bool CharacterMap {get;private set;}
     string name;
-    bool attempted,unresponsive;
+    bool attempted;
+    volatile bool unresponsive;
     internal int Pid { get; private set; }
     internal string Note { get; private set; }
 

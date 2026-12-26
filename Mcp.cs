@@ -114,7 +114,7 @@ internal sealed partial class Mcp {
                 var info=new Map {
                     {"protocolVersion","2025-06-18"},
                     {"capabilities",new {tools=toolCaps}},
-                    {"serverInfo",new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.7.0-preview"}}
+                    {"serverInfo",new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.8.0-preview"}}
                 };
                 if(desktopMode!=null) info["instructions"]=DesktopInstructions();
                 result=info; break;

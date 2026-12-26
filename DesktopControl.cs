@@ -30,7 +30,9 @@ internal sealed class DesktopControl {
     readonly LocalDesktop session;
     readonly Target target;
     readonly IntPtr root;
-    internal DesktopControl(LocalDesktop desktop,Target window) {
+    readonly DesktopWatch watch;
+    internal DesktopControl(LocalDesktop desktop,Target window,DesktopWatch watch=null) {
+        this.watch=watch;
         session=desktop;
         target=window;
         root=window.Handle;
@@ -165,6 +167,7 @@ internal sealed class DesktopControl {
         IntPtr h=point.Handle;
         int distance=Math.Max(Math.Abs(endX-x),Math.Abs(endY-y));
         Recheck(point,x,y);
+        if(watch!=null) watch.Add(distance==0?"click":"drag",target,x,y);
         if(distance==0 && (point.ClassName=="Button" || point.ClassName.StartsWith("WindowsForms10.BUTTON."))) {
             if(!session.ClickButton(target,()=>Recheck(point,x,y),()=>Deliver(h,0xf5,IntPtr.Zero,IntPtr.Zero))) {
                 if(Engine.HasModalChild(target))
@@ -208,10 +211,12 @@ internal sealed class DesktopControl {
                 int a=x+(endX-x)*i/steps,b=y+(endY-y)*i/steps;
                 Need(Hit(a,b)==h && Client(root)==point.RootSize && Client(h)==point.ControlSize,"拖动时控件发生变化。");
                 Mouse(h,0x200,1,a,b);
+                if(watch!=null) watch.Add("drag",target,x,y,a,b,true);
             }
             Recheck(point,x,y);
             Need(Hit(endX,endY)==h,"拖动终点已变化。");
             Mouse(h,0x202,0,endX,endY);
+            if(watch!=null && distance!=0) watch.Add("drag",target,x,y,endX,endY,true);
         } catch(TimeoutException) { throw; }
         catch(InterruptedInput) { throw; }
         catch(Exception e) {
@@ -274,6 +279,7 @@ internal sealed class DesktopControl {
                 ValidateText(text,point);
             }
             Recheck(point,x,y);
+            if(watch!=null) watch.Add("type",target,x,y);
         });
         string actual=Engine.State(e,"写入");
         // RichEdit exposes the mandatory final paragraph mark through UIA.
@@ -303,13 +309,8 @@ internal sealed class DesktopControl {
                 if(bitmap.GetPixel(x,y)!=first) return true;
         return false;
     }
-    internal byte[] Screenshot() { return Render(false); }
-    internal byte[] PreviewFrame() { return Render(true); }
-    // Keep model screenshots lossless. A local preview has its own smaller
-    // cache and must not make each step wait for a second PNG encode.
-    static readonly Lazy<ImageCodecInfo> jpeg=new Lazy<ImageCodecInfo>(()=>
-        Array.Find(ImageCodecInfo.GetImageEncoders(),c=>c.FormatID==ImageFormat.Jpeg.Guid));
-    byte[] Render(bool preview) {
+    // Only the explicit screenshot tool uses this. Live viewing uses DWM.
+    internal byte[] Screenshot() {
         Check(root);
         var size=Client(root);
         Need((long)size.Width*size.Height<=4000000,"窗口过大，请缩小窗口后重试。");
@@ -326,13 +327,7 @@ internal sealed class DesktopControl {
             Check(root);
             Need(size==Client(root),"截图时窗口大小改变。");
             if(!HasContent(bitmap)) return null;
-            if(preview) {
-                using(var settings=new EncoderParameters(1)) {
-                    settings.Param[0]=new EncoderParameter(System.Drawing.Imaging.Encoder.Quality,90L);
-                    bitmap.Save(stream,jpeg.Value,settings);
-                }
-                if(stream.Length>WatchBus.MaxFrameBytes) return null;
-            } else bitmap.Save(stream,ImageFormat.Png);
+            bitmap.Save(stream,ImageFormat.Png);
             Need(stream.Length<=5*1024*1024,"PNG 超出大小限制。");
             return stream.ToArray();
         }

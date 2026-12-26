@@ -1,92 +1,63 @@
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using System.Web.Script.Serialization;
 
-// Test-only observer. No forms or desktop handles, no screenshots on disk.
+// The hidden observer reports only the newest window metadata.
 internal static class WatchProbe {
     static object Describe(WatchEntry entry) {
-        var data=entry.Frame;
-        int width=0,height=0;
-        string digest=null;
-        if(data!=null) {
-            using(var stream=new MemoryStream(data,false))
-            using(var image=Image.FromStream(stream,false,true))
-            using(var hash=SHA256.Create()) {
-                var format=entry.Kind=="screenshot" ? ImageFormat.Png : ImageFormat.Jpeg;
-                if(image.RawFormat.Guid!=format.Guid) throw new InvalidDataException("Unexpected frame format");
-                width=image.Width;
-                height=image.Height;
-                digest=Convert.ToBase64String(hash.ComputeHash(data));
-            }
-        }
+        if(entry==null) return null;
         return new {entry.Task,entry.Sequence,entry.Kind,entry.Mode,entry.Pid,
             time=entry.Time.ToString("o"),entry.Outcome,entry.X,entry.Y,entry.EndX,entry.EndY,
-            bytes=data==null?0:data.Length,width,height,digest};
+            source=entry.Window.ToInt64(),desktop=entry.DesktopId.ToString("N"),entry.Width,entry.Height,entry.Actions};
     }
 
-    // The service must not even invoke the renderer without a viewer.
-    // A failed or oversized render must still leave the event readable.
-    static void CheckRing() {
-        var entry=new WatchEntry {Task=Guid.NewGuid().ToString("N"),Pid=1,Mode="demo",
-            Kind="inspect",Outcome="已读取",Time=DateTime.Now};
-        int captures=0;
-        Func<byte[]> fail=()=>{captures++;throw new IOException();};
-        using(var writer=new WatchBus(false)) {
-            writer.Publish(entry,fail);
-            if(captures!=0) throw new InvalidOperationException("Captured before open");
-            using(var viewer=new WatchBus(true)) {
-                entry.Sequence++;
-                writer.Publish(entry,fail);
-                entry.Sequence++;
-                writer.Publish(entry,()=>new byte[1024*1024+1]);
-                var initial=viewer.Read();
-                if(captures!=1 || initial.Length!=3 || initial.Any(r=>r.Frame!=null))
-                    throw new InvalidOperationException("Missing fallback metadata");
-                // Use a unique byte marker instead of a real image for slot identity.
-                for(int i=1;i<=180;i++) {
+    // Exercise races that cannot be timed deterministically over MCP.
+    static void CheckTransport() {
+        var task=Guid.NewGuid().ToString("N");
+        var entry=new WatchEntry {Task=task,Mode="demo",Pid=System.Diagnostics.Process.GetCurrentProcess().Id,
+            Kind="start",Outcome="直播中",Time=DateTime.Now.AddMilliseconds(-500),
+            Window=new IntPtr(42),DesktopId=Guid.NewGuid(),Width=480,Height=270};
+        if(typeof(WatchEntry).GetFields().Any(f=>f.FieldType==typeof(byte[])))
+            throw new Exception("Image payload in viewer transport");
+        using(var writer=new WatchBus())
+        using(var viewer=new WatchBus()) {
+            writer.Announce(entry);
+            if(writer.WantsFrames(task)) throw new Exception("Unexpected subscription");
+            viewer.Select(viewer.ReadTasks().Single().Task);
+            if(!writer.WantsFrames(task)) throw new Exception("Subscription missing");
+            viewer.Select(null);
+            viewer.Select(task);
+            writer.Publish(entry);
+            if(viewer.ReadFrame()!=null) throw new Exception("Pending update reached new subscription");
+            using(var second=new WatchBus()) {
+                second.Select(task);
+                for(int i=1;i<=4;i++) {
+                    if(!writer.WantsFrames(task)) throw new Exception("Subscription lost");
                     entry.Sequence=i;
-                    writer.Publish(entry,()=>BitConverter.GetBytes(entry.Sequence));
-                    if(i==16) viewer.Read(); // warm cache before all slots wrap
+                    entry.Time=entry.Time.AddMilliseconds(5);
+                    entry.Width=480+i;
+                    writer.Publish(entry);
                 }
-                var rows=viewer.Read();
-                if(rows.Length!=160 || viewer.Read()!=null)
-                    throw new InvalidOperationException("Unexpected journal size or revision");
-                for(int i=0;i<rows.Length;i++) {
-                    var row=rows[i];
-                    if(row.Sequence!=21+i || (row.Frame!=null)!=(i>=144) ||
-                       (row.Frame!=null && BitConverter.ToInt32(row.Frame,0)!=row.Sequence))
-                        throw new InvalidOperationException("Mismatched event and frame");
-                }
-                viewer.Clear();
-                if(viewer.Read().Length!=0) throw new InvalidOperationException("Clear failed");
-                writer.Publish(entry,()=>{ viewer.Clear(); return new byte[]{1}; });
-                if(viewer.Read().Length!=0) throw new InvalidOperationException("Pending frame survived clear");
-                using(var second=new WatchBus(true)) {
-                    writer.Publish(entry,()=>new byte[]{3});
-                    if(second.Read().Single().Frame[0]!=3 || viewer.Read().Single().Frame[0]!=3)
-                        throw new InvalidOperationException("Concurrent readers disagree");
-                    viewer.Clear();
-                    if(second.Read().Length!=0) throw new InvalidOperationException("Stale reader after clear");
+                foreach(var reader in new[]{viewer,second}) {
+                    var newest=reader.ReadFrame();
+                    if(newest==null || newest.DesktopId!=entry.DesktopId || newest.Sequence!=4 || newest.Width!=484 ||
+                        newest.Window!=entry.Window || reader.ReadFrame()!=null)
+                        throw new Exception("Expected only the newest live window");
                 }
             }
-            var closing=new WatchBus(true);
-            WatchBus reopened=null;
-            try {
-                writer.Publish(entry,()=>{
-                    closing.Dispose();
-                    reopened=new WatchBus(true);
-                    return new byte[]{2};
-                });
-                if(reopened.Read().Single().Frame!=null)
-                    throw new InvalidOperationException("Pending frame survived viewer restart");
-            } finally { if(reopened!=null) reopened.Dispose(); }
-            writer.Publish(entry,fail);
-            if(captures!=1) throw new InvalidOperationException("Captured after close");
+            if(!writer.WantsFrames(task)) throw new Exception("Closing one viewer detached the other");
+            entry.Time=entry.Time.AddMilliseconds(5);
+            entry.Outcome="已暂停";
+            writer.Publish(entry);
+            var paused=viewer.ReadFrame();
+            if(paused==null || paused.Window!=IntPtr.Zero || paused.DesktopId!=Guid.Empty || paused.Outcome!="已暂停")
+                throw new Exception("Paused task exposed a source window");
+            viewer.Select(null);
+            if(writer.WantsFrames(task)) throw new Exception("Subscription survived detach");
+            writer.Retire(task);
+            if(viewer.ReadTasks().Length!=0) throw new Exception("Retired task still listed");
         }
     }
 
@@ -96,10 +67,11 @@ internal static class WatchProbe {
            || run==Guid.Empty) return 2;
         try {
             if(args.Length==0) return Observe();
-            if(args.Length!=1 || args[0]!="--ring") return 2;
-            CheckRing();
+            if(args.Length!=1 || args[0]!="--transport") return 2;
+            CheckTransport();
             return 0;
-        } catch(Exception e) { Console.Error.WriteLine(e);return 1; }
+        }
+        catch(Exception e) { Console.Error.WriteLine(e);return 1; }
     }
 
     static int Observe() {
@@ -107,17 +79,27 @@ internal static class WatchProbe {
         var json=new JavaScriptSerializer();
         using(var input=new StreamReader(Console.OpenStandardInput(),utf8))
         using(var output=new StreamWriter(Console.OpenStandardOutput(),utf8){AutoFlush=true})
-        using(var bus=new WatchBus(true)) {
-            var entries=new WatchEntry[0];
+        using(var bus=new WatchBus()) {
+            WatchEntry pending=null;
             for(;;) {
                 var read=input.ReadLineAsync();
-                // Keep the reader alive while the client waits for an MCP reply.
-                while(!read.Wait(600)) entries=bus.Read()??entries;
-                if(read.Result==null) return 0;
-                if(read.Result=="clear") bus.Clear();
-                else if(read.Result!="read") return 2;
-                entries=bus.Read()??entries;
-                output.WriteLine(json.Serialize(entries.Select(Describe).ToArray()));
+                // Poll independently of Node, including while MCP executes a plan.
+                while(!read.Wait(40)) pending=bus.ReadFrame()??pending;
+                string command=read.Result;
+                if(command==null) return 0;
+                object result;
+                if(command=="tasks") result=bus.ReadTasks().Select(Describe).ToArray();
+                else if(command=="read") {
+                    result=Describe(bus.ReadFrame()??pending);
+                    pending=null;
+                } else if(command=="detach" || command.StartsWith("select ",StringComparison.Ordinal)) {
+                    string task=command=="detach"?null:command.Substring(7);
+                    if(task!=null && !bus.ReadTasks().Any(t=>t.Task==task)) return 2;
+                    bus.Select(task);
+                    pending=null;
+                    result=task;
+                } else return 2;
+                output.WriteLine(json.Serialize(result));
             }
         }
     }

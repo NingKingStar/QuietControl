@@ -21,7 +21,7 @@ internal sealed class DesktopSession : IDisposable {
             var ui=new Thread(()=>{
                 try {
                     using(panel=new DesktopPanel()) {
-                        panel.PauseChanged+=hold=>Watch.Add(hold ? "pause" : "resume",hold ? "已暂停" : "已恢复");
+                        panel.PauseChanged+=hold=>Watch.Add(hold ? "pause" : "resume");
                         panel.Shown+=(s,e)=>shown.TrySetResult(true);
                         panel.FormClosed+=(s,e)=>requests.CompleteAdding();
                         Application.Run(panel);
@@ -38,8 +38,8 @@ internal sealed class DesktopSession : IDisposable {
             try {
                 foreach(var work in requests.GetConsumingEnumerable()) work();
             } finally {
+                Watch.Stop();
                 Space.StopProcess();
-                Watch.Add("stop","已结束");
             }
         }) { IsBackground=true };
         worker.SetApartmentState(ApartmentState.MTA);
@@ -67,7 +67,7 @@ internal sealed class DesktopSession : IDisposable {
         if(panel!=null && !panel.Stopped) {
             try { panel.BeginInvoke(new Action(panel.Close)); } catch(InvalidOperationException) {}
         }
-        if(worker.Join(2200)) Space.ReleaseDesktop();
+        if(worker.Join(2200)) Watch.Release(Space);
         else {
             // One server, one job. Release the job handle even when UIA is blocked.
             Environment.Exit(3);

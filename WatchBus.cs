@@ -6,59 +6,51 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Threading;
 
-// Fixed fields only. No command arguments, typed text, titles, paths, exception
-// messages or UIA values cross this boundary. Frames belong to the live viewer.
+// The live path carries only a window reference and fixed-size action metadata.
+// No image pixels, command arguments, user text or window titles are sent.
 internal sealed class WatchEntry {
     public string Task, Kind, Outcome, Mode;
     public int Sequence, Pid, X=-1, Y=-1, EndX=-1, EndY=-1;
     public DateTime Time;
-    public byte[] Frame;
+    public IntPtr Window;
+    public Guid DesktopId;
+    public int Width,Height,Trail;
+    public string Actions;
 }
 
-// A pagefile-backed ring shared by the user's local Windows session. Writers
-// keep the small index alive. Only a viewer keeps the image section alive.
-// There is no input channel from the viewer to the controlled application.
+// A small directory of active isolated tasks in this Windows login. The
+// selected viewer owns a small subscription. A consumer must independently
+// verify the HWND, PID and non-input desktop before linking to DWM.
 internal sealed class WatchBus : IDisposable {
-    internal const int MaxFrameBytes=1024*1024;
-    const int Entries=160, Header=64, Row=80, Frames=16, Slot=MaxFrameBytes+16;
-    const int Stamp=0, Count=8, FrameNo=12, Heartbeat=16, Cleared=24, ViewerEpoch=32;
+    const int Capacity=32, Row=48, Header=96, DirectorySize=Header+Capacity*Row;
+    const long Lease=TimeSpan.TicksPerMillisecond*2500;
     static readonly string[] Modes={"demo","charmap","pick"};
     static readonly string[] Kinds={"start","window","inspect","screenshot","type","click","drag","pause","resume","error","stop"};
-    static readonly string[] Results={"已启动","已列出","已读取","已截图","仅控件","已发送","已核验","待核实","已暂停","已恢复","未完成","已结束"};
+    static readonly string[] Results={"直播中","等待应用窗口","已暂停","画面不可用","画面已中断"};
     readonly SecurityIdentifier user;
     readonly string prefix;
     readonly Mutex gate;
-    readonly MemoryMappedFile journal, pictures;
-    readonly MemoryMappedViewAccessor index, images;
-    readonly Dictionary<long,byte[]> cache=new Dictionary<long,byte[]>();
-    long last=-1;
+    readonly MemoryMappedFile journal;
+    readonly MemoryMappedViewAccessor index;
+    MemoryMappedFile subscription;
+    MemoryMappedViewAccessor selected;
+    string selection,offeredTask;
+    long offeredEpoch,last;
 
-    internal WatchBus(bool viewer) {
+    internal WatchBus() {
         using(var current=WindowsIdentity.GetCurrent()) user=current.User;
         Guid test;
         string suffix=Guid.TryParseExact(Environment.GetEnvironmentVariable("QUIETCONTROL_WATCH_TEST"),"N",out test)
             ? "."+test.ToString("N") : "";
-        prefix=@"Local\QuietControl.Watch.1."+user.Value+suffix+".";
+        prefix=@"Local\QuietControl.Live.2."+user.Value+suffix+".";
         var acl=new MutexSecurity();
         acl.SetAccessRuleProtection(true,false);
         acl.AddAccessRule(new MutexAccessRule(user,MutexRights.FullControl,AccessControlType.Allow));
         bool created;
         try {
             gate=new Mutex(false,prefix+"lock",out created,acl);
-            journal=Section("events",Header+Entries*Row,true);
-            index=journal.CreateViewAccessor(0,Header+Entries*Row);
-            if(viewer) {
-                if(!Enter(500)) throw new TimeoutException("操作记录正忙，请稍后再试。");
-                try {
-                    pictures=Section("images",0,false);
-                    if(pictures==null) {
-                        pictures=Section("images",Frames*Slot,true);
-                        index.Write(ViewerEpoch,index.ReadInt64(ViewerEpoch)+1);
-                    }
-                    images=pictures.CreateViewAccessor(0,Frames*Slot);
-                    index.Write(Heartbeat,DateTime.UtcNow.Ticks);
-                } finally { gate.ReleaseMutex(); }
-            }
+            journal=Section("tasks",DirectorySize,true);
+            index=journal.CreateViewAccessor(0,DirectorySize);
         } catch { Dispose(); throw; }
     }
 
@@ -90,132 +82,187 @@ internal sealed class WatchBus : IDisposable {
         catch(AbandonedMutexException) { return true; }
     }
 
-    internal void Publish(WatchEntry entry,Func<byte[]> capture) {
-        int mode=Array.IndexOf(Modes,entry.Mode),kind=Array.IndexOf(Kinds,entry.Kind),result=Array.IndexOf(Results,entry.Outcome);
-        if(mode<0 || kind<0 || result<0) return;
-        var task=new Guid(entry.Task).ToByteArray();
-        // Never render unless a viewer is still present. Capture outside the
-        // lock. An active viewer may disappear or clear its history mid-draw.
-        byte[] data=null;
-        long cleared=index.ReadInt64(Cleared),epoch=index.ReadInt64(ViewerEpoch);
-        long age=DateTime.UtcNow.Ticks-index.ReadInt64(Heartbeat);
-        if(capture!=null && age>=0 && age<TimeSpan.TicksPerSecond*4) {
-            // Do not hold the last image mapping open while rendering.
-            bool watching;
-            using(var live=Section("images",0,false)) watching=live!=null;
-            if(watching) try { data=capture(); } catch(Exception) { data=null; }
-        }
+    static bool Fresh(long now,long tick) { return tick>0 && tick<=now && now-tick<Lease; }
+    bool Matches(int pos,byte[] id) {
+        return index.ReadInt64(pos)==BitConverter.ToInt64(id,0) &&
+               index.ReadInt64(pos+8)==BitConverter.ToInt64(id,8);
+    }
+
+    internal void Announce(WatchEntry entry) {
+        int mode=Array.IndexOf(Modes,entry.Mode);
+        if(mode<0 || entry.Pid<=0) return;
+        byte[] id=Guid.ParseExact(entry.Task,"N").ToByteArray();
         if(!Enter()) return;
         try {
-            if(cleared!=index.ReadInt64(Cleared)) return;
-            bool save=data!=null && data.Length>0 && data.Length<=MaxFrameBytes && epoch==index.ReadInt64(ViewerEpoch);
-            using(var live=save?Section("images",0,false):null) {
-                long id=checked(index.ReadInt64(Stamp)+1);
-                int at=Header+(int)(id%Entries)*Row;
-                int frame=-1;
-                if(live!=null) {
-                    int slot=index.ReadInt32(FrameNo)%Frames;
-                    using(var dest=live.CreateViewAccessor(slot*Slot,Slot)) {
-                        dest.Write(0,0L);
-                        dest.WriteArray(16,data,0,data.Length);
-                        dest.Write(8,data.Length);
-                        dest.Write(12,Math.Max(dest.ReadInt32(12),data.Length));
-                        dest.Write(0,id);
-                    }
-                    frame=slot;
-                    index.Write(FrameNo,(slot+1)%Frames);
+            long now=DateTime.UtcNow.Ticks;
+            int free=-1;
+            for(int pos=Header;pos<DirectorySize;pos+=Row) {
+                if(Matches(pos,id)) { free=pos; break; }
+                if(free<0 && !Fresh(now,index.ReadInt64(pos+16))) free=pos;
+            }
+            if(free<0) return;
+            index.Write(free+16,0L);
+            index.WriteArray(free,id,0,id.Length);
+            index.Write(free+24,entry.Time.ToUniversalTime().Ticks);
+            index.Write(free+32,entry.Pid);
+            index.Write(free+36,mode);
+            index.Write(free+16,now);
+        } finally { gate.ReleaseMutex(); }
+    }
+
+    internal void Retire(string task) {
+        byte[] id=Guid.ParseExact(task,"N").ToByteArray();
+        if(!Enter(100)) return;
+        try {
+            for(int pos=Header;pos<DirectorySize;pos+=Row)
+                if(Matches(pos,id)) index.WriteArray(pos,new byte[Row],0,Row);
+        } finally { gate.ReleaseMutex(); }
+    }
+
+    internal WatchEntry[] ReadTasks() {
+        var list=new List<WatchEntry>();
+        if(!Enter(50)) return list.ToArray();
+        try {
+            long now=DateTime.UtcNow.Ticks;
+            var id=new byte[16];
+            for(int pos=Header;pos<DirectorySize;pos+=Row) {
+                if(!Fresh(now,index.ReadInt64(pos+16))) continue;
+                int pid=index.ReadInt32(pos+32),mode=index.ReadInt32(pos+36);
+                long ticks=index.ReadInt64(pos+24);
+                if(pid<=0 || (uint)mode>=Modes.Length || ticks<0 || ticks>DateTime.MaxValue.Ticks) continue;
+                index.ReadArray(pos,id,0,16);
+                list.Add(new WatchEntry {Task=new Guid(id).ToString("N"),Pid=pid,Mode=Modes[mode],
+                    Time=new DateTime(ticks,DateTimeKind.Utc).ToLocalTime()});
+            }
+        } finally { gate.ReleaseMutex(); }
+        list.Sort((a,b)=>b.Time.CompareTo(a.Time));
+        return list.ToArray();
+    }
+
+    // The epoch prevents a stale update from reaching a new
+    // subscription after the last viewer closed or switched away.
+    internal void Select(string task) {
+        if(task==selection) return;
+        Unsubscribe();
+        if(task==null) return;
+        string key=Guid.ParseExact(task,"N").ToString("N");
+        if(!Enter(100)) return;
+        try {
+            subscription=Section(key,Header,true);
+            selected=subscription.CreateViewAccessor(0,Header);
+            if(selected.ReadInt64(0)==0)
+                selected.Write(0,BitConverter.ToInt64(Guid.NewGuid().ToByteArray(),0));
+            selection=key;
+            Pulse();
+        } catch { Unsubscribe(); throw; }
+        finally { gate.ReleaseMutex(); }
+    }
+
+    void Pulse() {
+        long now=DateTime.UtcNow.Ticks;
+        selected.Write(8,now);
+        index.Write(0,now);
+    }
+
+    internal bool WantsFrames(string task) {
+        offeredTask=null;
+        long now=DateTime.UtcNow.Ticks;
+        if(!Fresh(now,index.ReadInt64(0))) return false;
+        string key=Guid.ParseExact(task,"N").ToString("N");
+        using(var live=Section(key,0,false)) {
+            if(live==null) return false;
+            using(var header=live.CreateViewAccessor(0,Header)) {
+                if(!Fresh(DateTime.UtcNow.Ticks,header.ReadInt64(8))) return false;
+                offeredEpoch=header.ReadInt64(0);
+                offeredTask=key;
+                return offeredEpoch!=0;
+            }
+        }
+    }
+
+    internal void Publish(WatchEntry entry) {
+        if(offeredTask==null || offeredTask!=entry.Task) return;
+        int kind=Array.IndexOf(Kinds,entry.Kind),state=Array.IndexOf(Results,entry.Outcome);
+        int mode=Array.IndexOf(Modes,entry.Mode);
+        if(mode<0 || state<0 || kind<0 || entry.Pid<=0) return;
+        if(state==0 && (entry.Window==IntPtr.Zero || entry.Width<=0 || entry.Height<=0)) state=3;
+        if(!Enter()) return;
+        try {
+            using(var live=Section(offeredTask,0,false)) {
+                if(live==null) return;
+                using(var dest=live.CreateViewAccessor(0,Header)) {
+                    if(dest.ReadInt64(0)!=offeredEpoch || !Fresh(DateTime.UtcNow.Ticks,dest.ReadInt64(8))) return;
+                    dest.Write(16,0L);
+                    dest.Write(24,entry.Sequence);
+                    dest.Write(28,entry.Pid);
+                    dest.Write(32,mode);
+                    dest.Write(36,kind);
+                    dest.Write(40,state);
+                    dest.Write(44,entry.X);
+                    dest.Write(48,entry.Y);
+                    dest.Write(52,entry.EndX);
+                    dest.Write(56,entry.EndY);
+                    dest.Write(60,entry.Trail);
+                    dest.Write(64,state==0?entry.Window.ToInt64():0L);
+                    dest.Write(72,state==0?entry.Width:0);
+                    dest.Write(76,state==0?entry.Height:0);
+                    dest.WriteArray(80,entry.DesktopId.ToByteArray(),0,16);
+                    dest.Write(16,entry.Time.ToUniversalTime().Ticks);
                 }
-                index.Write(at,0L);
-                index.Write(at+8,entry.Time.ToUniversalTime().Ticks);
-                index.WriteArray(at+16,task,0,task.Length);
-                index.Write(at+32,entry.Sequence);
-                index.Write(at+36,entry.Pid);
-                index.Write(at+40,mode);
-                index.Write(at+44,kind);
-                index.Write(at+48,result);
-                index.Write(at+52,entry.X);
-                index.Write(at+56,entry.Y);
-                index.Write(at+60,entry.EndX);
-                index.Write(at+64,entry.EndY);
-                index.Write(at+68,frame);
-                index.Write(at,id);
-                index.Write(Count,Math.Min(Entries,index.ReadInt32(Count)+1));
-                index.Write(Stamp,id);
             }
         } finally { gate.ReleaseMutex(); }
     }
 
-    internal WatchEntry[] Read() {
-        if(images==null) throw new InvalidOperationException();
-        index.Write(Heartbeat,DateTime.UtcNow.Ticks);
-        if(last==index.ReadInt64(Stamp) || !Enter()) return null;
+    internal WatchEntry ReadFrame() {
+        if(selected==null || !Enter()) return null;
         try {
-            var list=new List<WatchEntry>();
-            long end=index.ReadInt64(Stamp);
-            int count=Math.Min(Entries,index.ReadInt32(Count));
-            var keep=new Dictionary<long,byte[]>();
-            for(int i=count-1;i>=0;i--) {
-                long id=end-i;
-                if(id<=0) continue;
-                int at=Header+(int)(id%Entries)*Row;
-                if(index.ReadInt64(at)!=id) continue;
-                int m=index.ReadInt32(at+40),k=index.ReadInt32(at+44),r=index.ReadInt32(at+48);
-                if((uint)m>=Modes.Length || (uint)k>=Kinds.Length || (uint)r>=Results.Length) continue;
-                long ticks=index.ReadInt64(at+8);
-                if(ticks<0 || ticks>DateTime.MaxValue.Ticks) continue;
-                var task=new byte[16];
-                index.ReadArray(at+16,task,0,16);
-                var entry=new WatchEntry {
-                    Time=new DateTime(ticks,DateTimeKind.Utc).ToLocalTime(),Task=new Guid(task).ToString("N"),
-                    Sequence=index.ReadInt32(at+32),Pid=index.ReadInt32(at+36),Mode=Modes[m],Kind=Kinds[k],Outcome=Results[r],
-                    X=index.ReadInt32(at+52),Y=index.ReadInt32(at+56),EndX=index.ReadInt32(at+60),EndY=index.ReadInt32(at+64)
-                };
-                int slot=index.ReadInt32(at+68);
-                if((uint)slot<Frames && images.ReadInt64(slot*Slot)==id) {
-                    int len=images.ReadInt32(slot*Slot+8);
-                    if(len>0 && len<=MaxFrameBytes) {
-                        if(!cache.TryGetValue(id,out entry.Frame)) {
-                            entry.Frame=new byte[len];
-                            images.ReadArray(slot*Slot+16,entry.Frame,0,len);
-                        }
-                        keep[id]=entry.Frame;
-                    }
-                }
-                list.Add(entry);
+            Pulse();
+            long ticks=selected.ReadInt64(16);
+            if(!Fresh(DateTime.UtcNow.Ticks,ticks) || last==ticks) return null;
+            int mode=selected.ReadInt32(32),kind=selected.ReadInt32(36),state=selected.ReadInt32(40);
+            if((uint)mode>=Modes.Length || (uint)kind>=Kinds.Length || (uint)state>=Results.Length) return null;
+            var entry=new WatchEntry {Task=selection,Mode=Modes[mode],Kind=Kinds[kind],Outcome=Results[state],
+                Time=new DateTime(ticks,DateTimeKind.Utc).ToLocalTime(),Sequence=selected.ReadInt32(24),
+                Pid=selected.ReadInt32(28),X=selected.ReadInt32(44),Y=selected.ReadInt32(48),
+                EndX=selected.ReadInt32(52),EndY=selected.ReadInt32(56),Trail=selected.ReadInt32(60)};
+            if(state==0) {
+                entry.Window=new IntPtr(selected.ReadInt64(64));
+                entry.Width=selected.ReadInt32(72);
+                entry.Height=selected.ReadInt32(76);
+                var desktop=new byte[16];
+                selected.ReadArray(80,desktop,0,16);
+                entry.DesktopId=new Guid(desktop);
+                if(entry.Width<=0 || entry.Height<=0 || entry.Width>=32768 || entry.Height>=32768) return null;
+                entry.Actions=Actions(entry.Trail);
             }
-            cache.Clear();
-            foreach(var item in keep) cache[item.Key]=item.Value;
-            last=end;
-            return list.ToArray();
+            last=ticks;
+            return entry;
         } finally { gate.ReleaseMutex(); }
     }
 
-    internal void Clear() {
-        if(images==null || !Enter(500)) return;
-        try {
-            index.Write(Cleared,index.ReadInt64(Cleared)+1);
-            index.Write(FrameNo,0);
-            index.Write(Count,0);
-            index.Write(Stamp,checked(index.ReadInt64(Stamp)+1));
-            index.WriteArray(Header,new byte[Entries*Row],0,Entries*Row);
-            var zero=new byte[65536];
-            for(int i=0;i<Frames;i++) {
-                int offset=i*Slot;
-                // Include bytes left behind by a longer, overwritten frame.
-                int length=Math.Min(MaxFrameBytes,images.ReadInt32(offset+12));
-                images.Write(offset,0L);
-                images.Write(offset+8,0L);
-                for(int j=0;j<length;j+=zero.Length)
-                    images.WriteArray(offset+16+j,zero,0,Math.Min(length-j,zero.Length));
+    static string Actions(int trail) {
+        var labels=new List<string>();
+        for(int shift=28;shift>=0;shift-=4) {
+            switch((trail>>shift)&15) {
+                case 1: labels.Add("输入");break;
+                case 2: labels.Add("点击");break;
+                case 3: labels.Add("拖动");break;
             }
-            cache.Clear();
-        } finally { gate.ReleaseMutex(); }
+        }
+        return String.Join(" → ",labels.ToArray());
+    }
+
+    void Unsubscribe() {
+        if(selected!=null) selected.Dispose();
+        if(subscription!=null) subscription.Dispose();
+        selected=null;
+        subscription=null;
+        selection=null;
+        last=0;
     }
 
     public void Dispose() {
-        cache.Clear();
-        if(images!=null) images.Dispose();
-        if(pictures!=null) pictures.Dispose();
+        Unsubscribe();
         if(index!=null) index.Dispose();
         if(journal!=null) journal.Dispose();
         if(gate!=null) gate.Dispose();

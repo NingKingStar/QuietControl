@@ -91,7 +91,7 @@ if ($Client -in 'Check','Menu') {
     Write-Output '检查未启动目标应用。请在固定目录使用，注册后不要移动或删除。'
     if ($Client -eq 'Check') { return }
     Write-Output '1 Codex CLI    2 Claude Code    3 VS Code    4 Cursor    5 通用 MCP JSON    6 Codex TOML    7 OpenCode v2'
-    Write-Output '8 查看操作过程    0 退出'
+    Write-Output '8 观看直播    0 退出'
     $choice = Read-Host '请选择'
     if ($choice -eq '0') { return }
     if ($choice -eq '8') {
