@@ -4,13 +4,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-internal sealed partial class LocalDesktop {
-    internal static bool OnTestDesktop() {
-        var desk=GetThreadDesktop(GetCurrentThreadId());
-        return Input(desk,false) && NameOf(desk).StartsWith("QuietControl-",StringComparison.Ordinal);
-    }
-}
-
 // Test-only entry point. The production demo launcher starts this same image on
 // its isolated desktop. No additional application paths or MCP tools are exposed.
 internal static class WorkflowHost {

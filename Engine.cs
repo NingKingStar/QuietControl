@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using NativeUIA;
+using UIA=System.Windows.Automation;
 
 internal sealed class Target {
     public IntPtr Handle;
@@ -119,29 +120,29 @@ internal static class Engine {
         Check(target);
         var client=item.Client;
         var match=client.CreateAndCondition(
-            client.CreatePropertyCondition(UIA_PropertyIds.UIA_NamePropertyId,name),
-            client.CreatePropertyCondition(UIA_PropertyIds.UIA_IsPasswordPropertyId,false));
+            client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.NameProperty.Id,name),
+            client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.IsPasswordProperty.Id,false));
         return client.ElementFromHandle(target.Handle).FindFirst(TreeScope.TreeScope_Descendants,match)!=null;
     }
 
     internal static string State(IUIAutomationElement e, string action) {
-        if(action=="切换") return ((IUIAutomationTogglePattern)e.GetCurrentPattern(UIA_PatternIds.UIA_TogglePatternId)).CurrentToggleState.ToString();
-        if(action=="选中") return ((IUIAutomationSelectionItemPattern)e.GetCurrentPattern(UIA_PatternIds.UIA_SelectionItemPatternId)).CurrentIsSelected!=0 ? "selected":"unselected";
+        if(action=="切换") return ((IUIAutomationTogglePattern)e.GetCurrentPattern(UIA.TogglePatternIdentifiers.Pattern.Id)).CurrentToggleState.ToString();
+        if(action=="选中") return ((IUIAutomationSelectionItemPattern)e.GetCurrentPattern(UIA.SelectionItemPatternIdentifiers.Pattern.Id)).CurrentIsSelected!=0 ? "selected":"unselected";
         if(action=="写入") {
             if(e.CurrentIsPassword!=0) throw new InvalidOperationException("不能读取密码框。");
-            return ((IUIAutomationValuePattern)e.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId)).CurrentValue;
+            return ((IUIAutomationValuePattern)e.GetCurrentPattern(UIA.ValuePatternIdentifiers.Pattern.Id)).CurrentValue;
         }
         return null;
     }
     static string NonPasswordPattern(IUIAutomationElement e) {
         if(e.CurrentIsEnabled==0) return null;
-        if (e.CurrentControlType==UIA_ControlTypeIds.UIA_EditControlTypeId) {
-            var value=e.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) as IUIAutomationValuePattern;
+        if (e.CurrentControlType==UIA.ControlType.Edit.Id) {
+            var value=e.GetCurrentPattern(UIA.ValuePatternIdentifiers.Pattern.Id) as IUIAutomationValuePattern;
             if(value!=null && value.CurrentIsReadOnly==0) return "写入";
         }
-        if(e.GetCurrentPattern(UIA_PatternIds.UIA_TogglePatternId)!=null) return "切换";
-        if(e.GetCurrentPattern(UIA_PatternIds.UIA_InvokePatternId)!=null) return "点击";
-        if(e.GetCurrentPattern(UIA_PatternIds.UIA_SelectionItemPatternId)!=null) return "选中";
+        if(e.GetCurrentPattern(UIA.TogglePatternIdentifiers.Pattern.Id)!=null) return "切换";
+        if(e.GetCurrentPattern(UIA.InvokePatternIdentifiers.Pattern.Id)!=null) return "点击";
+        if(e.GetCurrentPattern(UIA.SelectionItemPatternIdentifiers.Pattern.Id)!=null) return "选中";
         return null;
     }
 
@@ -151,14 +152,14 @@ internal static class Engine {
         client.AutoSetFocus=0;
         if(client.AutoSetFocus!=0) throw new InvalidOperationException("无法禁用自动聚焦。");
         var root=client.ElementFromHandle(window.Handle);
-        var props=new[]{ UIA_PropertyIds.UIA_IsValuePatternAvailablePropertyId,
-            UIA_PropertyIds.UIA_IsInvokePatternAvailablePropertyId, UIA_PropertyIds.UIA_IsTogglePatternAvailablePropertyId,
-            UIA_PropertyIds.UIA_IsSelectionItemPatternAvailablePropertyId };
+        var props=new[]{ UIA.AutomationElementIdentifiers.IsValuePatternAvailableProperty.Id,
+            UIA.AutomationElementIdentifiers.IsInvokePatternAvailableProperty.Id, UIA.AutomationElementIdentifiers.IsTogglePatternAvailableProperty.Id,
+            UIA.AutomationElementIdentifiers.IsSelectionItemPatternAvailableProperty.Id };
         var filter=client.CreateOrCondition(
-            client.CreatePropertyCondition(UIA_PropertyIds.UIA_ControlTypePropertyId,UIA_ControlTypeIds.UIA_TextControlTypeId),
+            client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.ControlTypeProperty.Id,UIA.ControlType.Text.Id),
             client.CreateOrConditionFromArray(Array.ConvertAll(props,p=>client.CreatePropertyCondition(p,true))));
         if(ids!=null) {
-            var wanted=Array.ConvertAll(ids,id=>client.CreatePropertyCondition(UIA_PropertyIds.UIA_AutomationIdPropertyId,id));
+            var wanted=Array.ConvertAll(ids,id=>client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.AutomationIdProperty.Id,id));
             filter=client.CreateAndCondition(wanted.Length==1?wanted[0]:client.CreateOrConditionFromArray(wanted),filter);
         }
         var elements=root.FindAll(TreeScope.TreeScope_Descendants,filter);
@@ -173,9 +174,9 @@ internal static class Engine {
                 string state=State(e,action);
                 // A read-only DataGridView cell exposes its column as Name
                 // and the actual cell contents through the Value pattern.
-                if(desktop && e.CurrentControlType==UIA_ControlTypeIds.UIA_DataItemControlTypeId &&
+                if(desktop && e.CurrentControlType==UIA.ControlType.DataItem.Id &&
                    e.CurrentProcessId==window.Pid && e.CurrentIsPassword==0) {
-                    var value=e.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) as IUIAutomationValuePattern;
+                    var value=e.GetCurrentPattern(UIA.ValuePatternIdentifiers.Pattern.Id) as IUIAutomationValuePattern;
                     if(value!=null) state=value.CurrentValue;
                 }
                 list.Add(new Item { Index=i, State=state, Element=e, Client=client, Name=e.CurrentName, Kind=e.CurrentLocalizedControlType,
@@ -202,11 +203,11 @@ internal static class Engine {
         var e=item.Element;
         Action dispatch;
         switch(item.Action) {
-            case "点击": dispatch=((IUIAutomationInvokePattern)e.GetCurrentPattern(UIA_PatternIds.UIA_InvokePatternId)).Invoke; break;
-            case "切换": dispatch=((IUIAutomationTogglePattern)e.GetCurrentPattern(UIA_PatternIds.UIA_TogglePatternId)).Toggle; break;
-            case "选中": dispatch=((IUIAutomationSelectionItemPattern)e.GetCurrentPattern(UIA_PatternIds.UIA_SelectionItemPatternId)).Select; break;
+            case "点击": dispatch=((IUIAutomationInvokePattern)e.GetCurrentPattern(UIA.InvokePatternIdentifiers.Pattern.Id)).Invoke; break;
+            case "切换": dispatch=((IUIAutomationTogglePattern)e.GetCurrentPattern(UIA.TogglePatternIdentifiers.Pattern.Id)).Toggle; break;
+            case "选中": dispatch=((IUIAutomationSelectionItemPattern)e.GetCurrentPattern(UIA.SelectionItemPatternIdentifiers.Pattern.Id)).Select; break;
             case "写入":
-                var value=(IUIAutomationValuePattern)e.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId);
+                var value=(IUIAutomationValuePattern)e.GetCurrentPattern(UIA.ValuePatternIdentifiers.Pattern.Id);
                 dispatch=()=>value.SetValue(text);
                 break;
             default: throw new InvalidOperationException("不支持该操作。");

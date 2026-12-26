@@ -2,7 +2,24 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
-**v0.6.3-preview 将临时桌面服务与后台验证技能打包。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
+**v0.6.4-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
+
+## 选一个客户端接入
+
+| 使用场景 | 选择的文件 | 第一次使用 |
+| --- | --- | --- |
+| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.6.4-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
+| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.6.4-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
+| [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、Cursor、其他本地 MCP 客户端 | 同一份 Portable ZIP | 双击 `Setup.cmd`，选 3 至 6 生成当前机器的配置。按提示合并进原文件，保留其他服务。 |
+| Kettu | `QuietControl-Kettu-0.6.4-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
+
+只需在客户端表单中手动添加时，名称填 `quiet-desktop`，类型选 `stdio`，命令选本机 `QuietDesktop.exe` 的绝对路径，参数分两项填 `--mcp-desktop` 和 `--interactive`。从本版起，省略**全部**参数也会进入交互待命。只传第一项会进入固定练习模式。请勿使用 `QuietControl.exe` 代替这个文件。
+
+自检通过表示本机服务可连接。请在目标客户端启用工具并新开对话，要求“只检查后台桌面状态”。新服务应列出 10 个工具，`desktop_status` 返回 `mode=idle`、`pid=0`。是否自动选择工具由客户端和模型决定。自选应用依然需要用户授权，且只支持一个进程。更多用法见[升级、移除与配置说明](packaging/portable/README.md)。
+
+**环境限制** 服务要在已登录的本机 Windows 交互会话运行。使用远程工作区时确认 MCP 进程实际启动的位置。只接受远程服务地址的客户端（如 [ChatGPT 网页版](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)）无法直接加载本地 EXE。本项目不开放网络端口。
+
+## 三种服务的区别
 
 | 适用情况 | MCP 服务 | 能力和限制 |
 | --- | --- | --- |
@@ -16,7 +33,7 @@
 
 ### 新用户使用 Kettu
 
-1. 解压 `QuietControl-Kettu-0.6.3-preview-win-x64.zip` 到独立目录。已有源码的用户可在仓库根目录运行下面的打包命令，直接用输出的 `Plugin folder`。
+1. 解压 Kettu 版 ZIP 到独立目录。已有源码的用户可在仓库根目录运行下面的打包命令，直接用输出的 `Kettu folder`。
 2. 在 Kettu 中请求“安装这个本地插件”，附上同时含 `plugin.json` 和 `QuietDesktop.exe` 的文件夹绝对路径。源码里的 `packaging` 只是模板。确认安装内容包含 `quiet-desktop` 服务和[同名技能](skills/quiet-desktop/SKILL.md)。插件只启动本地 MCP，无需修改各项目的说明文件。安装前请核实来源，程序以当前用户身份运行。
 3. 在目标项目新开对话。可先要求“在内置练习窗口输入一段文字并核对结果，结束后关闭练习”。验证自己的应用时请核对实际构建版本和进程。练习结果仅适用于练习窗口。
 
@@ -24,7 +41,14 @@
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
 ~~~
 
-打包在独立目录编译，用明确的文件清单生成[插件目录](https://www.kettu.sh/docs/plugins/tools/)和 ZIP。只带临时桌面服务，无个人路径、密钥、项目专用规则或其他两种 MCP。可用 `-OutputDirectory` 指定新目录。执行 `node .\test-desktop-discovery.mjs "插件文件夹路径"` 可检查包里的配置、技能和实际 MCP 握手，无需打开图形窗口。
+打包在独立目录编译，用明确的文件清单生成 [Kettu 插件](https://www.kettu.sh/docs/plugins/tools/)、Portable ZIP 和 Claude Desktop 扩展。三个包都只带临时桌面服务，无个人路径、密钥、项目专用规则或其他两种 MCP。可用 `-OutputDirectory` 指定新目录。以下命令复验本机刚生成的包，请使用仓库 `bin` 中的新路径。
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1 -OutputDirectory .\bin\check-pack
+node .\test-desktop-discovery.mjs .\bin\check-pack\quiet-control
+node .\test-desktop-portable.mjs .\bin\check-pack
+node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.6.4-preview-win-x64.mcpb
+~~~
 
 ### 已有服务或使用其他客户端
 
@@ -46,7 +70,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
 
 ## 免登录桌面快速上手
 
-1. 使用预编译包时，解压整个目录，复制 `mcp.desktop.example.json` 为 `mcp.desktop.json`，将 command 改为解压后的 `QuietDesktop.exe` 绝对路径。源码构建会自动生成本机配置。
+1. 使用 Portable 包时，运行 `Setup.cmd` 获取本机配置。源码构建会在项目根目录自动生成 `mcp.desktop.json`，也可以手动修改 `mcp.desktop.example.json` 的副本。
 2. 将该配置中的 `quiet-desktop` 添加到支持 MCP stdio 的 AI 客户端。启动参数是 `--mcp-desktop --interactive`。新会话里检查是否有 `desktop_start`。服务待命时不创建测试桌面或启动目标应用。
 3. 先使用下面这段试用指令。预期结果为 PASS，最后应回到空闲状态。
 
@@ -170,7 +194,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 node .\test.mjs
 ~~~
 
-上面的命令会获取免登录桌面预览分支。需要稳定版时，克隆默认的 `main` 分支即可。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`，并复制为 `QuietDesktop.exe` 供临时桌面使用，以便与旧版同名进程筛选分开。构建脚本会为三种服务生成本机配置并保留已有配置。每台设备都需要在 AI 客户端里单独添加所需服务。
+上面的命令会获取免登录桌面预览分支。默认 `main` 分支不含本版临时桌面。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再分别编译 `QuietControl.exe` 和 `QuietDesktop.exe`。前者运行时保留配套 DLL，后者嵌入需要的接口，并限制为临时桌面入口。构建脚本会为三种服务生成本机配置并保留已有配置。每台设备都需要在 AI 客户端里单独添加所需服务。
 
 本地开发时，可用 `.\build.ps1 -OutputDirectory .\bin\local-test` 生成独立副本，目录必须尚未创建。该方式不会覆盖原有程序或配置。脚本把编译器及其子进程放在无输入的独立桌面，合并输出和错误日志，超时或包装进程退出后关闭本次编译作业。
 

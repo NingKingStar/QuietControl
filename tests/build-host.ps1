@@ -12,7 +12,7 @@ try {
         ForEach-Object { "/reference:$framework\WPF\$_.dll" }
     $options=@('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/utf8output',
         "/main:$Main",'/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',
-        '/reference:System.Web.Extensions.dll','/reference:System.Xaml.dll','/reference:Interop.UIA.dll') +
+        '/reference:System.Web.Extensions.dll','/reference:System.Xaml.dll','/link:Interop.UIA.dll') +
         $refs + @("/out:$output",'*.cs',".\tests\$Main.cs")
     if($Main -eq 'WorkflowHost') { $options+=@('.\tests\OrderForm.cs','.\tests\GridForm.cs','.\tests\WpfTask.cs','.\tests\DocumentForm.cs') }
     & .\tools\Invoke-QuietCompiler.ps1 -Compiler "$framework\csc.exe" -CompilerArguments $options

@@ -6,7 +6,7 @@ import {createInterface} from 'node:readline';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 
-const exe=fileURLToPath(new URL('./QuietControl.exe',import.meta.url));
+const exe=fileURLToPath(new URL('./QuietDesktop.exe',import.meta.url));
 const resultsOnly=process.argv.includes('--results-only');
 const countLabel=n=>'已点击 '+n+' 次';
 function point(items,id) {

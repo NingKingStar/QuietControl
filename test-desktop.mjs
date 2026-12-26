@@ -6,7 +6,7 @@ import {createInterface} from 'node:readline';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 
-const exe=fileURLToPath(new URL('./QuietControl.exe',import.meta.url));
+const exe=fileURLToPath(new URL('./QuietDesktop.exe',import.meta.url));
 const bench=process.argv.includes('--bench');
 const readback=process.argv.includes('--readback');
 const started=performance.now();

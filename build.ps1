@@ -13,12 +13,17 @@ try {
     if (!(Test-Path .\Interop.UIA.dll)) { .\Import.ps1 }
     $compilerArgs = @('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/utf8output',
         '/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/reference:System.Web.Extensions.dll',
-        '/reference:System.Xaml.dll','/reference:Interop.UIA.dll') + $refs + @("/out:$out\QuietControl.exe",'*.cs')
-    & .\tools\Invoke-QuietCompiler.ps1 -Compiler "$framework\csc.exe" -CompilerArguments $compilerArgs
-    if ($LASTEXITCODE) { throw 'Build failed' }
-    # Different image name so older --app QuietControl servers cannot see
-    # the interactive desktop's local approval panel.
-    Copy-Item -LiteralPath "$out\QuietControl.exe" -Destination "$out\QuietDesktop.exe" -Force
+        '/reference:System.Xaml.dll') + $refs
+    # A distinct entry point protects desktop clients even if they omit args
+    # or rename the executable. Keep the older UIA server's image name separate.
+    foreach ($image in 'QuietControl','QuietDesktop') {
+        $options = $compilerArgs + @("/out:$out\$image.exe",'*.cs')
+        # Embed the used COM interfaces so portable users can move just the EXE.
+        if ($image -eq 'QuietDesktop') { $options += @('/define:DESKTOP_SERVER','/link:Interop.UIA.dll') }
+        else { $options += '/reference:Interop.UIA.dll' }
+        & .\tools\Invoke-QuietCompiler.ps1 -Compiler "$framework\csc.exe" -CompilerArguments $options
+        if ($LASTEXITCODE) { throw "Build failed for $image" }
+    }
     if ($OutputDirectory) {
         Copy-Item -LiteralPath .\Interop.UIA.dll -Destination $out
         return

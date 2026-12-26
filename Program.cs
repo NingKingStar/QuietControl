@@ -4,6 +4,11 @@ using System.Runtime.InteropServices;
 internal static class Program {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [STAThread] static int Main(string[] args) {
+#if DESKTOP_SERVER
+        // A client may supply only the executable. Never fall through to
+        // the interactive UIA demo or open a different service on a typo.
+        if(args.Length==0) args=new[]{"--mcp-desktop","--interactive"};
+#endif
         if(args.Length>0 && args[0]=="--mcp-desktop") {
             if(args.Length!=1 && (args.Length!=2 || (args[1]!="--pick" && args[1]!="--charmap" && args[1]!="--interactive"))) return 2;
             try {
@@ -14,6 +19,14 @@ internal static class Program {
                 return 3;
             }
         }
+#if DESKTOP_SERVER
+        if(args.Length==1 && args[0]=="--child-surface" && LocalDesktop.OnTestDesktop()) {
+            SetProcessDpiAwarenessContext(new IntPtr(-4));
+            return ChildSurface.Run();
+        }
+        Console.Error.WriteLine("QuietDesktop.exe --mcp-desktop --interactive");
+        return 2;
+#else
         if(args.Length>0 && (args[0].StartsWith("--child-") || args[0]=="--mcp-child")) {
             try {
                 SetProcessDpiAwarenessContext(new IntPtr(-4));
@@ -37,5 +50,6 @@ internal static class Program {
         bool popup=args.Length==1 && args[0]=="--fixture-popup";
         Demo.Show(popup || (args.Length>0 && args[0]=="--fixture"),popup);
         return 0;
+#endif
     }
 }

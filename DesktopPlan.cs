@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Linq;
 using System.Threading;
 using NativeUIA;
+using UIA=System.Windows.Automation;
 using Map=System.Collections.Generic.Dictionary<string,object>;
 
 internal sealed partial class Mcp {
@@ -28,7 +29,7 @@ internal sealed partial class Mcp {
         // A label in a new dialog or another page cannot verify an action.
         internal Item FindLabel(string text) {
             if(Labels==null) Labels=Items.Where(i=>i.Action==null &&
-                i.Element.CurrentControlType==UIA_ControlTypeIds.UIA_TextControlTypeId).ToArray();
+                i.Element.CurrentControlType==UIA.ControlType.Text.Id).ToArray();
             RequireStep(Labels.Length!=0,"本页缺少可核实结果的文本控件。");
             foreach(var label in Labels) {
                 var e=label.Element;

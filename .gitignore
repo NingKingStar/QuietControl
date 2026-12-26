@@ -4,6 +4,7 @@
 *.pdb
 *.log
 *.zip
+*.mcpb
 bin/
 obj/
 

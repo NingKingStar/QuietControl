@@ -30,8 +30,8 @@ if(process.argv[2]){
     assert(skill.includes(name),'missing skill guidance for '+name);
 }
 
-async function verify(lazy) {
-  const child=spawn(exe,args,{windowsHide:true});
+async function verify(lazy,launch=args) {
+  const child=spawn(exe,launch,{windowsHide:true});
   const done=once(child,'exit');
   const watchdog=setTimeout(()=>child.kill(),12000);
   child.stderr.pipe(process.stderr);
@@ -90,11 +90,15 @@ async function verify(lazy) {
     const [code]=await done;
     assert.equal(code,0);
     assert((await stream.next()).done);
-    console.log('PASS',lazy?'single refresh notification after a cached startup':'normal discovery without extra notifications');
+    console.log('PASS',!launch.length?'no arguments, interactive server stays idle':
+      lazy?'single refresh notification after a cached startup':'normal discovery without extra notifications');
+    return init.serverInfo.version;
   } finally {
     clearTimeout(watchdog);
     if(child.exitCode===null) child.kill();
   }
 }
-await verify(false);
+const advertisedVersion=await verify(false);
 await verify(true);
+// Older binaries show the UIA demo on unknown commands. Do not probe those.
+if (advertisedVersion==='0.6.4-preview') await verify(false,[]);

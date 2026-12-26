@@ -63,6 +63,10 @@ internal sealed partial class LocalDesktop {
     static void Win(bool success,string message) {
         if(!success) throw new Win32Exception(Marshal.GetLastWin32Error(),message+" ("+Marshal.GetLastWin32Error()+")");
     }
+    internal static bool OnTestDesktop() {
+        var desk=GetThreadDesktop(GetCurrentThreadId());
+        return Input(desk,false) && NameOf(desk).StartsWith("QuietControl-",StringComparison.Ordinal);
+    }
     static bool Input(IntPtr handle,bool expected) {
         int len;
         var p=Marshal.AllocHGlobal(4);

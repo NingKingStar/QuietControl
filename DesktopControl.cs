@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using NativeUIA;
+using UIA=System.Windows.Automation;
 
 // For the one local, isolated test instance only. All coordinates are client
 // pixels. These methods never address the system pointer, keyboard or clipboard.
@@ -144,8 +145,8 @@ internal sealed class DesktopControl {
     static bool WpfClick(Item item) {
         var e=item.Element;
         return e.CurrentNativeWindowHandle==IntPtr.Zero && e.CurrentFrameworkId=="WPF" &&
-               ((item.Action=="切换" && e.CurrentControlType==UIA_ControlTypeIds.UIA_CheckBoxControlTypeId) ||
-                (item.Action=="点击" && e.CurrentControlType==UIA_ControlTypeIds.UIA_ButtonControlTypeId));
+               ((item.Action=="切换" && e.CurrentControlType==UIA.ControlType.CheckBox.Id) ||
+                (item.Action=="点击" && e.CurrentControlType==UIA.ControlType.Button.Id));
     }
     internal void CheckPlanClick(Item item,HitPoint point,int x,int y) {
         Need(item!=null,"计划点击需要使用最近读取的按钮或复选框 xy。");
@@ -247,7 +248,7 @@ internal sealed class DesktopControl {
         }
         CheckDrawnCenter(item,x,y);
         Need(point.Handle==root && e.CurrentIsPassword==0 &&
-             e.CurrentIsEnabled!=0 && e.CurrentControlType==UIA_ControlTypeIds.UIA_EditControlTypeId,
+             e.CurrentIsEnabled!=0 && e.CurrentControlType==UIA.ControlType.Edit.Id,
              "无法核实自绘输入框，请重新读取。");
         CheckUnique(item);
     }
@@ -256,7 +257,7 @@ internal sealed class DesktopControl {
         Need(!String.IsNullOrWhiteSpace(item.Id) && e.CurrentAutomationId==item.Id,"缺少有效的自绘控件标识。");
         var client=item.Client;
         var matches=client.ElementFromHandle(root).FindAll(TreeScope.TreeScope_Descendants,
-            client.CreatePropertyCondition(UIA_PropertyIds.UIA_AutomationIdPropertyId,item.Id));
+            client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.AutomationIdProperty.Id,item.Id));
         Need(matches.Length==1 && client.CompareElements(e,matches.GetElement(0))!=0,
              "自绘控件标识不唯一或已变化，请重新读取。");
     }
@@ -285,7 +286,7 @@ internal sealed class DesktopControl {
         client.AutoSetFocus=0;
         Need(client.AutoSetFocus==0,"无法禁用自动聚焦。");
         var e=client.ElementFromHandle(h);
-        Need(e!=null && e.CurrentProcessId==target.Pid && e.CurrentControlType==UIA_ControlTypeIds.UIA_EditControlTypeId
+        Need(e!=null && e.CurrentProcessId==target.Pid && e.CurrentControlType==UIA.ControlType.Edit.Id
             && e.CurrentIsPassword==0 && e.CurrentIsEnabled!=0,"该位置没有可确认的普通编辑框。");
         return new Item { Client=client,Element=e,Name=e.CurrentName,Id=e.CurrentAutomationId,
             Action="写入",State=Engine.State(e,"写入") };
