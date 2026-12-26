@@ -25,6 +25,18 @@ internal sealed class Item {
 }
 
 internal static class Engine {
+    const string LocalOnly="QuietControl.LocalAuthorization";
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool SetProp(IntPtr h,string key,IntPtr value);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetProp(IntPtr h,string key);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr RemoveProp(IntPtr h,string key);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h,int kind);
+    internal static void MarkLocal(IntPtr h,bool protect) {
+        if(!protect) RemoveProp(h,LocalOnly);
+        else if(!SetProp(h,LocalOnly,new IntPtr(1))) throw new InvalidOperationException("无法标记本地授权界面。");
+    }
+    static bool Protected(IntPtr h) {
+        return GetProp(h,LocalOnly)!=IntPtr.Zero || GetProp(GetAncestor(h,3),LocalOnly)!=IntPtr.Zero;
+    }
     delegate bool WindowCallback(IntPtr h, IntPtr data);
     [DllImport("user32.dll")] static extern bool EnumWindows(WindowCallback cb, IntPtr data);
     [DllImport("user32.dll")] internal static extern bool IsWindowVisible(IntPtr h);
@@ -42,7 +54,7 @@ internal static class Engine {
             int pid;
             GetWindowThreadProcessId(h, out pid);
             var s = new StringBuilder(512);
-            if (pid != self && IsWindowVisible(h) && GetWindowText(h,s,s.Capacity)>0)
+            if (pid != self && IsWindowVisible(h) && GetWindowText(h,s,s.Capacity)>0 && !Protected(h))
                 list.Add(new Target { Handle=h, Pid=pid, Title=s.ToString() });
             return true;
         },IntPtr.Zero);
@@ -68,7 +80,7 @@ internal static class Engine {
     internal static void Check(Target window) {
         int pid;
         GetWindowThreadProcessId(window.Handle,out pid);
-        if (pid != window.Pid || !IsWindowVisible(window.Handle))
+        if (pid != window.Pid || !IsWindowVisible(window.Handle) || Protected(window.Handle))
             throw new InvalidOperationException("窗口已关闭或变更，请刷新窗口列表。");
     }
     internal static bool HasLabel(Target target, Item item, string name) {

@@ -4,6 +4,11 @@ using System.Runtime.InteropServices;
 internal static class Program {
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
     [STAThread] static int Main(string[] args) {
+        if(args.Length>0 && args[0]=="--mcp-desktop") {
+            if(args.Length!=1 && (args.Length!=2 || (args[1]!="--pick" && args[1]!="--charmap" && args[1]!="--interactive"))) return 2;
+            SetProcessDpiAwarenessContext(new IntPtr(-4));
+            return new Mcp().ServeDesktop(args.Length==1 ? "demo" : args[1].Substring(2));
+        }
         if(args.Length>0 && (args[0].StartsWith("--child-") || args[0]=="--mcp-child")) {
             try {
                 SetProcessDpiAwarenessContext(new IntPtr(-4));

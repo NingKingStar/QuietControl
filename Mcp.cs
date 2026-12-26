@@ -110,15 +110,15 @@ internal sealed partial class Mcp {
         object result;
         switch(Field(request,"method")) {
             case "initialize":
-                result=new {protocolVersion="2025-06-18",capabilities=new {tools=new {}},serverInfo=new {name=childMode?"quiet-child":"quiet-control",version="0.4.0-preview"}}; break;
+                result=new {protocolVersion="2025-06-18",capabilities=new {tools=new {}},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.5.0-preview"}}; break;
             case "ping": result=new {}; break;
-            case "tools/list": result=new {tools=childMode?ChildTools():Tools()}; break;
+            case "tools/list": result=new {tools=desktopMode!=null?DesktopTools():childMode?ChildTools():Tools()}; break;
             case "tools/call":
                 try {
                     var p=(Map)request["params"];
                     string name=Field(p,"name");
                     var args=p.ContainsKey("arguments") ? (Map)p["arguments"]:new Map();
-                    result=childMode?Forward(name,args):Message(json.Serialize(Call(name,args)),false);
+                    result=desktopMode!=null?RouteDesktop(name,args):childMode?Forward(name,args):Message(json.Serialize(Call(name,args)),false);
                 } catch(Exception e) {
                     result=new {content=new[]{new {type="text",text=e.Message}},isError=true};
                 }

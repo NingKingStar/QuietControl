@@ -1,0 +1,99 @@
+// This test never opens the app picker. --charmap uses only the Windows
+// Character Map's text field. Verify that Select is rejected.
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {fileURLToPath} from 'node:url';
+import {createInterface} from 'node:readline';
+import {setTimeout as delay} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+const exe=fileURLToPath(new URL('./QuietDesktop.exe',import.meta.url));
+const child=spawn(exe,['--mcp-desktop','--interactive'],{windowsHide:true});
+const done=once(child,'exit');
+const watch=setTimeout(()=>{child.kill();throw Error('interactive timeout');},30000);
+child.stderr.pipe(process.stderr);
+const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
+let id=0;
+async function rpc(method,params={}) {
+  child.stdin.write(JSON.stringify({id:++id,jsonrpc:'2.0',method,params})+'\n');
+  const response=JSON.parse((await lines.next()).value);
+  assert.equal(response.id,id);
+  assert(!response.error);
+  return response.result;
+}
+async function call(name,args={},error=false) {
+  const r=await rpc('tools/call',{name,arguments:args});
+  assert.equal(r.isError,error,r.content[0].text);
+  if(!error) return JSON.parse(r.content[0].text);
+}
+async function start(mode) {
+  const s=await call('desktop_start',{mode});
+  assert(s.ready && s.isolated && s.pid>0,s.status);
+  for(let i=0;i<50;i++) {
+    await delay(100);
+    const found=(await call('list_windows')).find(w=>w.pid===s.pid && w.enabled);
+    if(found) return found;
+  }
+  throw Error('No test window');
+}
+async function checkGone(pid) {
+  for(let i=0;i<25;i++) {
+    try { process.kill(pid,0); } catch(e) {if(e.code==='ESRCH') return; throw e;}
+    await delay(50);
+  }
+  throw Error('temporary app remained after stop');
+}
+function at(items,id) {
+  const row=items.find(r=>r.id===id);
+  assert(row?.xy,'missing coordinates for '+id);
+  return {x:row.xy[0],y:row.xy[1]};
+}
+function unpack(result) {
+  const {columns,rows}=result.page;
+  return rows.map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])));
+}
+try {
+  const info=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'interactive-test',version:'1'}});
+  assert.equal(info.serverInfo.name,'quiet-desktop');
+  child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+  const tools=(await rpc('tools/list')).tools;
+  assert.equal(tools.length,9);
+  assert.equal((await call('desktop_status')).pid,0);
+  await call('list_windows',{},true);
+  await call('desktop_start',{mode:'demo',path:'forbidden.exe'},true);
+  await call('desktop_start',{mode:'unsupported'},true);
+  const demo=await start('demo');
+  const w=demo.window;
+  await call('desktop_start',{mode:'demo'},true);
+  const {items}=await call('inspect_window',{window:w});
+  await call('desktop_type',{window:w,...at(items,'input'),text:'QuietControl 42'});
+  await call('desktop_click',{window:w,...at(items,'counter')});
+  const pass=unpack(await call('desktop_drag',{window:w,x:120,y:285,endX:475,endY:285,readback:true}));
+  assert(pass.some(row=>row.name==='PASS'));
+  await call('desktop_stop');
+  await checkGone(demo.pid);
+  assert.equal((await call('desktop_status')).ready,false);
+  await call('desktop_click',{window:w,x:10,y:10},true);
+  console.log('PASS idle, isolation, interactive drag and stop');
+  const live=process.argv.includes('--charmap');
+  const next=await start(live?'charmap':'demo');
+  await call('inspect_window',{window:w},true);
+  const window=next.window;
+  if(live) {
+    const {items}=await call('inspect_window',{window});
+    const edit=at(items,'104'), select=at(items,'103');
+    const value=rows=>rows.find(r=>r.id==='104').state.replace(/\r$/,'');
+    assert.equal(value(items),'');
+    await call('desktop_click',{window,...select,readback:true},true);
+    assert.equal(value((await call('inspect_window',{window})).items),'');
+    const typed=unpack(await call('desktop_type',{window,...edit,text:'QuietControl 42',readback:true}));
+    assert.equal(value(typed),'QuietControl 42');
+    console.log('PASS Windows Character Map: replace and read text, Select blocked, zero screenshots');
+  }
+  child.stdin.end();
+  assert.equal((await done)[0],0);
+  await checkGone(next.pid);
+  console.log('PASS stale session rejected, EOF released the second process');
+} finally {
+  clearTimeout(watch);
+  if(child.exitCode===null && !child.killed) child.kill();
+}

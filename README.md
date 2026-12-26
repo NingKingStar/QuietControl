@@ -2,24 +2,72 @@
 
 使用支持 MCP stdio 的 AI 客户端决定下一步，QuietControl 读取界面，执行单次动作或逐步核验的批量计划。适用于 Windows 10/11 x64 和 .NET Framework 4.8。运行程序无需 Node、Python 或模型密钥。
 
-**推荐使用普通后台模式**。它使用当前 Windows 会话的 UI Automation，不需要再次登录，也不会调用子会话的坐标输入。v0.4.0-preview 新增可选的本机子会话模式，登录后的输入隔离尚未实机验收。两种模式使用独立的启动参数和工具列表，不会自动互相切换。
+**v0.5.0-preview 支持免登录临时桌面。** AI 可以在本机单独启动一个程序，读取控件、按需截图、写入文本、点击和拖动。该模式不调用全局键鼠输入接口，不能把已经打开的窗口搬过来。三种工作方式独立启动，出错时不会自动切换。
+
+| 适用情况 | MCP 服务 | 能力和限制 |
+| --- | --- | --- |
+| 测试新开的应用，避免打扰当前桌面 | `quiet-desktop` | 当前账户的临时桌面，无需再次登录。支持部分传统 GUI 应用和自绘控件。 |
+| 操作现有窗口里的标准控件 | `quiet-control` | 使用 UI Automation。目标进入前台或出现新对话框时暂停，应用自身仍可能请求焦点。 |
+| 需要独立 Windows 会话和系统级指针 | `quiet-child` | 可选实验功能。可能要求单独验证 Windows 账户，登录后的输入隔离尚未完成实机验收。 |
+
+## 免登录桌面快速上手
+
+1. 使用预编译包时，解压整个目录，复制 `mcp.desktop.example.json` 为 `mcp.desktop.json`，将 command 改为解压后的 `QuietDesktop.exe` 绝对路径。源码构建会自动生成本机配置。
+2. 将该配置中的 `quiet-desktop` 添加到支持 MCP stdio 的 AI 客户端。启动参数是 `--mcp-desktop --interactive`。新会话里检查是否有 `desktop_start`。服务待命时不创建测试桌面或启动目标应用。
+3. 先使用下面这段试用指令。预期结果为 PASS，最后应回到空闲状态。
+
+> 用 quiet-desktop 的 demo 模式启动临时桌面。找到练习窗口，读出 input 和 counter 的 xy 坐标，写入 QuietControl 42，点一次计数按钮。把滑块从 (120,285) 拖到 (475,285)，用 readback 确认 PASS。用 desktop_stop 结束练习并确认已空闲。不要操作主桌面。
+
+### 测试自己的应用
+
+> 用 quiet-desktop 的 pick 模式，让我在本机选择应用。等我确认后，只列出测试窗口并检查控件，先不要输入或点击。
+
+点击“选择程序”，选择你信任的本机 GUI 程序，核对完整路径后勾选授权并启动。AI 下一次调用 `desktop_status` 时才会启动它。模型无法通过工具参数提供程序路径或命令行。面板可随时停止测试。也可使用 `charmap` 模式启动系统字符映射表，验证读取和输入。
+
+**只用测试文件。停止、断开或结束服务会结束测试进程，未保存的内容会丢失。** 这个模式与主桌面共享账户、文件、网络、配置和部分系统资源。应用写入磁盘或发送的数据不会随测试撤销。不要操作密码、支付、真实未保存文档或其他敏感内容。窗口文本和点选的截图可能发送到模型提供方。
+
+- 只启动一个进程。已有同名进程时拒绝启动外部应用，原进程退出后不会跟随其他窗口。单实例软件仍可能通过其他进程、服务或协议激活已有窗口。避免测试启动器、浏览器、需要新进程的软件或管理员程序。
+- 通过 [Windows 桌面](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops) 分隔窗口。工具核验测试进程、桌面归属和客户区位置，只向目标控件发送操作，不使用系统级键鼠输入，不切换用户桌面。部分应用依赖前台、硬件输入或 GPU 绘制，可能忽略操作或返回空白图。遇到异常须先核实，禁止自动改用主桌面。
+- 同一[窗口站](https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations)内的桌面共享剪贴板。测试进程通过 Windows 作业对象限制读写剪贴板，但仍不能保证完全隔离。已拦截字符映射表的“选择”和“复制”按钮。若动作前后检测到剪贴板版本变化，服务暂停后续输入。检测不读取剪贴板内容，也无法撤销变化。用户本人复制也可能触发暂停。
+
+### 工具和性能
+
+用 `desktop_start` 指定 `demo`、`charmap` 或 `pick`，通过 `desktop_status` 检查 ready、paused 和 pid。启动后可能需要等待窗口出现。用 `list_windows` 获取临时标识，刷新后旧标识失效。`inspect_window` 返回 xy 时，坐标为客户区像素，可直接用于 `desktop_click`、`desktop_type` 和 `desktop_drag`。坐标可能随布局改变，使用前请核实。自绘区域可用 `desktop_screenshot` 请求目标客户区 PNG。普通文本框写入将替换全文，同一控件内支持拖动。
+
+动作传 `readback: true` 可合并一次回读，按 page.columns 解读 page.rows。dispatched 仅表示已发出，异步界面需再次核实。超时、状态变化或结果不明时不要直接重试。结束后调用 `desktop_stop`，确认 `desktop_status` 的 pid 为 0。直接使用 `--mcp-desktop` 时只开放练习窗口的七个工具，测试在关闭标准输入后结束。
+
+~~~powershell
+node .\test-desktop.mjs --bench
+node .\test-desktop.mjs --bench --readback
+node .\test-interactive.mjs --charmap
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -CharacterMap
+~~~
+
+本机测试使用 Windows 11 x64 的练习程序。每组预热 3 轮，再做 30 轮输入、点击和核对，不含模型推理、网络、首次启动和截图。以下是一次实测结果，速度会随机器和应用变化。
+
+| 模式 | 工具调用 | 返回正文 | 中位数 | P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 单独读取结果 | 90 | 29,689 字节 | 59.72 ms | 85.66 ms |
+| 点击时回读 | 60 | 20,659 字节 | 54.54 ms | 78.51 ms |
+
+合并回读组结束时服务工作集约 49 MiB，练习程序约 64 MiB。调用数与正文字节数不能直接换算模型费用。观察脚本在鼠标静止后启动，采样鼠标位置、前台窗口、键盘焦点和剪贴板序号，只报告变化次数。用户同时操作会影响结果，采样无法排除两次采样间发生的短暂变化。
 
 ## 在新设备上开发
 
 在 Windows 10/11 x64 上安装 Git，用有仓库访问权限的 GitHub 账号登录。运行以下命令需要 64 位 Windows PowerShell 5.1 和 .NET Framework 4.8。测试脚本另外需要 Node.js 18 或以上版本以及交互式 Windows 桌面。
 
 ~~~powershell
-git clone --branch preview/child-session https://github.com/NingKingStar/QuietControl.git
+git clone --branch preview/local-desktop https://github.com/NingKingStar/QuietControl.git
 Set-Location QuietControl
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 node .\test.mjs
 ~~~
 
-上面的命令会获取子会话预览分支。需要稳定版时，克隆默认的 `main` 分支即可。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`。脚本会根据 [mcp.example.json](mcp.example.json) 生成带本机绝对路径的 `mcp.json`。已有配置会保留。每台设备都需要在 AI 客户端里单独添加这个服务。
+上面的命令会获取免登录桌面预览分支。需要稳定版时，克隆默认的 `main` 分支即可。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`，并复制为 `QuietDesktop.exe` 供临时桌面使用，以便与旧版同名进程筛选分开。构建脚本会为三种服务生成本机配置并保留已有配置。每台设备都需要在 AI 客户端里单独添加所需服务。
 
 切换设备前先提交并推送改动。在另一台设备已有的工作目录里运行 `git pull --ff-only`，再重新构建。若程序文件被占用，请先关闭练习窗口和使用该程序的 MCP 会话。
 
-## 首次试用
+## 试用普通后台模式
 
 1. 将 QuietControl.exe 和 Interop.UIA.dll 放在同一目录。双击 QuietControl.exe 打开练习窗口，保持窗口开启，把 AI 客户端或其他应用切回前台。
 2. 在 AI 客户端添加本地 stdio MCP 服务。支持 JSON 的客户端可合并 mcp.json 的 quiet-control 项，保留原有服务。直接使用压缩包时，复制 mcp.example.json 为 mcp.json，把 command 改为本机 exe 的绝对路径。分栏配置时将 --mcp、--app、QuietControl 作为三个独立参数。

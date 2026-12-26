@@ -26,6 +26,14 @@ internal sealed class ChildHost : Form {
     int exitCode=1;
     int lastState=-1;
     protected override bool ShowWithoutActivation {get{return !test;}}
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);
+        Engine.MarkLocal(Handle,true);
+    }
+    protected override void OnHandleDestroyed(EventArgs e) {
+        Engine.MarkLocal(Handle,false);
+        base.OnHandleDestroyed(e);
+    }
     static void Attach(Form f,ChildRdp rdp) {
         ((ISupportInitialize)rdp).BeginInit();
         rdp.Dock=DockStyle.Fill;

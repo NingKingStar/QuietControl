@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "quiet-desktop": {
+      "command": "C:\\dev\\QuietControl\\QuietDesktop.exe",
+      "args": ["--mcp-desktop", "--interactive"]
+    }
+  }
+}
