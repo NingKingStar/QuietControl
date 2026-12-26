@@ -10,7 +10,10 @@ import {fileURLToPath} from 'node:url';
 
 const rounds=Number(process.argv[2]);
 assert(Number.isInteger(rounds) && rounds>=1 && rounds<=25);
-const scenarios=['order','color','font'];
+const only=['grid','wpf','note','modal','files','twins'].find(k=>process.argv.includes('--'+k+'-only'));
+const scenarios=only?[only]:['order','color','font'];
+if(process.argv.includes('--extended')) scenarios.push('grid','wpf','note','modal','files','twins');
+if(process.argv.includes('--guards')) scenarios.push('guards');
 if(process.argv.includes('--charmap')) scenarios.push('charmap');
 
 async function until(read,accept) {
@@ -46,8 +49,7 @@ async function inspect(call,window) {
   return items;
 }
 async function newWindow(call,pid,title) {
-  // Input still requires a single visible window. For read-only confirmation,
-  // an input-method flyout may coexist with the app's unique result window.
+  // Most workflows start with one window. Never guess from a duplicate title.
   const find=async()=>{
     const rows=await call('list_windows');
     const matched=title?rows.filter(r=>r.title===title):rows;
@@ -90,6 +92,61 @@ async function order(call,window,pid,n) {
   assert.deepEqual(fields(result.items),[item,qty,price]);
   assert.equal(byId(result.items,'result').name,'已载入 '+total);
   return {total,file};
+}
+async function twins(call,windows,pid,n) {
+  const docs={};
+  const inspectOne=window=>call('inspect_window',{window});
+  const shot=window=>call('desktop_screenshot',{window},'png');
+  for(const w of windows) {
+    const page=await inspectOne(w.window);
+    const id=byId(page.items,'item').state;
+    assert(['单据 A','单据 B'].includes(id));
+    docs[id.slice(-1)]={window:w.window,items:page.items};
+  }
+  assert.deepEqual(Object.keys(docs).sort(),['A','B']);
+  const [a,b]=n%2?[docs.B,docs.A]:[docs.A,docs.B];
+  const at=(doc,id)=>point(byId(doc.items,id));
+  assert.deepEqual(at(a,'clear'),at(b,'clear'));
+  assert.notEqual(a.window,b.window);
+  const first=await shot(a.window);
+  const other={window:b.window,...at(b,'clear')};
+  const reject=async (name,args)=>assert.match(await call(name,args,'blocked'),/inspect_window/);
+  await reject('desktop_click',other);
+  await reject('desktop_type',{window:b.window,...at(b,'qty'),text:'999'});
+  await reject('desktop_drag',{...other,endX:other.x+1,endY:other.y});
+  const viewA=await inspectOne(a.window);
+  await reject('desktop_plan',{window:b.window,view:viewA.view,
+    steps:[{action:'type',...at(b,'qty'),text:'999'}]});
+  const read=async doc=>(await inspectOne(doc.window)).items;
+  const saved=[];
+  for(const doc of [a,b]) {
+    const tag=doc===docs.A?'A':'B';
+    const file='order-'+tag+'-'+pid+'.csv';
+    const original=await read(doc);
+    assert.equal(byId(original,'item').state,'单据 '+tag);
+    assert.equal(byId(original,'qty').state,tag==='A'?'7':'3');
+    assert(!existsSync(file));
+    const before=await shot(doc.window);
+    assert.equal(before.readUInt32BE(16),440);
+    assert.equal(before.readUInt32BE(20),314);
+    // These three chips are canvas pixels, without automation IDs.
+    const index=(n+saved.length)%3;
+    const qty=[5,10,20][index], total=(qty*12.5).toFixed(2);
+    assert((await call('desktop_click',{window:doc.window,x:144+112*index,y:169})).dispatched);
+    const after=await shot(doc.window);
+    assert(!before.equals(after),'unchanged preview');
+    const page=await inspectOne(doc.window);
+    assert.equal(byId(page.items,'qty').state,String(qty));
+    const result=await batch(call,doc.window,page,[{action:'click',...at(doc,'save'),expectName:'已保存 '+total}]);
+    assert.equal(byId(result,'result').name,'已保存 '+total);
+    assert.equal(readFileSync(file,'utf8'),'"单据 '+tag+'",'+qty+',12.50,'+total+'\r\n');
+    saved.push({tag,qty,total});
+  }
+  for(const {tag,qty} of saved) assert.equal(byId(await read(docs[tag]),'qty').state,String(qty));
+  const fresh=await call('list_windows');
+  const next=fresh.find(w=>w.title===windows[0].title);
+  await reject('desktop_click',{window:next.window,...at(a,'clear')});
+  return {saved,rejected:5,firstPngBytes:first.length};
 }
 async function dialog(call,window,pid,n,kind) {
   let expected,ok;
@@ -135,7 +192,7 @@ async function dialog(call,window,pid,n,kind) {
     assert(dpi>0);
     const pixels=Math.round(parseFloat(expected)*dpi/72);
     assert.equal(value,Number((pixels*72/dpi).toFixed(2))+' pt');
-    return {expected,value,dpi,exact:false,rechecked:outcome.verified===false};
+    return {expected,value,dpi,pixels,exact:false,rechecked:outcome.verified===false};
   }
   assert.equal(value,expected);
   return {value,rechecked:outcome.verified===false};
@@ -157,6 +214,80 @@ async function charmap(call,window,pid,n) {
   assert.equal(state(final),value);
   assert.equal(state((await page()).items),value);
   return {value};
+}
+async function memo(call,window,pid,n,kind) {
+  const file='memo-'+pid+'.txt';
+  assert(!existsSync(file));
+  const page=()=>inspect(call,window);
+  const field=async id=>byId(await page(),id);
+  const click=async(id,mode)=>call('desktop_click',{window,...point(await field(id))},mode);
+  const text=kind==='note'?['项目记录 '+n,'','状态：待核对 ✅','下一步：周三确认'].join('\n'):'计划草稿 '+n;
+  const expected=text.replace(/\n/g,'\r\n');
+  const body=()=>field('body');
+  if(kind==='note') {
+    await call('desktop_type',{window,...point(await field('title')),text},'blocked');
+    assert.equal((await field('title')).state,'');
+    await call('desktop_type',{window,...point(await body()),text:'unsafe\tcontrol'},'blocked');
+  }
+  const p=await call('inspect_window',{window});
+  const xy=point(byId(p.items,'body'));
+  const buttonKind=byId(p.items,'save').kind;
+  if(n%2===0) await call('desktop_type',{window,...xy,text});
+  else await batch(call,window,p,[{action:'type',...xy,text}]);
+  assert.equal((await body()).state,expected);
+  async function dialogStep(id,caption,button) {
+    const old=window;
+    const started=await click(id,'transition');
+    assert(started.dispatched);
+    const dialog=await newWindow(call,pid,caption);
+    await call('desktop_click',{window:old,...xy},'blocked');
+    const controls=await inspect(call,dialog);
+    // The system list and the OK button can both have ID 1. Match
+    // the locally observed role too. Do not print shell dialog contents.
+    const target=controls.filter(i=>i.id===button && i.kind===buttonKind && i.xy);
+    assert.equal(target.length,1,'dialog button missing '+button);
+    assert((await call('desktop_click',{window:dialog,...point(target[0])},'transition')).dispatched);
+    window=await newWindow(call,pid,'Quiet memo');
+  }
+  if(kind==='modal') {
+    await dialogStep('confirm','Quiet confirm','7'); // No
+    assert.equal((await field('state')).name,'已取消');
+    assert.equal((await body()).state,expected);
+    await dialogStep('confirm','Quiet confirm','6'); // Yes
+    assert.equal((await field('state')).name,'已确认');
+    assert.equal((await body()).state,'');
+    return {cancelPreserved:true,confirmed:true};
+  }
+  if(kind==='files') await dialogStep('save','Quiet save','1');
+  else await click('save');
+  assert.equal((await field('state')).name,'已保存');
+  assert.equal(readFileSync(file,'utf8'),expected);
+  await click('clear');
+  assert.equal((await body()).state,'');
+  if(kind==='files') await dialogStep('open','Quiet open','1');
+  else await click('open');
+  assert.equal((await field('state')).name,'已打开');
+  assert.equal((await body()).state,expected);
+  return {file,lines:text.split('\n').length,bytes:Buffer.byteLength(expected),reopened:true};
+}
+async function guards(call,window) {
+  const frame=await call('desktop_screenshot',{window});
+  assert.equal(frame.imageAvailable,false);
+  assert.equal(frame.source,'controls');
+  const {columns,rows}=frame.page;
+  const items=rows.map(row=>Object.fromEntries(columns.map((key,i)=>[key,row[i]])));
+  const count=point(byId(items,'count'));
+  const arm=point(byId(items,'arm'));
+  assert((await call('desktop_click',{window,...arm})).dispatched);
+  // Wait for the delayed dialog without refreshing list_windows.
+  await until(()=>inspect(call,window),items=>byId(items,'arm').name==='Opened');
+  const note=await call('desktop_click',{window,...count},'blocked');
+  assert.match(note,/list_windows/);
+  assert.equal(byId(await inspect(call,window),'count').name,'Untouched');
+  const popup=(await call('list_windows')).find(w=>w.title==='');
+  assert(popup,'untitled window missing');
+  assert.equal(byId(await inspect(call,popup.window),'warning').name,'Unexpected');
+  return {fallback:frame.source,blocked:true,untitled:true};
 }
 function sample(pids) {
   assert(pids.every(p=>Number.isSafeInteger(p)&&p>0));
@@ -194,10 +325,24 @@ async function run(kind,n) {
   }
   async function call(name,args={},mode) {
     const r=await rpc('tools/call',{name,arguments:args});
+    if(mode==='png') {
+      assert(!r.isError && r.content[0].mimeType==='image/png','preview unavailable');
+      const png=Buffer.from(r.content[0].data,'base64');
+      assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      row.calls++;
+      row.pngBytes=(row.pngBytes??0)+png.length;
+      return png;
+    }
     const text=r.content[0].text;
+    assert.equal(typeof text,'string',name+' should return text');
     row.calls++;
     row.textBytes+=Buffer.byteLength(text);
+    if(mode==='blocked') {
+      assert.equal(r.isError,true,'stale input accepted');
+      return text;
+    }
     if(r.isError && mode==='transition') {
+      assert(text.startsWith('{'),name+' '+text);
       const change=JSON.parse(text);
       assert(change.dispatched && change.verified===false && change.readbackError && change.hint.includes('勿重复'));
       return change;
@@ -214,9 +359,14 @@ async function run(kind,n) {
     const status=live?await call('desktop_start',{mode:'charmap'}):await call('desktop_status');
     assert(status.ready && status.isolated && status.pid>0,status.status);
     row.pids.push(status.pid);
-    const window=await newWindow(call,status.pid);
+    const window=kind==='twins'?await until(()=>call('list_windows'),
+      rows=>rows.length===2 && rows.every(r=>r.enabled && r.pid===status.pid && r.title==='订单录入测试')):
+      await newWindow(call,status.pid);
     const ready=performance.now();
-    const task=live?charmap:kind==='order'?order:dialog;
+    const task=live?charmap:kind==='order'?order:kind==='twins'?twins:kind==='guards'?guards:
+      kind==='grid'?(await import('./grid.mjs')).grid:
+      kind==='wpf'?(await import('./wpf.mjs')).wpf:
+      ['note','modal','files'].includes(kind)?memo:dialog;
     row.result=await task(call,window,status.pid,n,kind);
     row.exact=row.result.exact!==false;
     const end=performance.now();

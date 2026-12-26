@@ -52,7 +52,7 @@ internal sealed partial class Mcp {
         var step=new {type="object",additionalProperties=false,required=new[]{"action","x","y"},
             properties=new {action=new {type="string",@enum=new[]{"type","click","drag"}},
                 x=px,y=px,endX=px,endY=px,text=str,expectName=str}};
-        return Tool("desktop_plan","用最近一次 inspect_window 或 page 的一次性 view 执行至多 8 步。type 用输入框 xy 和 text 替换全文，click 用按钮 xy，drag 用自绘区域起止坐标。点击和拖动须给出本页已有文本控件将显示的完整新文字 expectName。每步验证，失败即停，勿重放。仅限已授权操作。readback=true 附带最新 page。",
+        return Tool("desktop_plan","用最近一次 inspect_window 或 page 的一次性 view 执行至多 8 步。type 用输入框 xy 和 text 替换全文，click 用原生按钮、WPF 按钮或 WPF 复选框 xy，drag 用自绘区域起止坐标。点击和拖动须给出本页已有文本控件将显示的完整新文字 expectName。每步验证，失败即停，勿重放。仅限已授权操作。readback=true 附带最新 page。",
             new {window=str,view=str,steps=new {type="array",minItems=1,maxItems=8,items=step},readback=new {type="boolean"},
                 resultsOnly=new {type="boolean",description="配合 readback=true，只回读输入框及验证过的文本，适合布局不变的重复操作。"}},
             "window","view","steps");
@@ -65,7 +65,7 @@ internal sealed partial class Mcp {
         RequireStep(view!=null && target==view.Window && Field(args,"view")==view.Id &&
             view.Size==control.SizeNow && view.Revision==desktop.Revision && view.Items.Length>0,
             "计划需要相同窗口的最新非空控件页。");
-        RequireStep(!view.Blocked && !Engine.HasNewWindow(target,view.Siblings,false),"读取后出现了新窗口，请重新检查。");
+        RequireStep(!view.Blocked && !Engine.HasNewWindow(target,view.Siblings,false,true),"读取后出现了新窗口，请重新检查。");
         object raw;
         if(!args.TryGetValue("steps",out raw) || !(raw is IList) ||
             args.Count!=3+(args.ContainsKey("readback")?1:0)+(args.ContainsKey("resultsOnly")?1:0))
@@ -83,10 +83,10 @@ internal sealed partial class Mcp {
             switch(s.Action) {
                 case "type":
                     s.Text=Field(f,"text");
-                    DesktopControl.ValidateText(s.Text);
                     RequireStep(f.Count==4 && s.Element!=null && s.Element.Action=="写入","请使用最近读取的输入框 xy 和 text。");
                     s.Point=control.Locate(s.X,s.Y);
-                    RequireStep(s.Element.Element.CurrentNativeWindowHandle==s.Point.Handle,"编辑框位置已经变化。");
+                    s.Text=control.ValidateText(s.Text,s.Point);
+                    control.CheckEditor(s.Element,s.Point,s.X,s.Y);
                     Engine.Validate(target,s.Element);
                     RequireStep(s.Element.State==Engine.State(s.Element.Element,"写入"),"编辑框内容已经变化。");
                     break;
@@ -100,10 +100,7 @@ internal sealed partial class Mcp {
                         expectations.Add(s.Expect),"每次点击和拖动需要独立的新控件名。");
                     s.Point=control.PreflightDrag(s.X,s.Y,s.EndX,s.EndY);
                     if(!drag) {
-                        RequireStep(s.Element!=null && s.Element.Action=="点击" &&
-                            s.Element.Element.CurrentNativeWindowHandle==s.Point.Handle,
-                            "计划点击需要使用最近读取的按钮 xy。自绘区域请单步操作。");
-                        Engine.Validate(target,s.Element);
+                        control.CheckPlanClick(s.Element,s.Point,s.X,s.Y);
                     } else {
                         RequireStep(s.X!=s.EndX || s.Y!=s.EndY,"拖动起点和终点必须不同。");
                         RequireStep(s.Point.Handle==target.Handle,"计划拖动仅限同一窗口自绘区域。");
@@ -128,6 +125,9 @@ internal sealed partial class Mcp {
             if(field.Action=="写入") {
                 Engine.Validate(view.Window,field);
                 field.State=Engine.State(e,field.Action);
+            } else if(field.Action=="切换") {
+                Engine.Validate(view.Window,field);
+                RequireStep(field.State==Engine.State(e,field.Action),"已核实的复选框再次变化。");
             }
             rows.Add(new object[]{Limit(e.CurrentName),field.Kind,Limit(field.State),Limit(field.Id),control.Center(field)});
         }
@@ -158,12 +158,22 @@ internal sealed partial class Mcp {
                     if(view.FindLabel(s.Expect)!=null)
                         throw new InvalidOperationException("预期结果已在执行此步前出现。");
                     attempted++;
-                    control.Drag(s.X,s.Y,s.EndX,s.EndY,s.Point);
+                    control.Drag(s.X,s.Y,s.EndX,s.EndY,s.Point,s.Action=="click"?s.Element:null);
                     var clock=Stopwatch.StartNew();
                     while(true) {
                         desktop.CheckInput(target);
                         var match=view.FindLabel(s.Expect);
-                        if(match!=null) { fields.Add(match); break; }
+                        if(match!=null) {
+                            if(s.Action=="click" && s.Element.Action=="切换") {
+                                Engine.Validate(target,s.Element);
+                                var state=Engine.State(s.Element.Element,s.Element.Action);
+                                RequireStep(state!=s.Element.State,"目标复选框未切换。");
+                                s.Element.State=state;
+                                fields.Add(s.Element);
+                            }
+                            fields.Add(match);
+                            break;
+                        }
                         if(clock.ElapsedMilliseconds>=800) throw new InvalidOperationException("没有检测到预期的新控件名。");
                         Thread.Sleep(25);
                     }

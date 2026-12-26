@@ -10,6 +10,14 @@
 | 操作现有窗口里的标准控件 | `quiet-control` | 使用 UI Automation。目标进入前台或出现新对话框时暂停，应用自身仍可能请求焦点。 |
 | 需要独立 Windows 会话和系统级指针 | `quiet-child` | 可选实验功能。可能要求单独验证 Windows 账户，登录后的输入隔离尚未完成实机验收。 |
 
+## 开发时优先在后台验收
+
+本仓库的 [AGENTS.md](AGENTS.md) 给开发助手提供了工具选择规则。支持项目指令的客户端可以直接接受日常任务，例如“检查练习窗口，输入 QuietControl 42，点击计数一次，拖动滑块直到通过，截图核实并清理”。验收其他程序时仍需核对实际构建产物，练习窗口的结果仅适用于练习本身。
+
+本地开发版的 `quiet-desktop` 在 MCP 初始化时也会提供 `instructions`，不需要增加工具或每步重复发送。客户端决定是否采用这些建议。项目规则无法拦截其他软件的系统输入。若后台工具不可用，保留可完成的非界面检查，说明尚未验证的部分，不自动切换到用户桌面。
+
+新版 `desktop_status` 提供 `mode`。空闲时为 `idle`，启动后为 `demo`、`charmap` 或 `pick`。请同时核实 `ready`、`isolated`、`paused` 和 `pid`，单靠模式和进程号无法证明运行的是预期版本。旧服务可能缺少该字段。
+
 ## 免登录桌面快速上手
 
 1. 使用预编译包时，解压整个目录，复制 `mcp.desktop.example.json` 为 `mcp.desktop.json`，将 command 改为解压后的 `QuietDesktop.exe` 绝对路径。源码构建会自动生成本机配置。
@@ -38,11 +46,23 @@
 
 ### 工具和性能
 
+本地开发版优先使用控件回读。自绘输入框需要先用 `inspect_window` 获取最新控件页，再用该页的输入框中心坐标调用 `desktop_type` 或 `desktop_plan`。服务会复核窗口、进程、可见性、唯一的 UI Automation 标识、位置和当前值。密码框、只读控件和无法确认身份的输入框不能写入。不会调用系统键盘或粘贴。
+
+如果 `list_windows` 列出多个窗口，输入前必须先查看目标窗口。截取 A 的客户区后，向 B 发出的点击、输入、拖动和批量操作都会被拒绝。切换到 B 时先用 B 的标识调用 `inspect_window` 或 `desktop_screenshot`，核对文档内容和布局。再次列出窗口会使原先的标识和观察记录失效。同一个窗口内的布局仍可能改变，界面有变化时请重新定位。
+
+长列表首次定位后，可以给免登录桌面的 `inspect_window` 传 `ids`，按 1 至 16 个不同的 AutomationId 重新查询。界面里的多个控件可能共用一个 ID，操作前仍需核对名称、类型、状态和坐标。切换筛选条件或翻页后请使用最新结果。原生多行 Edit 编辑框允许写入换行，换行统一为 CRLF，替换后的全文最多 2048 个 UTF-16 代码单元。单行框仍拒绝换行，所有输入框都拒绝制表符。
+
+如果窗口只绘制了边框、内部纯色或无法绘制，`desktop_screenshot` 会尝试返回 JSON，其中 `imageAvailable` 为 false、`source` 为 `controls`。按 `page.columns` 解读 `page.rows`。控件也不可读时会报错。纯色检测是启发式检查，合法的纯色页面也可能触发。没有可核实的坐标就暂停，不截取主桌面。
+
+两次请求之间出现同进程的新窗口时，输入会被拦截。用 `list_windows` 重新核实，注意无标题窗口。若设置面板等浮层画在原窗口内部，请先核对并关闭浮层，再操作下层内容。系统窗口枚举无法识别所有应用内遮罩。
+
 用 `desktop_start` 指定 `demo`、`charmap` 或 `pick`，通过 `desktop_status` 检查 ready、paused 和 pid。启动后可能需要等待窗口出现。用 `list_windows` 获取临时标识，刷新后旧标识失效。`inspect_window` 返回 xy 时，坐标为客户区像素，可直接用于 `desktop_click`、`desktop_type` 和 `desktop_drag`。坐标可能随布局改变，使用前请核实。自绘区域可用 `desktop_screenshot` 请求目标客户区 PNG。普通文本框写入将替换全文，同一控件内支持拖动。
 
 动作传 `readback: true` 可合并一次回读，按 page.columns 解读 page.rows。dispatched 仅表示已发出，异步界面需再次核实。超时、状态变化或结果不明时不要直接重试。结束后调用 `desktop_stop`，确认 `desktop_status` 的 pid 为 0。直接使用 `--mcp-desktop` 时只开放练习窗口的八个工具，测试在关闭标准输入后结束。
 
 原生对话框在点击“确定”后可能立即关闭。自 v0.6.2 起，单步操作发出后如果窗口检查或回读失败，工具会让旧窗口标识失效，返回 MCP 错误并在正文中标明 `dispatched: true` 和 `verified: false`。请先检查 `desktop_status`，再用 `list_windows` 和 `inspect_window` 核实应用最终收到的值。不要重复点击。超时仍会中止实例。刚启动的程序可能还在创建窗口，等相关控件位置与状态稳定后再操作。
+
+本地开发版在单步操作中遇到同进程的模态对话框时，可能返回 `phase: "modal"` 并保留实例。重新列出窗口，核实对话框用途后再处理。若返回 `phase: "pressed"`，可能是表格按下后生成了新的编辑框。若返回 `phase: "pattern"`，则控件操作已经调用，结果尚未确认。两种情况都需要重新读取后再决定下一步，避免重复触发。
 
 ### 免登录桌面的批量操作
 
@@ -62,12 +82,12 @@
 }
 ~~~
 
-type 只写入已识别的普通编辑框并核验全文。click 要求已识别按钮的中心点，drag 适用于顶层窗口自绘区域。两者都要求本页已有文本控件显示新的完整文字 expectName。预期文字已存在、位置越界或参数错误时，预检会拒绝整份计划。缺少这些条件时请单步操作并核对结果。
+type 只写入已识别的普通编辑框并核验全文。click 要求原生按钮或可核实的 WPF 按钮、复选框的中心点。没有独立窗口句柄的 WPF 控件需要唯一的 AutomationId，执行前会复核可见性、位置和控件身份。点击复选框后还会核对该控件的勾选状态是否变化。drag 适用于顶层窗口自绘区域。click 和 drag 都要求本页已有文本控件显示新的完整文字 expectName。预期文字已存在、位置越界或参数错误时，预检会拒绝整份计划。缺少这些条件时请单步操作并核对结果。
 
 执行过程中遇到新弹窗、暂停、控件变化或验证不符会停止。completed 是核验成功的步数，attempted 是尝试的步数。已发生的动作不会回滚。若窗口无响应且消息超时，会结束临时实例。出现错误时先核实状态，不要重放整份计划。
 
 - 只需要成功与否时省略 readback。需要重新了解布局时传 `readback: true` 获取第一页。
-- 布局稳定且只需要核实几个结果时，再传 `resultsOnly: true`。返回 `page.partial: true`，只读回已写入的编辑框及用于验证的文本控件。下一次可用 page.view 继续原窗口的操作。未回读的控件没有刷新，布局变化后请重新 inspect_window。
+- 布局稳定且只需要核实几个结果时，再传 `resultsOnly: true`。返回 `page.partial: true`，只读回已写入的编辑框、切换过的复选框及用于验证的文本控件。下一次可用 page.view 继续原窗口的操作。未回读的控件没有刷新，布局变化后请重新 inspect_window。
 
 ~~~powershell
 node .\test-desktop.mjs --bench
@@ -77,6 +97,7 @@ node .\test-desktop-plan.mjs --bench
 node .\test-desktop-plan.mjs --bench --results-only
 node .\test-desktop-plan.mjs --soak
 node .\test-interactive.mjs --charmap
+node .\test-focus.mjs 5
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test-desktop-guards.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -CharacterMap
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -Workflows -CharacterMap -Rounds 5
@@ -97,6 +118,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -Wo
 
 连续测试预热 10 轮，再连续完成 200 轮仅回读目标结果的计划并独立复查。服务工作集从 40.46 MiB 变为 49.55 MiB，练习程序从 52.59 MiB 变为 72.27 MiB。单次测试不足以证明长期内存稳定。观察脚本在鼠标静止后启动，采样鼠标位置、前台窗口、键盘焦点和剪贴板序号，只报告变化次数。用户同时操作会影响结果，采样无法排除两次采样间发生的短暂变化。
 
+### 一边使用电脑一边验证焦点
+
+`node .\test-focus.mjs 5` 在独立的 `bin/focus-*` 目录编译本地版本，检查隔离、停止和输入保护，再做五轮订单、颜色、字号、延迟无标题弹窗与空白截图、字符映射表测试。每轮结果保存在 `tasks.jsonl`。报告分开统计精确值、核实过的整像素字号取整和失败。加 `--strict` 要求每个返回值都完全一致。原有 `verify-desktop.ps1` 保留桌面静止和精确值检查。
+
+`node .\test-focus.mjs 5 --extended` 每轮再测六项，覆盖表格筛选与库存 CSV 导出、125 项 WPF 列表的筛选与勾选、多行文档保存重开、确认弹窗的取消与确认、Windows 原生“另存为”和“打开”对话框，以及同名窗口的截图与点击。测试使用独立的 WinForms 和 WPF 示例程序以及临时文件。要验证具体办公软件，还需要在对应应用里单独测试。计时和通信量仅覆盖本机工具调用，不包含模型推理。
+
+用 `node .\test-focus.mjs 5 --twins-only` 可在基础回归后单独复测同名窗口。它会在隔离桌面把两份同名订单放到同一位置，故意传错窗口标识，再点击自绘的数量选项，检查界面变化和两份独立的 CSV。这里使用已知坐标做自动回归，`pngBytes` 单独记录图片体积。要验证 AI 是否能看懂界面，应另用对话直接查看截图并选择下一步。
+
+WPF 场景首轮会刻意让另一行移到原目标的位置，检查计划是否停止、替换行是否保持未勾选、文件是否未生成。偶数轮把勾选与保存放在同一计划里，核对局部回读及最终文件内容。
+
+监测器仅在测试时运行。它在业务编译前启动，跟踪本轮 Node 进程树，通过前台及焦点事件和约 12 毫秒一次的采样检查是否命中测试进程。`owned` 表示命中，`noWindow` 表示采样时系统返回空窗口句柄，`unknown` 表示无法识别，`missedChildren` 表示发现但未能及时跟踪的子进程次数。上级终端、监测器自身的编译和极短命的进程可能不在观测范围内。指针位置与剪贴板序号只计变化次数，不能据此推断操作者。不会记录用户窗口标题、指针坐标、输入内容或剪贴板内容。
+
+结束时按每项任务返回的宿主和应用进程号再核对一次。查看同一目录内的 `focus.json`，`taskIds` 是去重后的进程号总数，`taskIdsTracked` 是进程树监测覆盖的数量。各类事件和采样的 `taskMatches` 表示直接匹配到的任务进程号数量。两种方法中任一种命中都会使测试失败。未能完整归属的记录另行报告。进程号可能被系统复用，短暂的变化也可能未被捕获。
+
 ## 在新设备上开发
 
 在 Windows 10/11 x64 上安装 Git，用有仓库访问权限的 GitHub 账号登录。运行以下命令需要 64 位 Windows PowerShell 5.1 和 .NET Framework 4.8。测试脚本另外需要 Node.js 18 或以上版本以及交互式 Windows 桌面。
@@ -109,6 +144,18 @@ node .\test.mjs
 ~~~
 
 上面的命令会获取免登录桌面预览分支。需要稳定版时，克隆默认的 `main` 分支即可。首次构建会从本机 Windows 类型库生成 `Interop.UIA.dll`，再编译 `QuietControl.exe`，并复制为 `QuietDesktop.exe` 供临时桌面使用，以便与旧版同名进程筛选分开。构建脚本会为三种服务生成本机配置并保留已有配置。每台设备都需要在 AI 客户端里单独添加所需服务。
+
+本地开发时，可用 `.\build.ps1 -OutputDirectory .\bin\local-test` 生成独立副本，目录必须尚未创建。该方式不会覆盖原有程序或配置。脚本把编译器及其子进程放在无输入的独立桌面，合并输出和错误日志，超时或包装进程退出后关闭本次编译作业。
+
+在已配置好工具链的本地 Rust 工程目录中也能使用该入口。将路径换成 QuietControl 仓库的实际位置，编译器需指向本机固定磁盘上的真实可执行文件。
+
+~~~powershell
+$quietControl = Join-Path $HOME 'source\QuietControl'
+$cargo = (Get-Command cargo.exe -CommandType Application).Source
+& (Join-Path $quietControl 'tools\Invoke-QuietCompiler.ps1') -Compiler $cargo -CompilerArguments @('build','--locked') -TimeoutSeconds 600
+~~~
+
+此入口仅供本地开发使用，没有开放 MCP 命令执行。它只隔离显式交给它的编译任务。PowerShell 的首次加载、普通终端命令及其他程序不经过它。项目构建脚本仍可访问用户文件、环境变量和网络，只编译受信任的本地项目。
 
 切换设备前先提交并推送改动。在另一台设备已有的工作目录里运行 `git pull --ff-only`，再重新构建。若程序文件被占用，请先关闭练习窗口和使用该程序的 MCP 会话。
 

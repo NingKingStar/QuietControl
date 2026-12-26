@@ -14,14 +14,7 @@ if ($Workflows) {
         if (!(Test-Path -LiteralPath .\Interop.UIA.dll)) { .\Import.ps1 }
         Copy-Item -LiteralPath .\Interop.UIA.dll,.\tests\workflows.mjs -Destination $runDir
         if ($CharacterMap) { Copy-Item -LiteralPath .\QuietDesktop.exe -Destination $runDir }
-        $framework="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
-        $refs='WindowsBase','PresentationCore','PresentationFramework','UIAutomationClient','UIAutomationTypes' |
-            ForEach-Object { "/reference:$framework\WPF\$_.dll" }
-        & "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /main:WorkflowHost `
-            /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll `
-            /reference:System.Xaml.dll /reference:Interop.UIA.dll @refs "/out:$runDir\WorkflowHost.exe" `
-            *.cs .\tests\WorkflowHost.cs .\tests\OrderForm.cs
-        if ($LASTEXITCODE) { throw 'Workflow host compilation failed.' }
+        & .\tests\build-host.ps1 -Main WorkflowHost -Directory $runDir
     } finally { Pop-Location }
     $arguments=@('.\workflows.mjs',"$Rounds")
     Write-Output "Workflow logs and test data in $runDir"

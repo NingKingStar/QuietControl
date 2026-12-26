@@ -111,7 +111,13 @@ internal sealed partial class Mcp {
         switch(Field(request,"method")) {
             case "initialize":
                 object toolCaps=desktopMode=="interactive"?(object)new {listChanged=true}:new {};
-                result=new {protocolVersion="2025-06-18",capabilities=new {tools=toolCaps},serverInfo=new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.2-preview"}}; break;
+                var info=new Map {
+                    {"protocolVersion","2025-06-18"},
+                    {"capabilities",new {tools=toolCaps}},
+                    {"serverInfo",new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.6.2-preview"}}
+                };
+                if(desktopMode!=null) info["instructions"]=DesktopInstructions();
+                result=info; break;
             case "ping": result=new {}; break;
             case "tools/list": result=new {tools=desktopMode!=null?DesktopTools():childMode?ChildTools():Tools()}; break;
             case "tools/call":
@@ -151,6 +157,10 @@ internal sealed partial class Mcp {
                             writer.WriteLine(json.Serialize(new {jsonrpc="2.0",method="notifications/tools/list_changed"}));
                         }
                     }
+                } catch(IOException) {
+                    // A broken output pipe is a disconnect. Never write a
+                    // second JSON-RPC error to the same failed pipe.
+                    throw;
                 } catch(Exception) {
                     writer.WriteLine(json.Serialize(new {jsonrpc="2.0",id=(object)null,error=new {code=-32700,message="Invalid request"}}));
                 }

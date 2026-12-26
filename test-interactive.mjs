@@ -28,12 +28,33 @@ async function call(name,args={},error=false) {
 async function start(mode) {
   const s=await call('desktop_start',{mode});
   assert(s.ready && s.isolated && s.pid>0,s.status);
+  assert.equal(s.mode,mode);
   for(let i=0;i<50;i++) {
     await delay(100);
     const found=(await call('list_windows')).find(w=>w.pid===s.pid && w.enabled);
     if(found) return found;
   }
   throw Error('No test window');
+}
+// On a missing or stopped instance every desktop input and screenshot must
+// fail without starting a replacement instance or producing a desktop image.
+async function checkIdle(window) {
+  const pt={window,x:10,y:10};
+  const attempts={
+    list_windows:{},inspect_window:{window},desktop_screenshot:{window},
+    desktop_click:pt,desktop_drag:{...pt,endX:25,endY:25},
+    desktop_type:{...pt,text:'unused'},desktop_plan:{window,view:'expired',steps:[{action:'click',x:10,y:10,expectName:'unused'}]}
+  };
+  for(const [name,args] of Object.entries(attempts)) {
+    const r=await rpc('tools/call',{name,arguments:args});
+    assert.equal(r.isError,true,name);
+    assert.equal(r.content.length,1);
+    assert.equal(r.content[0].type,'text');
+    assert.match(r.content[0].text,/desktop_start/);
+  }
+  const state=await call('desktop_status');
+  assert.equal(state.mode,'idle');
+  assert(!state.ready && !state.isolated && state.pid===0);
 }
 async function checkGone(pid) {
   for(let i=0;i<25;i++) {
@@ -58,7 +79,7 @@ try {
   const tools=(await rpc('tools/list')).tools;
   assert.equal(tools.length,10);
   assert.equal((await call('desktop_status')).pid,0);
-  await call('list_windows',{},true);
+  await checkIdle('no-instance');
   await call('desktop_start',{mode:'demo',path:'forbidden.exe'},true);
   await call('desktop_start',{mode:'unsupported'},true);
   const demo=await start('demo');
@@ -78,7 +99,8 @@ try {
   await call('desktop_stop');
   await checkGone(demo.pid);
   assert.equal((await call('desktop_status')).ready,false);
-  await call('desktop_click',{window:w,x:10,y:10},true);
+  await checkIdle(w);
+  console.log('PASS no screenshot or input without an active isolated instance');
   console.log('PASS idle, isolation, interactive drag and stop');
   const live=process.argv.includes('--charmap');
   const next=await start(live?'charmap':'demo');

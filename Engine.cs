@@ -42,26 +42,58 @@ internal static class Engine {
     [DllImport("user32.dll")] internal static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] internal static extern bool IsWindowEnabled(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint cmd);
+    [DllImport("user32.dll")] internal static extern int GetWindowLong(IntPtr h,int index);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,StringBuilder name,int size);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder title, int size);
     [DllImport("user32.dll")] internal static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
     [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] internal static extern bool GetCursorPos(out Point pos);
     [StructLayout(LayoutKind.Sequential)] internal struct Point { public int X,Y; }
-    public static List<Target> Windows() {
+    static bool InputIndicator(IntPtr h) {
+        // Windows may create these passive indicators after the first UIA
+        // query. Keep all other popups, including nameless ones, in the guard.
+        if((GetWindowLong(h,-20)&0x08000008)!=0x08000008 || GetWindow(h,4)!=IntPtr.Zero) return false;
+        var cls=new StringBuilder(64);
+        GetClassName(h,cls,cls.Capacity);
+        string name=cls.ToString();
+        return name=="UAC Input Indicator" || name=="UAC_InputIndicatorOverlayWnd" ||
+            name=="Shell_InputSwitchTopLevelWindow";
+    }
+    public static List<Target> Windows(int isolatedPid=0,HashSet<IntPtr> listed=null) {
         var list = new List<Target>();
-        int self = Process.GetCurrentProcess().Id;
-        EnumWindows(delegate(IntPtr h, IntPtr data) {
+        int self;
+        using(var process=Process.GetCurrentProcess()) self=process.Id;
+        bool complete=EnumWindows(delegate(IntPtr h, IntPtr data) {
             int pid;
-            GetWindowThreadProcessId(h, out pid);
+            if(GetWindowThreadProcessId(h, out pid)==0 || pid==self ||
+                (isolatedPid!=0 && pid!=isolatedPid) || !IsWindowVisible(h) || Protected(h)) return true;
             var s = new StringBuilder(512);
-            if (pid != self && IsWindowVisible(h) && GetWindowText(h,s,s.Capacity)>0 && !Protected(h))
+            // Keep uncaptioned dialogs discoverable in the isolated instance.
+            if(isolatedPid!=0 && InputIndicator(h)) return true;
+            if (GetWindowText(h,s,s.Capacity)>0 || isolatedPid!=0) {
+                if(listed!=null) listed.Add(h);
                 list.Add(new Target { Handle=h, Pid=pid, Title=s.ToString() });
+            }
             return true;
         },IntPtr.Zero);
+        // A newly created desktop may still be empty. Do not issue any
+        // tokens on an incomplete enumeration.
+        if(isolatedPid!=0 && !complete) list.Clear();
         return list;
     }
 
-    internal static bool HasNewWindow(Target target, HashSet<IntPtr> existing, bool baseline) {
+    internal static bool HasModalChild(Target target) {
+        if(IsWindowEnabled(target.Handle)) return false;
+        bool found=false;
+        EnumWindows(delegate(IntPtr h,IntPtr data) {
+            int pid;
+            if(IsWindowVisible(h) && IsWindowEnabled(h) && GetWindow(h,4)==target.Handle &&
+               GetWindowThreadProcessId(h,out pid)!=0 && pid==target.Pid && !Protected(h)) found=true;
+            return !found;
+        },IntPtr.Zero);
+        return found;
+    }
+    internal static bool HasNewWindow(Target target, HashSet<IntPtr> existing, bool baseline,bool isolated=false) {
         // Include dialogs without captions. Only the handles of sibling windows are retained.
         bool found=false;
         bool finished=EnumWindows(delegate(IntPtr h, IntPtr data) {
@@ -71,7 +103,7 @@ internal static class Engine {
             if(GetWindow(h,4)==target.Handle) found=true; // GW_OWNER
             else if(pid==target.Pid) {
                 if(baseline) existing.Add(h);
-                else if(!existing.Contains(h)) found=true;
+                else if(!existing.Contains(h) && !(isolated && InputIndicator(h))) found=true;
             }
             return !found;
         },IntPtr.Zero);
@@ -113,7 +145,7 @@ internal static class Engine {
         return null;
     }
 
-    public static List<Item> Scan(Target window, int offset=0) {
+    public static List<Item> Scan(Target window, int offset=0,bool desktop=false,string[] ids=null) {
         Check(window);
         var client=(IUIAutomation2)new CUIAutomation8();
         client.AutoSetFocus=0;
@@ -125,6 +157,10 @@ internal static class Engine {
         var filter=client.CreateOrCondition(
             client.CreatePropertyCondition(UIA_PropertyIds.UIA_ControlTypePropertyId,UIA_ControlTypeIds.UIA_TextControlTypeId),
             client.CreateOrConditionFromArray(Array.ConvertAll(props,p=>client.CreatePropertyCondition(p,true))));
+        if(ids!=null) {
+            var wanted=Array.ConvertAll(ids,id=>client.CreatePropertyCondition(UIA_PropertyIds.UIA_AutomationIdPropertyId,id));
+            filter=client.CreateAndCondition(wanted.Length==1?wanted[0]:client.CreateOrConditionFromArray(wanted),filter);
+        }
         var elements=root.FindAll(TreeScope.TreeScope_Descendants,filter);
         var list=new List<Item>();
         int count=elements.Length;
@@ -132,8 +168,16 @@ internal static class Engine {
             try {
                 var e=elements.GetElement(i);
                 if(e.CurrentIsPassword!=0) continue;
+                if(ids!=null && Array.IndexOf(ids,e.CurrentAutomationId)<0) continue;
                 string action=NonPasswordPattern(e);
                 string state=State(e,action);
+                // A read-only DataGridView cell exposes its column as Name
+                // and the actual cell contents through the Value pattern.
+                if(desktop && e.CurrentControlType==UIA_ControlTypeIds.UIA_DataItemControlTypeId &&
+                   e.CurrentProcessId==window.Pid && e.CurrentIsPassword==0) {
+                    var value=e.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) as IUIAutomationValuePattern;
+                    if(value!=null) state=value.CurrentValue;
+                }
                 list.Add(new Item { Index=i, State=state, Element=e, Client=client, Name=e.CurrentName, Kind=e.CurrentLocalizedControlType,
                     Id=e.CurrentAutomationId, Action=action });
             } catch(COMException) {}

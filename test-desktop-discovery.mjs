@@ -39,6 +39,11 @@ async function verify(lazy) {
   try {
     const init=await request('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'discovery-test',version:'1'}});
     assert.equal(init.capabilities.tools.listChanged,true);
+    assert.equal(typeof init.instructions,'string');
+    for(const name of ['quiet-desktop','desktop_status','desktop_screenshot','desktop_stop','pick'])
+      assert(init.instructions.includes(name),'missing desktop guidance for '+name);
+    assert.match(init.instructions,/不自动改用主桌面/);
+    assert(Buffer.byteLength(init.instructions)<=1024,'keep startup instructions small');
     send({method:'notifications/initialized'});
     if(!lazy) await discover();
     await status();

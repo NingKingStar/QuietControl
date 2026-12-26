@@ -23,9 +23,33 @@ internal static class WorkflowHost {
         if(args[0]!="--child-surface" || !LocalDesktop.OnTestDesktop()) return 2;
         Application.EnableVisualStyles();
         string result="cancelled";
-        switch(Environment.GetEnvironmentVariable("QUIET_TEST_CASE")) {
+        var scenario=Environment.GetEnvironmentVariable("QUIET_TEST_CASE");
+        switch(scenario) {
+            case "note":
+            case "modal":
+            case "files":
+                Application.Run(new DocumentForm(scenario=="files"));
+                return 0;
+            case "wpf":
+                WpfTask.Run();
+                return 0;
+            case "grid":
+                Application.Run(new GridForm());
+                return 0;
+            case "guards":
+                Application.Run(new GuardSurface());
+                return 0;
             case "order":
                 Application.Run(new OrderForm());
+                return 0;
+            case "twins":
+                // Same executable, title, field IDs, size and position. Do not
+                // use an owner, both drafts can be edited independently.
+                using(var a=new OrderForm("A"))
+                using(var b=new OrderForm("B")) {
+                    a.Shown+=(s,e)=>b.Show();
+                    Application.Run(a);
+                }
                 return 0;
             case "color":
                 using(var dialog=new ColorDialog { FullOpen=true,Color=Color.FromArgb(11,22,33) }) {
@@ -48,5 +72,37 @@ internal static class WorkflowHost {
                 AutoSize=true,Left=16,Top=48});
         Application.Run(receipt);
         return 0;
+    }
+
+    // Reproduce a blank client area and a delayed popup without a real profile.
+    sealed class GuardSurface : Form {
+        sealed class BlankButton : Button {
+            protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(Color.Black); }
+        }
+        readonly Timer later=new Timer {Interval=300};
+        internal GuardSurface() {
+            Text="Guard surface";
+            BackColor=Color.Black;
+            ClientSize=new Size(380,150);
+            var arm=new BlankButton {Name="arm",Text="Schedule",Bounds=new Rectangle(20,35,150,40)};
+            var count=new BlankButton {Name="count",Text="Untouched",Bounds=new Rectangle(190,35,150,40)};
+            Controls.AddRange(new Control[]{arm,count});
+            count.Click+=(s,e)=>count.Text="Changed";
+            arm.Click+=(s,e)=>later.Start();
+            later.Tick+=(s,e)=>{
+                later.Stop();
+                var popup=new Form {Text="",ClientSize=new Size(250,100)};
+                popup.Controls.Add(new Label {Name="warning",Text="Unexpected",AutoSize=true});
+                popup.Show(); // Deliberately no owner, no caption, still blocking stale tokens.
+                arm.Text="Opened";
+            };
+        }
+        protected override void OnPaint(PaintEventArgs e) {
+            e.Graphics.FillRectangle(Brushes.White,0,0,ClientSize.Width,3);
+        }
+        protected override void Dispose(bool disposing) {
+            if(disposing) later.Dispose();
+            base.Dispose(disposing);
+        }
     }
 }

@@ -1,14 +1,28 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([ValidateNotNullOrEmpty()][string]$OutputDirectory)
+$ErrorActionPreference = 'Stop'
+$out = $PSScriptRoot
+if ($OutputDirectory) {
+    $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+    if (Test-Path -LiteralPath $out) { throw 'Choose a new build output directory.' }
+    [IO.Directory]::CreateDirectory($out) | Out-Null
+}
 Push-Location $PSScriptRoot
 try {
     $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
     $refs = 'WindowsBase','PresentationCore','PresentationFramework','UIAutomationClient','UIAutomationTypes' | ForEach-Object { "/reference:$framework\WPF\$_.dll" }
     if (!(Test-Path .\Interop.UIA.dll)) { .\Import.ps1 }
-    & "$framework\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /reference:System.Xaml.dll /reference:Interop.UIA.dll @refs /out:QuietControl.exe *.cs
+    $compilerArgs = @('/nologo','/target:winexe','/platform:x64','/optimize+','/codepage:65001','/utf8output',
+        '/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/reference:System.Web.Extensions.dll',
+        '/reference:System.Xaml.dll','/reference:Interop.UIA.dll') + $refs + @("/out:$out\QuietControl.exe",'*.cs')
+    & .\tools\Invoke-QuietCompiler.ps1 -Compiler "$framework\csc.exe" -CompilerArguments $compilerArgs
     if ($LASTEXITCODE) { throw 'Build failed' }
     # Different image name so older --app QuietControl servers cannot see
     # the interactive desktop's local approval panel.
-    Copy-Item -LiteralPath .\QuietControl.exe -Destination .\QuietDesktop.exe -Force
+    Copy-Item -LiteralPath "$out\QuietControl.exe" -Destination "$out\QuietDesktop.exe" -Force
+    if ($OutputDirectory) {
+        Copy-Item -LiteralPath .\Interop.UIA.dll -Destination $out
+        return
+    }
     # Keep existing local preferences when updating a checkout.
     $configPath = Join-Path $PSScriptRoot 'mcp.json'
     if (!(Test-Path -LiteralPath $configPath)) {

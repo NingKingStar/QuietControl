@@ -133,11 +133,15 @@ async function benchmark(pid,window,input,counter,startupToFirstRead,pngBytes) {
 try {
   const init=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'desktop-test',version:'1'}});
   assert.equal(init.serverInfo.name,'quiet-desktop');
+  assert.match(init.instructions,/desktop_status/);
+  assert(!/desktop_start|desktop_stop|pick/.test(init.instructions),
+    'fixed-mode guidance should not offer unavailable tools');
   send({method:'notifications/initialized'});
   const tools=(await rpc('tools/list')).tools.map(t=>t.name).sort();
   assert.deepEqual(tools,['desktop_click','desktop_drag','desktop_plan','desktop_screenshot','desktop_status','desktop_type','inspect_window','list_windows']);
   const status=await until(()=>call('desktop_status'),s=>s.ready===true,'desktop never ready');
   assert.equal(status.isolated,true);
+  assert.equal(status.mode,'demo');
   assert(Number.isSafeInteger(status.pid) && status.pid>0 && status.pid!==server.pid);
   const list=async()=>{
     const windows=await until(()=>call('list_windows'),rows=>rows.length>0,'missing demo');
@@ -154,6 +158,13 @@ try {
   const startupToFirstRead=round(performance.now()-started);
   const window=await list();
   assert.notEqual(window,previous);
+  for(const ids of [null,'input',[],[''],['input','input'],[4],['x'.repeat(257)],Array(17).fill('x')])
+    await call('inspect_window',{window,ids},true);
+  const subset=await call('inspect_window',{window,ids:['input','counter']});
+  assert.deepEqual(subset.items.map(i=>i.id).sort(),['counter','input']);
+  assert.deepEqual(point(subset.items,'input'),input);
+  assert.deepEqual((await call('inspect_window',{window,ids:['no-match']})).items,[]);
+  console.log('PASS targeted reads, invalid filters and missing identifiers');
   await call('desktop_click',{window:previous,x:150,y:155},true);
   await call('desktop_screenshot',{window:previous},true);
   await call('desktop_click',{window,x:640,y:155},true);

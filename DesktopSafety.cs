@@ -20,7 +20,7 @@ internal sealed partial class LocalDesktop {
     readonly Func<bool> stopped;
     ClipboardWatch clipboard;
     int observedRevision;
-    Target observedAfterResume;
+    Target lastObserved;
     HashSet<IntPtr> siblings;
     internal int Revision { get { return panel==null?0:panel.PauseRevision; } }
     bool UserPaused { get { return panel!=null && panel.Paused; } }
@@ -47,16 +47,24 @@ internal sealed partial class LocalDesktop {
     internal void Observed(Target t,int startRevision) {
         if(siblings!=null || UserPaused || Revision!=startRevision) return;
         observedRevision=startRevision;
-        observedAfterResume=t;
+        lastObserved=t;
         if(panel!=null && PauseReason==null) panel.Status="已重新读取窗口，允许输入。";
     }
-    internal void BeginInput(Target target) {
+    internal void BeginInput(Target target,HashSet<IntPtr> listed=null) {
         Check(target);
         ObserveClipboard();
         Require(PauseReason==null,PauseReason);
-        Require(observedRevision==0 || target==observedAfterResume,"恢复后请重新读取此窗口。");
-        var known=new HashSet<IntPtr>();
-        Require(!Engine.HasNewWindow(target,known,true),"窗口存在对话框，请重新列出窗口。");
+        Require(observedRevision==0 || target==lastObserved,"恢复后请重新读取此窗口。");
+        // A screenshot of one document must never authorize input into a
+        // different document, even if both share a title and client layout.
+        // Listing windows again issues fresh Target objects, so old reads expire.
+        Require(listed==null || listed.Count<=1 || target==lastObserved,
+            "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。");
+        // An ownerless popup can appear *between* requests. Do not silently
+        // accept it into the baseline just because we are starting a new step.
+        var known=listed??new HashSet<IntPtr>();
+        Require(!Engine.HasNewWindow(target,known,listed==null,true) && Engine.IsWindowEnabled(target.Handle),
+            "窗口已禁用或出现新窗口、对话框，请用 list_windows 重新列出窗口。");
         siblings=known;
     }
     internal void CheckInput(Target target) {
@@ -64,7 +72,7 @@ internal sealed partial class LocalDesktop {
         ObserveClipboard();
         Require(siblings!=null && !UserPaused && observedRevision==Revision && !clipboard.Tripped,
             PauseReason ?? "输入已失效，请重新读取窗口。");
-        Require(Engine.IsWindowEnabled(target.Handle) && !Engine.HasNewWindow(target,siblings,false),
+        Require(Engine.IsWindowEnabled(target.Handle) && !Engine.HasNewWindow(target,siblings,false,true),
             "出现新窗口或对话框，请先检查。已发出的动作可能生效，勿重试。");
     }
     internal void EndInput() {

@@ -61,6 +61,21 @@ internal static class DesktopGuardTests {
         watch.Observe(11,false,true);
         Assert(watch.Tripped,"Delayed change owned by the test instance");
     }
+    static void ImageContent() {
+        using(var frame=new Bitmap(640,400))
+        using(var g=Graphics.FromImage(frame)) {
+            g.Clear(Color.Black);
+            Assert(!DesktopControl.HasContent(frame),"Solid frame accepted");
+            g.DrawRectangle(Pens.White,0,0,639,399);
+            Assert(!DesktopControl.HasContent(frame),"Border-only frame accepted");
+            g.FillRectangle(Brushes.White,260,160,120,80);
+            Assert(DesktopControl.HasContent(frame),"Two-color content rejected");
+        }
+        using(var small=new Bitmap(32,12)) {
+            small.SetPixel(31,11,Color.Red);
+            Assert(DesktopControl.HasContent(small),"Small window lost edge content");
+        }
+    }
     static Target Find(LocalDesktop space,string title) {
         var timer=Stopwatch.StartNew();
         while(timer.ElapsedMilliseconds<5000) {
@@ -107,6 +122,9 @@ internal static class DesktopGuardTests {
         PauseCycles(space,ui,w);
         space.BeginInput(w);
         try {
+            var seen=Engine.Scan(w).Single(i=>i.Name=="Normal");
+            Reject(()=>controls.Drag(330,5,330,5,null,seen),"已移动");
+            Assert(Find(space,"Guard ready").Handle==w.Handle,"Stale center was clicked");
             controls.Drag(60,35,60,35);
             space.CheckInput(w);
             Assert(Find(space,"Clicked").Handle==w.Handle,"Normal click failed");
@@ -142,6 +160,8 @@ internal static class DesktopGuardTests {
             try {
                 SyntheticSequences();
                 log.WriteLine("PASS synthetic clipboard sequence changes");
+                ImageContent();
+                log.WriteLine("PASS solid, border-only, two-color and small frame checks");
                 Run(false);
                 log.WriteLine("PASS repeated pause, stale read, resume, click, popup and stop");
                 Run(true);

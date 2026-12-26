@@ -2,7 +2,6 @@
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
     if (!(Test-Path -LiteralPath .\Interop.UIA.dll)) { .\Import.ps1 }
     $dir = Join-Path $PSScriptRoot ('bin\guards-' + [Guid]::NewGuid().ToString('N'))
     [IO.Directory]::CreateDirectory($dir) | Out-Null
@@ -10,12 +9,7 @@ try {
     $log = Join-Path $dir 'guards.log'
     $dll = Join-Path $dir 'Interop.UIA.dll'
     Copy-Item -LiteralPath .\Interop.UIA.dll -Destination $dll
-    $refs = 'WindowsBase','PresentationCore','PresentationFramework','UIAutomationClient','UIAutomationTypes' |
-        ForEach-Object { "/reference:$framework\WPF\$_.dll" }
-    & "$framework\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /main:DesktopGuardTests `
-        /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll `
-        /reference:System.Xaml.dll /reference:Interop.UIA.dll @refs "/out:$exe" *.cs .\tests\DesktopGuardTests.cs
-    if ($LASTEXITCODE) { throw 'Desktop guard test compilation failed' }
+    & .\tests\build-host.ps1 -Main DesktopGuardTests -Directory $dir
     $proc = Start-Process -FilePath $exe -WorkingDirectory $dir -WindowStyle Hidden -PassThru
     try {
         # Retain the handle so Windows PowerShell can read the exit code after a timed wait.

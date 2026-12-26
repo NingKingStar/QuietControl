@@ -41,6 +41,7 @@ internal sealed partial class LocalDesktop {
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
 
     readonly string mode;
+    internal string Mode { get { return mode; } }
     readonly DesktopPanel panel;
     IntPtr original,desk,job,process;
     [DllImport("user32.dll")] internal static extern uint GetClipboardSequenceNumber();
@@ -99,6 +100,32 @@ internal sealed partial class LocalDesktop {
             "窗口不属于本次启动的隔离实例。");
         Engine.Check(target);
     }
+    // Native buttons may enter a nested message loop and wait for the user.
+    // Keep one bounded send in flight while the session checks for an actual
+    // modal child. No second delivery, even if the sender returns late.
+    internal bool ClickButton(Target target,Action validate,Func<bool> send) {
+        bool complete=false;
+        int started=0;
+        Exception failure=null;
+        var sender=new Thread(()=>{
+            try {
+                Win(SetThreadDesktop(desk),"无法核实按钮所在桌面");
+                validate();
+                Volatile.Write(ref started,1);
+                complete=send(); // no session or UIA access after this point
+            } catch(Exception e) { failure=e; }
+        }) { IsBackground=true };
+        sender.Start();
+        while(!sender.Join(40)) {
+            if(Volatile.Read(ref started)==1 && Engine.HasModalChild(target)) {
+                Check(target);
+                return false;
+            }
+        }
+        if(failure!=null) throw failure;
+        return complete;
+    }
+
     // PrintWindow is synchronous and may block in the application's renderer.
     // Never reuse a thread that has already been bound to a different desktop.
     internal byte[] Capture(Func<byte[]> render) {
@@ -160,9 +187,10 @@ internal sealed partial class LocalDesktop {
         BitConverter.GetBytes(0x2008).CopyTo(limits,16);
         BitConverter.GetBytes(1).CopyTo(limits,40);
         Win(SetInformationJobObject(job,9,limits,limits.Length),"设置进程范围失败");
-        // JobObjectBasicUIRestrictions: block clipboard read/write, system
-        // parameters, display changes, desktop creation/switching and logoff.
-        byte[] restrictions=BitConverter.GetBytes(0xde);
+        // JobObjectBasicUIRestrictions: also restrict USER handles from
+        // outside this job (including broadcasts to unrelated windows).
+        const int handles=1,clipboardAccess=6,systemParameters=8,display=16,desktops=64,logoff=128;
+        byte[] restrictions=BitConverter.GetBytes(handles|clipboardAccess|systemParameters|display|desktops|logoff);
         Win(SetInformationJobObject(job,4,restrictions,restrictions.Length),"限制系统交互失败");
         var start=new Startup { size=Marshal.SizeOf(typeof(Startup)), desktop=@"WinSta0\"+name };
         LaunchInfo info;
