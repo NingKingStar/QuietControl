@@ -44,6 +44,12 @@ function Test-DesktopServer {
             throw '未发现预期的后台工具，请检查版本和启动参数。'
         }
         $s = $replies[2].result.content[0].text | ConvertFrom-Json
+        $launch = $replies[1].result.tools | Where-Object name -eq 'desktop_start'
+        if ($launch.inputSchema.properties.mode.enum -notcontains 'app' -or
+            $launch.inputSchema.properties.mode.enum -notcontains 'existing' -or
+            $s.existingProjects -isnot [array] -or !$s.consent) {
+            throw '服务缺少项目授权或已有窗口支持，请核实 QuietDesktop.exe 版本。'
+        }
         if ($replies[2].result.isError -or $s.mode -ne 'idle' -or $s.pid -ne 0 -or
             $s.ready -ne $false -or $s.isolated -ne $false -or $s.paused -ne $false) {
             throw '服务未正常进入空闲状态。'
@@ -82,7 +88,7 @@ function Register-DesktopClient {
     # Splat the separator too, so npm's PowerShell shims receive a literal "--".
     & $cli.Source @arguments
     if ($LASTEXITCODE -ne 0) { throw '注册未完成，请在客户端检查同名配置或管理策略。' }
-    Write-Output '已注册。请在新对话检查 quiet-desktop 的工具权限，自选程序仍需在本机授权。'
+    Write-Output '已注册。请在新对话检查 quiet-desktop 的工具权限，首次启动时只需在对话里确认自动识别的项目。'
 }
 
 $version = Test-DesktopServer

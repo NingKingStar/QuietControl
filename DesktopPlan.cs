@@ -50,10 +50,11 @@ internal sealed partial class Mcp {
     static object DesktopPlanTool() {
         var str=new {type="string"};
         var px=new {type="integer",minimum=0};
-        var step=new {type="object",additionalProperties=false,required=new[]{"action","x","y"},
-            properties=new {action=new {type="string",@enum=new[]{"type","click","drag"}},
-                x=px,y=px,endX=px,endY=px,text=str,expectName=str}};
-        return Tool("desktop_plan","用最近一次 inspect_window 或 page 的一次性 view 执行至多 8 步。type 用输入框 xy 和 text 替换全文，click 用原生按钮、WPF 按钮或 WPF 复选框 xy，drag 用自绘区域起止坐标。点击和拖动须给出本页已有文本控件将显示的完整新文字 expectName。每步验证，失败即停，勿重放。仅限已授权操作。readback=true 附带最新 page。",
+        var step=new {type="object",additionalProperties=false,required=new[]{"action"},
+            properties=new {action=new {type="string",@enum=new[]{"type","click","drag","点击","写入","选中","切换"}},
+                x=px,y=px,endX=px,endY=px,text=str,expectName=str,token=str,
+                expectState=new {type="string",@enum=new[]{"ToggleState_On","ToggleState_Off"}}}};
+        return Tool("desktop_plan","最近 inspect_window 返回的 window 和一次性 view，最多 8 步。隔离模式 type 使用 x,y,text，click 用 x,y，drag 加 endX,endY，后二者需新标签 expectName，可 readback。existing 只用控件 token 和对应 action，点击需 expectName，写入需 text，切换需 expectState，选中无需额外参数。逐步验证，失败即停，勿重放。",
             new {window=str,view=str,steps=new {type="array",minItems=1,maxItems=8,items=step},readback=new {type="boolean"},
                 resultsOnly=new {type="boolean",description="配合 readback=true，只回读输入框及验证过的文本，适合布局不变的重复操作。"}},
             "window","view","steps");

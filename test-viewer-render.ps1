@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# Test --viewer with native DWM links to two private test windows.
+# Test --viewer with single and multi-window feeds on a private desktop.
 param()
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
@@ -29,7 +29,8 @@ try {
         }
         Get-Content -LiteralPath "$dir\viewer.log" -Encoding UTF8
         if ($hostProcess.ExitCode) { throw "Viewer render test failed ($($hostProcess.ExitCode))." }
-        foreach ($name in 'empty','live','compact','switched','unavailable','paused','stalled','restored') {
+        foreach ($name in 'empty','live','compact','dual','overlap','idle','remaining',
+                           'switched','unavailable','paused','stalled','restored') {
             if (!(Test-Path -LiteralPath "$dir\$name.png" -PathType Leaf)) { throw "Missing $name.png" }
         }
     } finally { $hostProcess.Dispose() }

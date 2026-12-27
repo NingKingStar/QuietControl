@@ -1,7 +1,7 @@
 {
   "name": "quiet-control",
-  "version": "0.8.0-preview",
-  "description": "QuietControl 在 Windows 临时桌面中操作应用并核对结果。自选程序需用户授权，截图和界面内容可能传给模型。",
+  "version": "0.10.0-preview",
+  "description": "QuietControl 在 Windows 临时桌面中操作应用并核对结果。可一次授权项目目录，截图和界面内容可能传给模型。",
   "mcpServers": {
     "quiet-desktop": {
       "command": "${extensionPath}/skills/quiet-desktop/scripts/QuietDesktop.exe",

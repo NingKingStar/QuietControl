@@ -40,8 +40,9 @@ async function start(mode) {
 // fail without starting a replacement instance or producing a desktop image.
 async function checkIdle(window) {
   const pt={window,x:10,y:10};
+  assert.deepEqual(await call('list_windows'),[]);
   const attempts={
-    list_windows:{},inspect_window:{window},desktop_screenshot:{window},
+    inspect_window:{window},desktop_screenshot:{window},
     desktop_click:pt,desktop_drag:{...pt,endX:25,endY:25},
     desktop_type:{...pt,text:'unused'},desktop_plan:{window,view:'expired',steps:[{action:'click',x:10,y:10,expectName:'unused'}]}
   };

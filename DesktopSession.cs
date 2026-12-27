@@ -14,7 +14,7 @@ internal sealed class DesktopSession : IDisposable {
     internal readonly DesktopWatch Watch;
     internal bool Stopped { get { return requests.IsAddingCompleted; } }
 
-    internal DesktopSession(string mode) {
+    internal DesktopSession(string mode,string appPath=null) {
         Watch=new DesktopWatch(mode);
         if(mode=="pick") {
             var shown=new TaskCompletionSource<bool>();
@@ -33,7 +33,7 @@ internal sealed class DesktopSession : IDisposable {
             ui.Start();
             shown.Task.GetAwaiter().GetResult();
         }
-        Space=new LocalDesktop(mode,panel,()=>Stopped);
+        Space=new LocalDesktop(mode,panel,()=>Stopped,appPath);
         worker=new Thread(()=>{
             try {
                 foreach(var work in requests.GetConsumingEnumerable()) work();

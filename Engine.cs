@@ -50,7 +50,7 @@ internal static class Engine {
     [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] internal static extern bool GetCursorPos(out Point pos);
     [StructLayout(LayoutKind.Sequential)] internal struct Point { public int X,Y; }
-    static bool InputIndicator(IntPtr h) {
+    internal static bool InputIndicator(IntPtr h) {
         // Windows may create these passive indicators after the first UIA
         // query. Keep all other popups, including nameless ones, in the guard.
         if((GetWindowLong(h,-20)&0x08000008)!=0x08000008 || GetWindow(h,4)!=IntPtr.Zero) return false;
@@ -117,12 +117,14 @@ internal static class Engine {
         if (pid != window.Pid || !IsWindowVisible(window.Handle) || Protected(window.Handle))
             throw new InvalidOperationException("窗口已关闭或变更，请刷新窗口列表。");
     }
-    internal static bool HasLabel(Target target, Item item, string name) {
+    internal static bool HasLabel(Target target, Item item, string name,bool sameProcess=false) {
         Check(target);
         var client=item.Client;
         var match=client.CreateAndCondition(
             client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.NameProperty.Id,name),
             client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.IsPasswordProperty.Id,false));
+        if(sameProcess) match=client.CreateAndCondition(match,
+            client.CreatePropertyCondition(UIA.AutomationElementIdentifiers.ProcessIdProperty.Id,target.Pid));
         return client.ElementFromHandle(target.Handle).FindFirst(TreeScope.TreeScope_Descendants,match)!=null;
     }
 
@@ -169,7 +171,7 @@ internal static class Engine {
         for(int i=offset;i<count && list.Count<101;i++) {
             try {
                 var e=elements.GetElement(i);
-                if(e.CurrentIsPassword!=0) continue;
+                if(e.CurrentIsPassword!=0 || (desktop && e.CurrentProcessId!=window.Pid)) continue;
                 if(ids!=null && Array.IndexOf(ids,e.CurrentAutomationId)<0) continue;
                 string action=NonPasswordPattern(e);
                 string state=State(e,action);

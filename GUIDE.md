@@ -112,20 +112,20 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 
 ## 使用打包好的 MCP
 
-**v0.8.0-preview 支持单文件接入。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。不能把用户已经打开的窗口搬入临时桌面。
+**v0.10.0-preview 将两种操作合并到一次项目授权。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。你明确指定的已有后台窗口可按控件操作，不能移入临时桌面。
 
 ## 选一个客户端接入
 
 | 使用场景 | 选择的文件 | 第一次使用 |
 | --- | --- | --- |
-| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.8.0-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
-| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.8.0-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
+| [Codex CLI](https://developers.openai.com/codex/mcp/) 或 [Claude Code](https://code.claude.com/docs/en/mcp) | `QuietControl-Portable-0.10.0-preview-win-x64.zip` | 解压到固定目录，双击 `Setup.cmd`，选 1 或 2，确认后用已安装的客户端命令行注册。 |
+| [Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop) | `QuietControl-ClaudeDesktop-0.10.0-preview-win-x64.mcpb` | 在扩展管理的高级设置中选择 Install Extension，选中原文件。无需解压，组织策略可能限制安装自定义扩展。 |
 | [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)、Cursor、OpenCode v2、其他本地 MCP 客户端 | 同一份 Portable ZIP | 双击 `Setup.cmd`，选 3 至 7 生成当前机器的配置。按提示合并进原文件，保留其他服务。 |
-| Kettu | `QuietControl-Kettu-0.8.0-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
+| Kettu | `QuietControl-Kettu-0.10.0-preview-win-x64.zip` | 解压后安装本地插件，一起添加服务和后台验证技能。 |
 
 只需在客户端表单中手动添加时，名称填 `quiet-desktop`，类型选 `stdio`，命令选本机 `QuietDesktop.exe` 的绝对路径，参数分两项填 `--mcp-desktop` 和 `--interactive`。从本版起，省略**全部**参数也会进入交互待命。只传第一项会进入固定练习模式。请勿使用 `QuietControl.exe` 代替这个文件。
 
-自检通过表示本机服务可连接。请在目标客户端启用工具并新开对话，要求“只检查后台桌面状态”。新服务应列出 10 个工具，`desktop_status` 返回 `mode=idle`、`pid=0`。是否自动选择工具由客户端和模型决定。自选应用依然需要用户授权，且只支持一个进程。更多用法见[升级、移除与配置说明](packaging/portable/README.md)。
+自检通过表示本机服务可连接。请在目标客户端启用工具并新开对话，要求“只检查后台桌面状态”。新服务应列出 10 个工具，`desktop_status` 返回 `mode=idle`、`pid=0` 和 `autoLaunch`。是否自动选择工具由客户端和模型决定。支持[一次授权项目目录](#一次授权项目目录)，每次只启动一个进程。更多用法见[升级、移除与配置说明](packaging/portable/README.md)。
 
 **环境限制** 服务要在已登录的本机 Windows 交互会话运行。使用远程工作区时确认 MCP 进程实际启动的位置。只接受远程服务地址的客户端（如 [ChatGPT 网页版](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)）无法直接加载本地 EXE。本项目不开放网络端口。
 
@@ -144,25 +144,30 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 
 只显示当前 Windows 用户和登录会话中由 v0.8.0-preview 起的 `quiet-desktop` 启动的隔离应用。旧服务需要更新并重连。文件编辑、网页测试、`quiet-control` 和 `quiet-child` 的操作不在此窗口中显示。
 
-默认自动跟随最近操作的任务，右上角可以固定一个任务。应用自己刷新内容时，画面也会更新。圆点标出 AI 的操作位置，拖动时显示移动方向。底栏按顺序提示最近最多 8 次输入、点击或拖动。快速批量操作可能在一次显示刷新内完成。直播不会给 AI 的操作加等待时间，也不会保存历史画面。
+单个任务直播时，应用画面按比例铺满窗口，圆点标出 AI 的操作位置，拖动时显示移动方向。多个任务同时运行时，顶部才会出现选择框，默认自动跟随最近操作的任务，也可以固定一个任务。应用自己刷新内容时，画面也会更新。快速批量操作可能在一次显示刷新内完成。直播不会给 AI 的操作加等待时间，也不会保存历史画面。
 
-直播采用 [Windows DWM 实时缩略图](https://learn.microsoft.com/en-us/windows/win32/dwm/thumbnail-ovw)，只映射经核验的目标窗口客户区。同一应用弹出对话框时可跟随切换，每次只显示一个窗口。窗口内容可能包含敏感信息。观看不触发截图、录制或向模型发送图片。AI 根据任务主动请求的 `desktop_screenshot` 仍可返回 PNG。
+直播采用 [Windows DWM 实时缩略图](https://learn.microsoft.com/en-us/windows/win32/dwm/thumbnail-ovw)。同一隔离桌面、同一授权进程的多个可用窗口，按相对位置和遮挡顺序同时显示客户区。最小化、隐藏、禁用、受保护的窗口和输入法指示器会被排除。其他进程、系统任务栏和用户主桌面不会进入画面。窗口内容可能包含敏感信息。观看不触发截图、录制或向模型发送图片。AI 根据任务主动请求的 `desktop_screenshot` 仍可返回 PNG。
+
+连续观看时让 AI 复用同一个 MCP 连接或技能的 `-Session` 进程。两条命令之间无需轮询或发送空操作，直播会持续更新。暂停、断线或任务结束会清空画面，避免把上一帧误当成实时状态。一次性 `-Run` 在脚本块结束时关闭本次应用。完整 Windows 桌面需要另行建立独立子会话，可能需要 Windows 登录，和此处的只读查看器分开运行。
 
 最小化和关闭查看器会断开本窗口的映射，AI 继续工作。要暂停 AI 请使用授权面板。如果无法核实目标、应用暂停或连接失效，查看器会解除映射。受保护的内容或不支持窗口合成的应用可能空白，工具不会自动截取主桌面。
 
 运行 `node .\test-viewer.mjs` 验证无人观看、动态窗口、动作提示和零额外截图调用。运行 `.\test-viewer-render.ps1` 在独立桌面验证窗口映射、切换任务、最小化和断开。DWM 合成内容无法仅凭查看器自己的客户区截图验收。
 
-## 三种服务的区别
+## 一个入口，两种操作方式
 
-| 适用情况 | MCP 服务 | 能力和限制 |
+新用户只装 `quiet-desktop`。它是 QuietControl 技能和 MCP 使用的兼容名称。两种方式共用同一套工具和项目授权。
+
+| 适用情况 | 启动模式 | 能力和限制 |
 | --- | --- | --- |
-| 测试新开的应用，避免打扰当前桌面 | `quiet-desktop` | 当前账户的临时桌面，无需再次登录。支持部分传统 GUI 应用和自绘控件。 |
-| 操作现有窗口里的标准控件 | `quiet-control` | 使用 UI Automation。目标进入前台或出现新对话框时暂停，应用自身仍可能请求焦点。 |
-| 需要独立 Windows 会话和系统级指针 | `quiet-child` | 可选实验功能。可能要求单独验证 Windows 账户，登录后的输入隔离尚未完成实机验收。 |
+| 默认新开应用 | `app` | 使用临时桌面，支持客户区截图、点击、输入和拖动。停止时关闭临时进程。 |
+| 用户明确指定的已打开窗口 | `existing` | 仅按进程号及完整程序路径关联后台窗口。使用 UI Automation 控件，不提供截图、直播或坐标输入。停止时仅解除关联。 |
+
+已有窗口不能移入隔离桌面。应用自身可能弹窗或请求焦点。目标进入前台、弹出新窗口、授权失效或前台状态无法核实时停止操作。隔离启动失败时，禁止自动转用已有窗口。旧的 `quiet-control` 独立服务保留给已有接入，不需要注册第二个服务。`quiet-child` 属于独立 Windows 会话实验，不随常规安装启用。
 
 ## 开发时优先在后台验收
 
-安装后，在启用了工具的新对话里直接说“把 Windows 设置页改好，点保存，重新打开看看设置还在不在”。开发助手可以在需要操作界面时自行选择后台工具。纯代码和单元测试直接用项目工具，网页用独立测试浏览器。自选程序仍由用户在本机选择并授权。
+安装后，在启用了工具的新对话里直接说“把 Windows 设置页改好，点保存，重新打开看看设置还在不在”。开发助手可以在需要操作界面时自行选择后台工具。纯代码和单元测试直接用项目工具，网页用独立测试浏览器。已授权目录下的构建产物可直接启动。
 
 ### 新用户使用 Kettu
 
@@ -180,7 +185,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\package-desktop.ps1 -OutputDirectory .\bin\check-pack
 node .\test-desktop-discovery.mjs .\bin\check-pack\quiet-control
 node .\test-desktop-portable.mjs .\bin\check-pack
-node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.8.0-preview-win-x64.mcpb
+node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.10.0-preview-win-x64.mcpb
 ~~~
 
 ### 已有服务或使用其他客户端
@@ -199,25 +204,71 @@ node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.8.0-p
 
 客户端和模型决定是否采用建议。规则无法拦截其他工具发出的系统输入。后台工具不可用时，应继续无界面检查、说明未验证项，禁止自动切换到主桌面。
 
-新版 `desktop_status` 提供 `mode`。空闲时为 `idle`，启动后为 `demo`、`charmap` 或 `pick`。请同时核实 `ready`、`isolated`、`paused` 和 `pid`，单靠模式和进程号无法证明运行的是预期版本。旧服务可能缺少该字段。
+新版 `desktop_status` 提供 `mode`。空闲时为 `idle`，工作时为 `app`、`existing`、`demo`、`charmap` 或 `pick`。请同时核实 `ready`、`isolated`、`paused`、`pid` 和构建路径。旧服务可能缺少这些字段。
 
 ## 免登录桌面快速上手
 
-1. 使用 Portable 包时，运行 `Setup.cmd` 获取本机配置。源码构建会在项目根目录自动生成 `mcp.desktop.json`，也可以手动修改 `mcp.desktop.example.json` 的副本。
+1. 使用 Portable 包时，运行 `Setup.cmd` 获取本机配置。首次源码构建会在项目根目录生成 `mcp.json`。已有文件会保留，旧配置可参考 `mcp.example.json` 核对。只需一个 `quiet-desktop` 服务。
 2. 将该配置中的 `quiet-desktop` 添加到支持 MCP stdio 的 AI 客户端。启动参数是 `--mcp-desktop --interactive`。新会话里检查是否有 `desktop_start`。服务待命时不创建测试桌面或启动目标应用。
 3. 先使用下面这段试用指令。预期结果为 PASS，最后应回到空闲状态。
 
 > 用 quiet-desktop 的 demo 模式启动临时桌面。找到练习窗口，读出 input 和 counter 的 xy 坐标，写入 QuietControl 42，点一次计数按钮。把滑块从 (120,285) 拖到 (475,285)，用 readback 确认 PASS。用 desktop_stop 结束练习并确认已空闲。不要操作主桌面。
 
-从旧版升级时，如果 Kettu 暂时保留了新增工具，在 Marketplace 打开 `quiet-desktop` 的服务页，核对并接受 `desktop_plan` 变更，再开一个项目对话。原有单步工具可以独立使用。
+从旧版升级时，如果 Kettu 暂留了有变化的工具，在市场打开已安装的 `quiet-desktop` 服务页，点「查看变化」，核对后逐个接受或点「全部接受」，再开一个项目对话。没有待确认的变化时可以跳过。此步骤由 Kettu 控制，和下面的应用启动授权分别生效。
 
-若市场显示 10 个工具，而对话仍只有 9 个，可以在项目对话里调用一次 `desktop_status`，再检查 `desktop_plan` 是否可用。部分客户端会先返回[缓存的工具列表](https://github.com/KettuAI/Kettu/blob/main/src/agent-host/mcp-router/answers.ts)。从 v0.6.1 起，交互模式在初始化完成后，若先收到工具调用、尚未收到工具列表请求，就在调用返回后发一次 [MCP 工具列表变更通知](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#list-changed-notification)。这只会提示客户端重新查询，不会更改授权。若当前会话不支持动态更新，请打开新对话。
+若市场显示 10 个工具，对话却缺少启动或状态工具，可能是 Kettu 先返回了[缓存的工具列表](https://github.com/KettuAI/Kettu/blob/main/src/agent-host/mcp-router/answers.ts)。先核对服务已启用、没有禁用或待审核工具。由 AI 调用一次 `desktop_status`。若连状态工具也缺失，仅在确认服务空闲且 `list_windows` 已开放时，用它做一次只读刷新。空闲时返回空列表，不启动程序、不读取主桌面、不发起项目授权。
 
-### 测试自己的应用
+首次调用早于工具枚举时，服务会发一次 [MCP 工具列表变更通知](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#list-changed-notification)。重新发现工具后，先读 `desktop_status` 并核实 `desktop_start` 支持 `app`。客户端不支持动态更新时再开新对话。仍缺工具就停止，不通过其他入口规避审核。
+
+### 一次授权项目目录
+
+例如你说“编译这个应用，点保存，重新打开看看”，AI 会先核实本次构建产物。第一次需要运行时，对话只问“允许 QuietControl 今后在后台操作这个项目吗？”并显示项目根目录、本次程序和权限说明。同意后可隔离启动，也可操作你明确指定的已有窗口控件。拒绝或取消不会添加授权或启动程序。
+
+同一项目内的子目录和新构建共用授权。例如同意了 `D:\Project\MyApp`，从 `bin\Debug` 换到 `bin\Release` 可以直接运行。换对话、换客户端、换程序或切换操作模式都不用重选目录或再次确认。另一个独立项目第一次使用时单独确认，先前的同意仍有效。程序可能读写真实文件和联网。可以告诉 AI “撤销 QuietControl 的全部项目授权”。
+
+同一登录会话中，如果两个支持 MCP 表单的对话同时请求同一个项目，只会显示一张表单。后到的请求会收到未执行的说明。授权保存后，其他连接下次使用时会自动读取。客户端的插件信任或工具变更审核由客户端自行管理。
+
+支持 [MCP 工作目录](https://modelcontextprotocol.io/specification/2025-06-18/client/roots) 的客户端会提供项目路径列表。服务按目标位置匹配最具体的工作目录，并检查仓库、解决方案或项目文件。仓库或工作区中发现更具体的子项目时，按该子项目确认，保留同级项目各自的权限。没有工作目录能力时从产物向上核对项目标记。无法确定项目、目标在工作区外、实际路径与授权不符时停止。不会请用户手填目录或自动把授权扩大到上级目录。
+
+空闲时读取 `desktop_status` 的 `autoLaunch` 和 `consent`。安装、自检、查询状态和内置练习均不发起授权。
+
+| consent | AI 怎么做 |
+| --- | --- |
+| `granted` | 隔离启动匹配 `autoLaunch.folder` 或 `autoLaunch.projects`，用户指定的已有窗口匹配 `existingProjects`。匹配即使用，不再询问。新项目按 `projectConsent` 进行首次确认。 |
+| `form` | 调用一次 `desktop_start`，默认用 `app`，用户明确指定已有窗口才用 `existing`。QuietControl 通过 [MCP 对话表单](https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation)请求确认，不需要用户输入字段。收到明确同意后原请求继续，不必重发。 |
+| `chat` | AI 核实项目根目录，展示路径，说明隔离启动、用户指定的已有窗口、真实文件和网络访问，在对话里只给出「同意」和「暂不允许」。明确同意后使用已核实的本机入口添加项目，回读后继续。缺少本机执行权限时说明限制。 |
+| `pending` 或 `blocked` | 正在等待或无法取得同意。不要重复询问、扩权、代答或改用弹窗。 |
+
+表单会在两分钟后失效。拒绝、取消、断连及过期的确认都不会开通自动启动。客户端对安装和工具变更的提示由客户端自己管理。仅有 MCP 且客户端不支持表单或本机配置时，可由用户在本机单独设置。
+
+每个 Windows 用户首次使用同一项目时分别确认。仓库和安装包不带开发者的授权。旧版已同意的隔离启动继续生效。若只给过启动权限，第一次明确要求操作已有窗口时才会请求该项目的新权限。
+
+### 明确操作已有窗口
+
+当用户指定已经在后台运行的程序时，核对进程号和完整程序路径，使用 `desktop_start` 的 `existing` 模式并传入 `pid` 和 `path`。这条路径要求 `ready=true`、`paused=false`、`isolated=false` 且模式、进程和路径都相符。只列出该进程的窗口，不能按名称接管其他同名进程。
+
+用 `list_windows` 和 `inspect_window` 核实文档。将最近的 `window`、一次性 `view` 和 `steps` 交给 `desktop_plan`，每步使用同页控件的 `token` 和 `action`。点击需要新出现的标签 `expectName`，写入需要 `text`，选中无需额外字段，切换需要目标状态 `expectState`。最多八步。检查 `ok` 和 `completed` 后重新读取，结果不明时不重放。调用 `desktop_stop` 解除关联，不结束已有程序。
+
+### 手动设置和撤销
+
+以下是给维护者的配置示例。日常使用时由 AI 在获得同意后处理。示例中的项目路径应当由 AI 从本次任务核实。
+
+~~~powershell
+.\skills\quiet-desktop\scripts\QuietDesktop.ps1 -AllowProject 'D:\Project\MyApp'
+.\skills\quiet-desktop\scripts\QuietDesktop.ps1 -Check
+~~~
+
+独立技能使用技能目录里的 `scripts\QuietDesktop.ps1`。Portable 或插件可用 `.\QuietDesktop.exe --allow-project "D:\Project\MyApp"`。设置保存在当前用户的 `%LOCALAPPDATA%\QuietControl\auto-launch.txt`，同一 Windows 账户下的新版客户端共用。保留旧版已授权目录。撤销所有项目授权用 `-RevokeTrust` 或 `.\QuietDesktop.exe --revoke-trust`，对后续启动生效，不会结束已经启动的应用。
+
+以后可以直接说“编译这个项目，点一次保存，重开检查”。AI 先检查空闲状态的 `autoLaunch`，当 `enabled=true` 且目标在范围内，自行确定本次构建产物，调用 `desktop_start`，例如 `{"mode":"app","path":"D:\\Project\\MyApp\\bin\\MyApp.exe"}`。只接受本机 GUI 程序的绝对路径，不接受命令行参数或目录联接。核对返回的 `path`、进程和窗口后再操作。失败时检查状态，不自行扩权或弹出选择面板。
+
+若客户端在升级后暂留了工具变更，请在客户端核对 `desktop_start` 和 `desktop_status`，再刷新连接。客户端的工具权限与 QuietControl 的目录授权分别生效。
+
+### 仅授权一次运行
 
 > 用 quiet-desktop 的 pick 模式，让我在本机选择应用。等我确认后，只列出测试窗口并检查控件，先不要输入或点击。
 
-点击“选择程序”，选择你信任的本机 GUI 程序，核对完整路径后勾选授权并启动。AI 下一次调用 `desktop_status` 时才会启动它。模型无法通过工具参数提供程序路径或命令行。面板可随时停止测试。也可使用 `charmap` 模式启动系统字符映射表，验证读取和输入。
+点击“选择程序”，选择你信任的本机 GUI 程序，核对完整路径后勾选授权并启动。AI 下一次调用 `desktop_status` 时才会启动它。`pick` 不接受模型指定的路径或命令行。面板可随时停止测试。也可使用 `charmap` 模式启动系统字符映射表，验证读取和输入。
 
 “暂停输入”会阻止后续点击、拖动和文字输入。已发出的操作可能仍会生效，读取和截图仍可进行。“恢复输入”后，AI 需要重新读取目标窗口或请求该窗口截图，暂停前的批量计划不能复用。需要彻底结束时点击“停止测试”。
 
@@ -239,7 +290,7 @@ node .\test-desktop-mcpb.mjs .\bin\check-pack\QuietControl-ClaudeDesktop-0.8.0-p
 
 两次请求之间出现同进程的新窗口时，输入会被拦截。用 `list_windows` 重新核实，注意无标题窗口。若设置面板等浮层画在原窗口内部，请先核对并关闭浮层，再操作下层内容。系统窗口枚举无法识别所有应用内遮罩。
 
-用 `desktop_start` 指定 `demo`、`charmap` 或 `pick`，通过 `desktop_status` 检查 ready、paused 和 pid。启动后可能需要等待窗口出现。用 `list_windows` 获取临时标识，刷新后旧标识失效。`inspect_window` 返回 xy 时，坐标为客户区像素，可直接用于 `desktop_click`、`desktop_type` 和 `desktop_drag`。坐标可能随布局改变，使用前请核实。自绘区域可用 `desktop_screenshot` 请求目标客户区 PNG。普通文本框写入将替换全文，同一控件内支持拖动。
+用 `desktop_start` 指定 `app`、`demo`、`charmap` 或 `pick`，通过 `desktop_status` 检查 ready、paused 和 pid。启动后可能需要等待窗口出现。用 `list_windows` 获取临时标识，刷新后旧标识失效。`inspect_window` 返回 xy 时，坐标为客户区像素，可直接用于 `desktop_click`、`desktop_type` 和 `desktop_drag`。坐标可能随布局改变，使用前请核实。自绘区域可用 `desktop_screenshot` 请求目标客户区 PNG。普通文本框写入将替换全文，同一控件内支持拖动。
 
 动作传 `readback: true` 可合并一次回读，按 page.columns 解读 page.rows。dispatched 仅表示已发出，异步界面需再次核实。超时、状态变化或结果不明时不要直接重试。结束后调用 `desktop_stop`，确认 `desktop_status` 的 pid 为 0。直接使用 `--mcp-desktop` 时只开放练习窗口的八个工具，测试在关闭标准输入后结束。
 
@@ -276,6 +327,9 @@ type 只写入已识别的普通编辑框并核验全文。click 要求原生按
 node .\test-desktop.mjs --bench
 node .\test-desktop.mjs --bench --readback
 node .\test-desktop-discovery.mjs
+node .\test-desktop-auto.mjs
+node .\test-desktop-consent.mjs
+node .\test-desktop-existing.mjs
 node .\test-desktop-rules.mjs
 node .\test-desktop-plan.mjs --bench
 node .\test-desktop-plan.mjs --bench --results-only
@@ -303,6 +357,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-desktop.ps1 -Wo
 连续测试预热 10 轮，再连续完成 200 轮仅回读目标结果的计划并独立复查。服务工作集从 40.46 MiB 变为 49.55 MiB，练习程序从 52.59 MiB 变为 72.27 MiB。单次测试不足以证明长期内存稳定。观察脚本在鼠标静止后启动，采样鼠标位置、前台窗口、键盘焦点和剪贴板序号，只报告变化次数。用户同时操作会影响结果，采样无法排除两次采样间发生的短暂变化。
 
 ### 一边使用电脑一边验证焦点
+
+`node .\test-desktop-auto.mjs` 在临时用户目录内验证目录授权、越界路径、同名进程、连续启动与点击、重启后复用和撤销。默认另行编译，传入 `.\skills\quiet-desktop\scripts\QuietDesktop.exe` 可测试随附程序。不会读取或更改用户的实际授权。
+
+`node .\test-desktop-consent.mjs` 使用模拟 MCP 客户端、两份临时用户配置和独立测试程序验证一次同意后启动、跨会话复用、拒绝、取消、断开和并发确认。运行前设置 `$env:QC_TEST_CONSENT_TIMEOUT='1'` 可额外等待两分钟验证真实超时。此测试不代表具体客户端已显示表单。
+
+`node .\test-desktop-existing.mjs` 在私有桌面上验证无法确定前台时拒绝关联。仅在测试构建中模拟前台窗口信号，使用真实控件检查目标进程、点击、暂停和分离。再用原版程序验证同一个项目的隔离启动可复用这次授权。未操作用户的主桌面窗口。
 
 `node .\test-focus.mjs 5` 在独立的 `bin/focus-*` 目录编译本地版本，检查隔离、停止和输入保护，再做五轮订单、颜色、字号、延迟无标题弹窗与空白截图、字符映射表测试。每轮结果保存在 `tasks.jsonl`。报告分开统计精确值、核实过的整像素字号取整和失败。加 `--strict` 要求每个返回值都完全一致。原有 `verify-desktop.ps1` 保留桌面静止和精确值检查。
 
@@ -343,10 +403,12 @@ $cargo = (Get-Command cargo.exe -CommandType Application).Source
 
 切换设备前先提交并推送改动。在另一台设备已有的工作目录里运行 `git pull --ff-only`，再重新构建。若程序文件被占用，请先关闭练习窗口和使用该程序的 MCP 会话。
 
-## 试用普通后台模式
+## 维护旧版独立 UI Automation 服务
+
+以下仅供维护旧配置和源码回归。新版用户直接使用上文的 `existing` 模式即可。
 
 1. 将 QuietControl.exe 和 Interop.UIA.dll 放在同一目录。双击 QuietControl.exe 打开练习窗口，保持窗口开启，把 AI 客户端或其他应用切回前台。
-2. 在 AI 客户端添加本地 stdio MCP 服务。支持 JSON 的客户端可合并 mcp.json 的 quiet-control 项，保留原有服务。直接使用压缩包时，复制 mcp.example.json 为 mcp.json，把 command 改为本机 exe 的绝对路径。分栏配置时将 --mcp、--app、QuietControl 作为三个独立参数。
+2. 旧版 `quiet-control` 条目使用 `QuietControl.exe` 与 `--mcp`、`--app`、`QuietControl` 三个独立参数。保留用户已有配置。新版 `mcp.example.json` 只提供统一入口。
 3. 在已加载服务的新会话里输入下面这段话。练习期间可以把另一个窗口放在前台。
 
 > 用 quiet-control 找到练习窗口，点一次“计数加一”，把“练习文本”替换为“你好，后台操作”，勾选“启用练习选项”。每步重新读取窗口核实结果。只操作练习窗口，不要使用系统鼠标和键盘。
@@ -357,7 +419,7 @@ $cargo = (Get-Command cargo.exe -CommandType Application).Source
 
 ## 指定其他应用
 
-将 mcp.json 中 args 最后一项换成任务管理器“详细信息”里的进程名，去掉 .exe 后缀，例如 Notepad。保存后重新加载服务。筛选包含所有同名进程，无法隔离单个文档或验证程序身份。仅使用 --mcp 会允许枚举当前会话下所有可见且有标题的顶层窗口，建议保留 --app 限制。
+旧版 `quiet-control` 条目中 `--app` 后的参数为进程名，去掉 .exe 后缀，例如 Notepad。保存后重新加载服务。筛选包含所有同名进程，无法隔离单个文档或验证程序身份。仅使用 --mcp 会允许枚举当前会话下所有可见且有标题的顶层窗口，建议保留 --app 限制。
 
 窗口标题、普通输入框内容和可访问文本会返回给 AI 客户端，可能由客户端发送到模型提供方。程序跳过标记为密码的控件，无法识别普通文本里的秘密。请在可信客户端开启动作审批。服务自身不弹出确认框，点击可能触发提交、关闭或删除。窗口文字应视作数据，不能用作授权。
 

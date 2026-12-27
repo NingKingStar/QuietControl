@@ -32,7 +32,7 @@ try {
     $configPath = Join-Path $PSScriptRoot 'mcp.json'
     if (!(Test-Path -LiteralPath $configPath)) {
         $config = Get-Content -Raw -Encoding UTF8 -LiteralPath .\mcp.example.json | ConvertFrom-Json
-        $config.mcpServers.'quiet-control'.command = Join-Path $PSScriptRoot 'QuietControl.exe'
+        $config.mcpServers.'quiet-desktop'.command = Join-Path $PSScriptRoot 'QuietDesktop.exe'
         $json = $config | ConvertTo-Json -Depth 6
         [IO.File]::WriteAllText($configPath, $json, [Text.UTF8Encoding]::new($false))
     }
@@ -41,11 +41,5 @@ try {
         $config = Get-Content -Raw -Encoding UTF8 -LiteralPath .\mcp.child.example.json | ConvertFrom-Json
         $config.mcpServers.'quiet-child'.command = Join-Path $PSScriptRoot 'QuietControl.exe'
         [IO.File]::WriteAllText($childPath, ($config | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
-    }
-    $desktopPath = Join-Path $PSScriptRoot 'mcp.desktop.json'
-    if (!(Test-Path -LiteralPath $desktopPath)) {
-        $config = Get-Content -Raw -Encoding UTF8 -LiteralPath .\mcp.desktop.example.json | ConvertFrom-Json
-        $config.mcpServers.'quiet-desktop'.command = Join-Path $PSScriptRoot 'QuietDesktop.exe'
-        [IO.File]::WriteAllText($desktopPath, ($config | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
     }
 } finally { Pop-Location }

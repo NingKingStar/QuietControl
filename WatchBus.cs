@@ -24,7 +24,7 @@ internal sealed class WatchEntry {
 internal sealed class WatchBus : IDisposable {
     const int Capacity=32, Row=48, Header=96, DirectorySize=Header+Capacity*Row;
     const long Lease=TimeSpan.TicksPerMillisecond*2500;
-    static readonly string[] Modes={"demo","charmap","pick"};
+    static readonly string[] Modes={"demo","charmap","pick","app"};
     static readonly string[] Kinds={"start","window","inspect","screenshot","type","click","drag","pause","resume","error","stop"};
     static readonly string[] Results={"直播中","等待应用窗口","已暂停","画面不可用","画面已中断"};
     readonly SecurityIdentifier user;

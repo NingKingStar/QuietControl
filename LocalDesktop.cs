@@ -41,6 +41,7 @@ internal sealed partial class LocalDesktop {
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
 
     readonly string mode;
+    internal readonly string AppPath;
     internal string Mode { get { return mode; } }
     readonly DesktopPanel panel;
     IntPtr original,desk,job,process;
@@ -52,8 +53,10 @@ internal sealed partial class LocalDesktop {
     internal int Pid { get; private set; }
     internal string Note { get; private set; }
 
-    internal LocalDesktop(string option,DesktopPanel ui,Func<bool> cancelled) {
+    internal LocalDesktop(string option,DesktopPanel ui,Func<bool> cancelled,string appPath=null) {
+        Require(option=="app" ? !String.IsNullOrEmpty(appPath) : appPath==null,"自动模式需要已授权的程序路径。");
         mode=option;
+        AppPath=appPath;
         panel=ui;
         stopped=cancelled;
         Note=panel==null?"等待创建临时桌面。":"等待用户在本机选择并批准程序。";
@@ -152,7 +155,7 @@ internal sealed partial class LocalDesktop {
         if(failure!=null) throw failure;
         return data;
     }
-    static void CheckFile(string file) {
+    internal static void CheckFile(string file,bool requireNew=true) {
         Require(Path.IsPathRooted(file) && !file.StartsWith(@"\\") &&
             String.Equals(Path.GetExtension(file),".exe",StringComparison.OrdinalIgnoreCase) &&
             new DriveInfo(Path.GetPathRoot(file)).DriveType==DriveType.Fixed,
@@ -167,6 +170,7 @@ internal sealed partial class LocalDesktop {
             stream.Position=header+24+68; // IMAGE_OPTIONAL_HEADER.Subsystem, PE32 and PE32+
             Require(reader.ReadUInt16()==2,"只接受 Windows GUI 应用。");
         }
+        if(!requireNew) return;
         var peers=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(file));
         foreach(var peer in peers) peer.Dispose();
         Require(peers.Length==0,"已有同名应用正在运行。为避免转回原窗口，未启动。");
@@ -208,6 +212,7 @@ internal sealed partial class LocalDesktop {
             Pid=info.pid;
             owned=AssignProcessToJobObject(job,process);
             Win(owned,"无法限制测试进程，已取消");
+            if(mode=="app") DesktopLaunchPolicy.VerifyProcess(process,file);
             CheckDesktop();
             StartObserving();
             Win(ResumeThread(info.thread)!=uint.MaxValue,"启动测试进程失败");
@@ -220,12 +225,14 @@ internal sealed partial class LocalDesktop {
     internal bool Ready() {
         if(unresponsive) return false;
         if(!attempted) {
-            string file=panel!=null ? panel.ApprovedPath : mode=="charmap" ?
+            string file=mode=="app" ? AppPath : panel!=null ? panel.ApprovedPath : mode=="charmap" ?
                 Path.Combine(Environment.SystemDirectory,"charmap.exe") : Application.ExecutablePath;
             if(file==null) return false;
             attempted=true;
             try {
-                Launch(file,mode=="demo");
+                using(var image=mode=="app"?DesktopLaunchPolicy.OpenImage(file):null) {
+                    Launch(file,mode=="demo");
+                }
                 Note="临时桌面已启动，仅允许本次测试进程。";
             } catch(Exception e) { Note=e.Message; StopProcess(); }
         }

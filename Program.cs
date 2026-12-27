@@ -11,6 +11,8 @@ internal static class Program {
             } catch(Exception e) { Console.Error.WriteLine(e.Message); return 3; }
         }
 #if DESKTOP_SERVER
+        if(args.Length>0 && (args[0]=="--allow-project" || args[0]=="--trust-folder" || args[0]=="--trust-local" || args[0]=="--revoke-trust"))
+            return DesktopLaunchPolicy.Configure(args);
         // A client may supply only the executable. Never fall through to
         // the interactive UIA demo or open a different service on a typo.
         if(args.Length==0) args=new[]{"--mcp-desktop","--interactive"};

@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {existsSync,readFileSync} from 'node:fs';
+import {copyFileSync,existsSync,mkdtempSync,readFileSync} from 'node:fs';
+import {basename,join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
@@ -303,8 +304,19 @@ function gone(pid) {
 
 async function run(kind,n) {
   const live=kind==='charmap';
+  // Windows can reuse the same PID in consecutive scenarios. The embedded
+  // test app writes beside its own image, so give file-producing tasks a
+  // fresh directory. Keep all prior outputs and the no-overwrite assertions.
+  let exe=fileURLToPath(new URL(live?'./QuietDesktop.exe':'./WorkflowHost.exe',import.meta.url));
+  const original=process.cwd();
+  const writes=['order','twins','grid','wpf','note','modal','files'].includes(kind);
+  const output=writes?mkdtempSync(join(original,kind+'-'+(n+1)+'-')):original;
+  if(writes) {
+    const copy=join(output,basename(exe));
+    copyFileSync(exe,copy);
+    exe=copy;
+  }
   const started=performance.now();
-  const exe=fileURLToPath(new URL(live?'./QuietDesktop.exe':'./WorkflowHost.exe',import.meta.url));
   const child=spawn(exe,live?['--mcp-desktop','--interactive']:['--mcp-desktop'],{
     windowsHide:true,env:{...process.env,QUIET_TEST_CASE:kind}});
   const exited=once(child,'exit');
@@ -312,6 +324,7 @@ async function run(kind,n) {
   child.stderr.pipe(process.stderr);
   const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
   const row={kind,round:n+1,pids:[child.pid],calls:0,textBytes:0};
+  if(writes) row.output=basename(output);
   let id=0;
   const send=msg=>child.stdin.write(JSON.stringify({jsonrpc:'2.0',...msg})+'\n');
   async function rpc(method,params={}) {
@@ -367,7 +380,9 @@ async function run(kind,n) {
       kind==='grid'?(await import('./grid.mjs')).grid:
       kind==='wpf'?(await import('./wpf.mjs')).wpf:
       ['note','modal','files'].includes(kind)?memo:dialog;
-    row.result=await task(call,window,status.pid,n,kind);
+    if(writes) process.chdir(output);
+    try { row.result=await task(call,window,status.pid,n,kind); }
+    finally { if(writes) process.chdir(original); }
     row.exact=row.result.exact!==false;
     const end=performance.now();
     row.actionMs=Math.round(end-ready);

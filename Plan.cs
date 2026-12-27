@@ -42,6 +42,8 @@ internal sealed partial class Mcp {
             Item item;
             if(fields==null || !controls.TryGetValue(Field(fields,"token"),out item) || Field(fields,"action")!=item.Action)
                 throw new ArgumentException("步骤令牌已失效或动作不匹配。");
+            if(existing!=null && item.Element.CurrentProcessId!=existing.Pid)
+                throw new InvalidOperationException("控件不属于本次关联的进程。");
             string expected;
             switch(item.Action) {
                 case "点击":
@@ -53,7 +55,11 @@ internal sealed partial class Mcp {
                     if(expected!="ToggleState_On" && expected!="ToggleState_Off")
                         throw new ArgumentException("请输入目标复选状态。");
                     break;
-                case "写入": expected=Field(fields,"text"); break;
+                case "写入":
+                    expected=Field(fields,"text");
+                    if(existing!=null && (expected.Length>2048 || expected.Any(c=>Char.IsControl(c) && c!='\r' && c!='\n')))
+                        throw new ArgumentException("写入内容过长或包含控制字符。");
+                    break;
                 case "选中": expected="selected"; break;
                 default: throw new ArgumentException("不支持此操作。");
             }
@@ -67,7 +73,7 @@ internal sealed partial class Mcp {
     // Conditions are read locally. A timeout never replays a click or a write.
     bool Satisfied(Step step) {
         var item=step.Control;
-        return item.Action=="点击" ? Engine.HasLabel(current,item,step.Expected)
+        return item.Action=="点击" ? Engine.HasLabel(current,item,step.Expected,existing!=null)
             : Engine.State(item.Element,item.Action)==step.Expected;
     }
 
@@ -104,6 +110,10 @@ internal sealed partial class Mcp {
                         Engine.Run(current,item,item.Action=="写入"?step.Expected:null,()=>{
                             if(item.Action=="点击" && Satisfied(step))
                                 throw new InvalidOperationException("expectation_already_present");
+                            if(existing!=null) {
+                                existing.Check();
+                                if(item.Element.CurrentProcessId!=existing.Pid) throw new InvalidOperationException("目标进程已变化。");
+                            }
                             guard.Check();
                             attempted++;
                         });
@@ -131,6 +141,7 @@ internal sealed partial class Mcp {
                 guard.Check();
             } catch(Exception err) {
                 reason=guard.Reason ?? err.Message;
+                if(existing!=null && guard.Reason!=null) existing.Paused=guard.Reason;
             }
             return new {ok=reason==null,completed,attempted,steps=summaries,reason,
                 conflict=guard.Reason!=null,foregroundChanged=guard.Changed,elapsedMs=watch.ElapsedMilliseconds};

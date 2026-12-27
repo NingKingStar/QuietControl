@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +22,10 @@ internal sealed partial class Mcp {
     }
     static string Limit(string s) { return s!=null && s.Length>500 ? s.Substring(0,500)+"…" : s; }
     bool Allowed(Target w) {
+        if(existing!=null) {
+            existing.Check();
+            return w.Pid==existing.Pid && current==w;
+        }
         if(app==null) return true;
         try { using(var p=Process.GetProcessById(w.Pid)) return string.Equals(p.ProcessName,app,StringComparison.OrdinalIgnoreCase); }
         catch(ArgumentException) { return false; }
@@ -110,11 +114,12 @@ internal sealed partial class Mcp {
         object result;
         switch(Field(request,"method")) {
             case "initialize":
+                if(desktopMode=="interactive") DiscoverConsent(request);
                 object toolCaps=desktopMode=="interactive"?(object)new {listChanged=true}:new {};
                 var info=new Map {
                     {"protocolVersion","2025-06-18"},
                     {"capabilities",new {tools=toolCaps}},
-                    {"serverInfo",new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.8.0-preview"}}
+                    {"serverInfo",new {name=desktopMode!=null?"quiet-desktop":childMode?"quiet-child":"quiet-control",version="0.10.0-preview"}}
                 };
                 if(desktopMode!=null) info["instructions"]=DesktopInstructions();
                 result=info; break;
@@ -125,6 +130,10 @@ internal sealed partial class Mcp {
                     var p=(Map)request["params"];
                     string name=Field(p,"name");
                     var args=p.ContainsKey("arguments") ? (Map)p["arguments"]:new Map();
+                    if(desktopMode=="interactive" && name=="desktop_start") {
+                        var prompt=AskBeforeLaunch(id,args);
+                        if(prompt!=null) return prompt;
+                    }
                     result=desktopMode!=null?RouteDesktop(name,args):childMode?Forward(name,args):Message(json.Serialize(Call(name,args)),false);
                 } catch(Exception e) {
                     result=new {content=new[]{new {type="text",text=e.Message}},isError=true};
@@ -141,18 +150,27 @@ internal sealed partial class Mcp {
         using(var writer=new StreamWriter(Console.OpenStandardOutput(),utf8){AutoFlush=true,NewLine="\n"}) {
             string line;
             bool initialized=false,advertised=false;
-            while((line=reader.ReadLine())!=null) {
+            while((line=ReadRequest(reader,writer))!=null) {
                 try {
                     var request=json.Deserialize<Map>(line);
-                    var method=Field(request,"method");
-                    var response=Handle(request);
+                    string method;
+                    object response;
+                    if(desktopMode=="interactive" && !request.ContainsKey("method")) {
+                        response=ResumeLaunch(request);
+                        if(response==null) continue;
+                        method="tools/call";
+                    } else {
+                        method=Field(request,"method");
+                        CheckCancellation(request,method,writer);
+                        response=Handle(request);
+                    }
                     if(response!=null) writer.WriteLine(json.Serialize(response));
                     // Lazy hosts may answer discovery from an older binary's tool list.
                     // Ask for fresh discovery once, only when a call preceded tools/list.
                     if(desktopMode=="interactive" && !advertised) {
                         if(method=="notifications/initialized" && response==null) initialized=true;
                         if(method=="tools/list" && response!=null) advertised=true;
-                        if(initialized && method=="tools/call" && response!=null) {
+                        if(initialized && method=="tools/call" && response!=null && question==null) {
                             advertised=true;
                             writer.WriteLine(json.Serialize(new {jsonrpc="2.0",method="notifications/tools/list_changed"}));
                         }

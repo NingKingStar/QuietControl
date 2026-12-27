@@ -113,7 +113,10 @@ internal sealed partial class LocalDesktop {
         var windows=Engine.Windows(Pid);
         Target first=null,selected=null;
         foreach(var w in windows) {
-            if(!Engine.IsWindowEnabled(w.Handle)) continue;
+            // A minimized tool or input overlay must not blank the other
+            // windows of an otherwise live task.
+            System.Drawing.Rectangle bounds;
+            if(!MirrorWindow.Client(w.Handle,Pid,out bounds)) continue;
             if(first==null) first=w;
             if(w.Handle==preferred) selected=w;
             if(preferred!=IntPtr.Zero && Engine.OwnedBy(w.Handle,preferred)) return w;

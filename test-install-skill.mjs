@@ -21,6 +21,11 @@ const ps=join(system,'System32','WindowsPowerShell','v1.0','powershell.exe');
 function checkManifests() {
   const json=path=>JSON.parse(readFileSync(join(root,path),'utf8'));
   const version=json('packaging/plugin.json').version;
+  const example=json('mcp.example.json');
+  assert.deepEqual(example,json('mcp.desktop.example.json'));
+  assert.deepEqual(example,{mcpServers:{'quiet-desktop':{
+    command:'C:\\dev\\QuietControl\\QuietDesktop.exe',args:['--mcp-desktop','--interactive']
+  }}});
   for (const [catalog,dir] of [['.agents/plugins','.codex-plugin'],['.claude-plugin','.claude-plugin']]) {
     const market=json(catalog+'/marketplace.json');
     assert.equal(market.name,'quietcontrol');
@@ -42,7 +47,16 @@ function checkManifests() {
     command:'${extensionPath}/skills/quiet-desktop/scripts/QuietDesktop.exe',
     args:['--mcp-desktop','--interactive']
   }});
-  console.log('PASS native plugin paths, single skill and Gemini extension configuration');
+  console.log('PASS single service in MCP examples, native plugin paths and Gemini extension configuration');
+}
+
+function checkFreshState(state) {
+  assert.deepEqual([state.mode,state.pid,state.ready,state.isolated,state.paused],
+    ['idle',0,false,false,false]);
+  assert.deepEqual(state.autoLaunch,{enabled:false,scope:'none',folder:null});
+  assert.deepEqual(state.existingProjects,[]);
+  assert.equal(state.consent,'chat');
+  assert.equal(state.projectConsent,'chat');
 }
 
 function profile(name) {
@@ -57,14 +71,32 @@ function profile(name) {
     PATH:join(system,'System32')+';'+dirname(ps),PATHEXT:'.EXE;.PS1',
     HOME:home,USERPROFILE:home,HOMEDRIVE:drive,HOMEPATH:home.slice(drive.length),
     APPDATA:appData,LOCALAPPDATA:local,TEMP:scratch,TMP:scratch};
+  function verifyNoSettings() {
+    assert.deepEqual(readdirSync(cwd),[],'installer or self-check wrote to the working project');
+    const settings=readdirSync(home,{recursive:true}).filter(p=>
+      ['auto-launch.txt','mcp.json','.mcp.json','settings.json','config.toml'].includes(basename(p).toLowerCase()));
+    assert.deepEqual(settings,[],name+' unexpectedly created a grant or client settings');
+  }
   function run(args=[],fail=false) {
     const r=spawnSync(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass',
       '-File',join(repo,'install.ps1'),...args],{cwd,env,windowsHide:true,encoding:'utf8',timeout:25000});
     if(r.error) throw r.error;
     assert(Number.isInteger(r.status) && (r.status!==0)===fail,
       JSON.stringify({name,args,fail,status:r.status,stdout:r.stdout,stderr:r.stderr}));
-    assert.deepEqual(readdirSync(cwd),[],'installer wrote to the working project');
+    verifyNoSettings();
     return r.stdout.trim();
+  }
+  function selfCheck(dir) {
+    const launcher=join(dir,'scripts','QuietDesktop.ps1');
+    const r=spawnSync(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',launcher,'-Check'],
+      {cwd,env,windowsHide:true,encoding:'utf8',timeout:25000});
+    if(r.error) throw r.error;
+    assert.equal(r.status,0,r.stderr);
+    const hello=JSON.parse(r.stdout);
+    assert.equal(hello.ok,true);
+    assert.equal(hello.server.name,'quiet-desktop');
+    checkFreshState(hello.state);
+    verifyNoSettings();
   }
   function verify(dir) {
     const found=readdirSync(home,{recursive:true}).filter(p=>files.some(f=>basename(f)===basename(p)));
@@ -73,7 +105,7 @@ function profile(name) {
     if(dir) for(const f of files)
       assert.deepEqual(readFileSync(join(dir,f)),readFileSync(join(source,f)),name+' '+f);
   }
-  return {home,env,run,verify};
+  return {home,env,run,verify,selfCheck,verifyNoSettings};
 }
 
 try {
@@ -88,6 +120,8 @@ try {
   const dest=join(plain.home,'.agents','skills','quiet-desktop');
   plain.run();
   plain.verify(dest);
+  plain.selfCheck(dest);
+  console.log('PASS clean installed skill self-check, idle and no project grants or client settings');
   const installed=files.map(f=>join(dest,f));
   for(const f of installed) utimesSync(f,1000000000,1000000000);
   const modified=()=>installed.map(f=>statSync(f).mtimeMs);
@@ -203,7 +237,9 @@ try {
     const [init,list,status]=r.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line).result);
     assert.equal(init.serverInfo.name,name);
     assert.equal(list.tools.length,10);
-    assert.equal(JSON.parse(status.content[0].text).mode,'idle');
+    assert.equal(status.isError,false);
+    checkFreshState(JSON.parse(status.content[0].text));
+    mcp.verifyNoSettings();
   } finally { renameSync(away,repo); }
   appendFileSync(exe,'modified');
   mcp.run(options('Json'),true);

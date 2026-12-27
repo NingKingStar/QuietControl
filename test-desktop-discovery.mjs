@@ -59,12 +59,25 @@ async function verify(lazy,launch=args) {
     assert.match(entry.description,/Windows.*截图.*后台/);
     assert.match(entry.description,/授权/);
     assert.deepEqual(entry.inputSchema.properties,{});
+    const start=r.tools.find(t=>t.name==='desktop_start');
+    assert(start.inputSchema.properties.mode.enum.includes('app'));
+    assert(start.inputSchema.properties.mode.enum.includes('existing'));
+    assert.equal(start.inputSchema.properties.pid.type,'integer');
+    const step=r.tools.find(t=>t.name==='desktop_plan').inputSchema.properties.steps.items;
+    assert.equal(step.properties.token.type,'string');
+    for(const action of ['click','drag','type','点击','选中','切换','写入']) assert(step.properties.action.enum.includes(action));
+    assert.equal(start.inputSchema.properties.path.type,'string');
+    assert.deepEqual(start.inputSchema.required,['mode']);
   }
   async function status() {
     const r=await request('tools/call',{name:'desktop_status',arguments:{}});
     assert.equal(r.isError,false);
     const s=JSON.parse(r.content[0].text);
     assert.deepEqual([s.mode,s.pid,s.ready,s.isolated,s.paused],['idle',0,false,false,false]);
+    assert(['none','folder','local'].includes(s.autoLaunch.scope));
+    assert.equal(s.autoLaunch.enabled,s.autoLaunch.scope!=='none');
+    assert(Array.isArray(s.existingProjects));
+    assert.equal(s.consent,s.autoLaunch.enabled?'granted':'chat');
   }
   try {
     const init=await request('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'discovery-test',version:'1'}});
@@ -77,10 +90,19 @@ async function verify(lazy,launch=args) {
     assert.match(init.instructions,/不自动改用主桌面/);
     assert.match(init.instructions,/纯代码任务无需调用/);
     assert.match(init.instructions,/用户亲自选择授权/);
+    assert.match(init.instructions,/autoLaunch.*mode=app/);
+    assert.match(init.instructions,/指定已有窗口.*existingProjects/);
+    assert.match(init.instructions,/consent=form.*chat/);
+    assert.match(init.instructions,/同意才.*--allow-project.*projectConsent/);
     assert(Buffer.byteLength(init.instructions)<=1024,'keep startup instructions small');
     send({method:'notifications/initialized'});
     if(!lazy) await discover();
-    await status();
+    if(lazy==='windows') {
+      // Simulate a client that has only list_windows from an older manifest.
+      const reply=await request('tools/call',{name:'list_windows',arguments:{}});
+      assert.equal(reply.isError,false);
+      assert.deepEqual(JSON.parse(reply.content[0].text),[]);
+    } else await status();
     if(lazy) assert.deepEqual(await receive(),{jsonrpc:'2.0',method:'notifications/tools/list_changed'});
     await status();
     await discover();
@@ -91,6 +113,7 @@ async function verify(lazy,launch=args) {
     assert.equal(code,0);
     assert((await stream.next()).done);
     console.log('PASS',!launch.length?'no arguments, interactive server stays idle':
+      lazy==='windows'?'idle list_windows restores cached discovery without desktop_status':
       lazy?'single refresh notification after a cached startup':'normal discovery without extra notifications');
     return init.serverInfo.version;
   } finally {
@@ -100,6 +123,7 @@ async function verify(lazy,launch=args) {
 }
 const advertisedVersion=await verify(false);
 await verify(true);
+await verify('windows');
 // Older binaries show the UIA demo on unknown commands. Do not probe those.
 const [major,minor,patch]=advertisedVersion.split('-')[0].split('.').map(Number);
 if (major>0 || (major===0 && (minor>6 || (minor===6 && patch>=4)))) await verify(false,[]);

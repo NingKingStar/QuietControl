@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
-import {appendFileSync,copyFileSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
+import {appendFileSync,copyFileSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {createInterface} from 'node:readline';
@@ -20,6 +20,10 @@ const parent=realpathSync(tmpdir());
 const temp=mkdtempSync(join(parent,'skill 用户 [A&B] '));
 const skill=join(temp,'quiet-desktop');
 const script=join(skill,'scripts','QuietDesktop.ps1');
+const original=join(temp,'Original');
+const project=join(temp,'我的项目');
+const fixture=join(project,'bin','Debug','AutoSurface-'+randomUUID().slice(0,8)+'.exe');
+const both={enabled:true,scope:'folder',folder:original,projects:[original,project]};
 const ps=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
 const flags=['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass'];
 const options={cwd:temp,windowsHide:true,env:{
@@ -60,6 +64,9 @@ function unpack() {
   assert.equal(hello.server.name,'quiet-desktop');
   assert.equal(hello.tools.length,10);
   idle(hello.state);
+  assert.deepEqual(hello.state.autoLaunch,{enabled:false,scope:'none',folder:null});
+  assert.deepEqual(hello.state.existingProjects,[]);
+  assert.equal(hello.state.consent,'chat');
   // Check the local permission gate in isolation, without a desktop server
   // or any way for a regression to show the actual picker.
   run(['-Command',`
@@ -119,7 +126,16 @@ async function session(mode,verifyTasks) {
     const demo=mode==='demo';
     if(demo) await call('desktop_start',{mode,path:'forbidden.exe'},{},true);
     idle(await call('desktop_status'));
-    const {pid}=await call('desktop_start',{mode});
+    if(mode==='app') {
+      assert.deepEqual(hello.state.autoLaunch,both);
+      assert.deepEqual(hello.state.existingProjects,[project]);
+      assert.equal(hello.state.consent,'granted');
+      assert.equal(hello.state.projectConsent,'chat');
+      await call('desktop_start',{mode,path:fixture,args:['bad']},{},true);
+      await call('desktop_start',{mode,path:fixture+' --bad'},{},true);
+      idle(await call('desktop_status'));
+    }
+    const {pid}=await call('desktop_start',mode==='app'?{mode,path:fixture}:{mode});
     const state=await call('desktop_status');
     assert(state.mode===mode && pid>0 && state.pid===pid && state.ready===true &&
       state.isolated===true && state.paused===false,JSON.stringify(state));
@@ -131,6 +147,24 @@ async function session(mode,verifyTasks) {
     }
     assert(target?.window,'no enabled window for '+mode);
     const window=target.window;
+    if(mode==='app') {
+      assert.equal(state.path,fixture);
+      assert.equal(target.title,'AutoSurface '+pid);
+      const controls=async ()=>(await call('inspect_window',{window})).items;
+      const items=await controls();
+      assert.equal(items.find(i=>i.id==='image')?.name,fixture);
+      assert.equal(items.find(i=>i.id==='result')?.name,'0');
+      const [x,y]=items.find(i=>i.id==='counter').xy;
+      assert((await call('desktop_click',{window,x,y})).dispatched);
+      assert.equal((await controls()).find(i=>i.id==='result')?.name,'1');
+      await call('desktop_stop');
+      idle(await call('desktop_status'));
+      child.stdin.end();
+      assert.equal((await closed)[0],0);
+      await checkGone(pid);
+      console.log('PASS app',pid,'trusted folder, no picker flag, exact executable, click and cleanup');
+      return;
+    }
     const id=demo?'input':'104';
     async function inspect() {
       const {items}=await call('inspect_window',{window});
@@ -176,6 +210,7 @@ async function session(mode,verifyTasks) {
 }
 
 async function exercise(_status,verifyTasks=()=>{}) {
+  await session('app',verifyTasks);
   await session('demo',verifyTasks);
   await session('charmap',verifyTasks);
   const completed=JSON.parse(run(['-File',script,'-Demo']));
@@ -200,6 +235,21 @@ async function exercise(_status,verifyTasks=()=>{}) {
 
 try {
   unpack();
+  // All persistent settings live under the disposable LOCALAPPDATA above.
+  mkdirSync(original);
+  mkdirSync(dirname(fixture),{recursive:true});
+  const csc=join(process.env.SystemRoot,'Microsoft.NET','Framework64','v4.0.30319','csc.exe');
+  const build=spawnSync(csc,['/nologo','/platform:x64','/codepage:65001','/utf8output','/target:winexe',
+    '/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll','/out:'+fixture,
+    join(root,'tests','AutoSurface.cs')],{...options,timeout:30000,encoding:'utf8'});
+  assert.equal(build.status,0,build.stdout+build.stderr);
+  const configure=(...args)=>JSON.parse(run(['-File',script,...args]));
+  assert.deepEqual(configure('-TrustFolder',original),{enabled:true,scope:'folder',folder:original});
+  run(['-File',script,'-TrustFolder',temp+'\\..'],{},true);
+  assert.deepEqual(configure('-AllowProject',project),both);
+  assert.deepEqual(configure('-AllowProject',project),both);
+  run(['-File',script,'-AllowProject',temp],{},true);
+  assert.deepEqual(configure('-Check').state.autoLaunch,both);
   if(process.argv[3]) {
     const dir=mkdtempSync(join(output,'skill-focus-'));
     const probe=join(dir,'FocusProbe.exe');
@@ -207,6 +257,11 @@ try {
     console.log('Focus report',join(dir,'focus.json'));
     await observe(probe,exercise);
   } else await exercise();
+  const disabled={enabled:false,scope:'none',folder:null};
+  assert.deepEqual(configure('-RevokeTrust'),disabled);
+  assert.deepEqual(configure('-Check').state.autoLaunch,disabled);
+  assert.deepEqual(configure('-Check').state.existingProjects,[]);
+  console.log('PASS persisted scope revoked in isolated profile');
   appendFileSync(join(skill,'scripts','QuietDesktop.exe'),'changed');
   run(['-File',script,'-Check'],{},true);
   console.log('PASS changed runtime rejected');
