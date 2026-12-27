@@ -1,0 +1,103 @@
+{
+  "host": "rust",
+  "appPids": [
+    53732,
+    58132
+  ],
+  "rejected": 17,
+  "serverPid": 59292,
+  "automaticVerified": true,
+  "refreshVerified": true,
+  "sliderVerified": true,
+  "stopped": true,
+  "restarted": true,
+  "releasedOnEOF": true,
+  "viewer": [
+    {
+      "phase": "initial",
+      "layers": 0,
+      "changed": 0,
+      "pixels": 518400
+    },
+    {
+      "phase": "live",
+      "layers": 1,
+      "changed": 466560,
+      "pixels": 518400
+    },
+    {
+      "phase": "clear",
+      "layers": 0,
+      "changed": 0,
+      "pixels": 518400
+    },
+    {
+      "phase": "live",
+      "layers": 1,
+      "changed": 466560,
+      "pixels": 518400
+    },
+    {
+      "phase": "clear",
+      "layers": 0,
+      "changed": 0,
+      "pixels": 518400
+    }
+  ],
+  "focus": {
+    "phase": "stopped",
+    "fgHook": true,
+    "focusHook": true,
+    "elapsedMs": 4876,
+    "cpuMs": 140,
+    "roots": 1,
+    "tracked": 8,
+    "treeErrors": 0,
+    "missedChildren": 0,
+    "olderProcessSightings": 0,
+    "missedReasons": {},
+    "taskIds": 3,
+    "taskIdsTracked": 3,
+    "taskStarts": 3,
+    "taskStartsTracked": 3,
+    "uncertainTaskIds": 0,
+    "samples": 386,
+    "unavailable": 0,
+    "pointerChanges": 0,
+    "clipboardChanges": 0,
+    "foregroundChanges": 0,
+    "focusChanges": 0,
+    "fgEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "fgSamples": {
+      "total": 386,
+      "owned": 0,
+      "other": 386,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusSamples": {
+      "total": 386,
+      "owned": 0,
+      "other": 386,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    }
+  }
+}

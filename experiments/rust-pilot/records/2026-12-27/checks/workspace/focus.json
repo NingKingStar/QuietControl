@@ -1,0 +1,56 @@
+{
+  "phase": "stopped",
+  "fgHook": true,
+  "focusHook": true,
+  "elapsedMs": 144136,
+  "cpuMs": 2562,
+  "roots": 1,
+  "tracked": 19,
+  "treeErrors": 0,
+  "missedChildren": 0,
+  "olderProcessSightings": 0,
+  "missedReasons": {},
+  "taskIds": 8,
+  "taskIdsTracked": 8,
+  "taskStarts": 8,
+  "taskStartsTracked": 8,
+  "uncertainTaskIds": 0,
+  "samples": 11381,
+  "unavailable": 0,
+  "pointerChanges": 0,
+  "clipboardChanges": 0,
+  "foregroundChanges": 0,
+  "focusChanges": 0,
+  "fgEvents": {
+    "total": 0,
+    "owned": 0,
+    "other": 0,
+    "unknown": 0,
+    "noWindow": 0,
+    "taskMatches": 0
+  },
+  "focusEvents": {
+    "total": 0,
+    "owned": 0,
+    "other": 0,
+    "unknown": 0,
+    "noWindow": 0,
+    "taskMatches": 0
+  },
+  "fgSamples": {
+    "total": 11381,
+    "owned": 0,
+    "other": 11381,
+    "unknown": 0,
+    "noWindow": 0,
+    "taskMatches": 0
+  },
+  "focusSamples": {
+    "total": 11381,
+    "owned": 0,
+    "other": 11381,
+    "unknown": 0,
+    "noWindow": 0,
+    "taskMatches": 0
+  }
+}

@@ -1,4 +1,4 @@
-// node test-desktop-consent.mjs [path/to/development/QuietDesktop.exe]
+// node test-desktop-consent.mjs [path/to/development/QuietDesktop.exe | path/to/quiet-rust.exe]
 // Simulated MCP clients connect only to private child servers. No picker,
 // installed service, user profile or external application is involved.
 import assert from 'node:assert/strict';
@@ -18,6 +18,7 @@ const parent=realpathSync(tmpdir());
 const temp=mkdtempSync(join(parent,'qc-consent-'));
 const output=join(temp,'server');
 const exe=process.argv[2]?resolve(process.argv[2]):join(output,'QuietDesktop.exe');
+const rust=basename(exe).toLowerCase()==='quiet-rust.exe';
 const run=randomUUID().replaceAll('-','');
 const focus=join(temp,'FocusProbe.exe');
 const folder=join(temp,'测试项目 [A&B]');
@@ -46,7 +47,7 @@ function options(profile) {
   return {windowsHide:true,cwd:temp,env:{
     SystemRoot:system,WINDIR:system,PATH:join(system,'System32'),
     LOCALAPPDATA:home,APPDATA:home,USERPROFILE:home,HOME:home,TEMP:temp,TMP:temp,
-    QUIETCONTROL_WATCH_TEST:run
+    ...(rust?{}:{QUIETCONTROL_WATCH_TEST:run})
   }};
 }
 
@@ -60,7 +61,7 @@ function compile(path,source,...flags) {
 // a cancelled request fail the next read, even when the server stays alive.
 async function session(profile,capabilities,test) {
   const opts=options(profile);
-  const child=spawn(exe,['--mcp-desktop','--interactive'],opts);
+  const child=spawn(exe,['--mcp-desktop','--interactive',...(rust?['--project']:[])],opts);
   const closed=once(child,'close');
   const timeout=setTimeout(()=>child.kill(),profile==='timeout'?145000:30000);
   child.stderr.pipe(process.stderr);
@@ -155,8 +156,8 @@ async function session(profile,capabilities,test) {
     const {tools}=await rpc('tools/list');
     assert.equal(tools.length,10);
     const start=tools.find(t=>t.name==='desktop_start').inputSchema;
-    assert.deepEqual(Object.keys(start.properties).sort(),['mode','path','pid']);
-    assert.deepEqual([...start.properties.mode.enum].sort(),['app','charmap','demo','existing','pick']);
+    assert.deepEqual(Object.keys(start.properties).sort(),rust?['mode','path','pid','workspace']:['mode','path','pid']);
+    assert.deepEqual([...start.properties.mode.enum].sort(),rust?['app','existing']:['app','charmap','demo','existing','pick']);
     assert.equal(start.properties.pid.type,'integer');
     await test({send,receive,rpc,tool,call,result,idle,begin,prompt,accept});
     assert.deepEqual(await rpc('ping'),{});
@@ -174,7 +175,8 @@ async function exercise(status,audit) {
     execFileSync(ps,['-NoProfile','-NonInteractive','-File','build.ps1','-OutputDirectory',output],
       {...options('build'),cwd:root,stdio:'inherit',timeout:120000});
   }
-  const buildApp=(path,...extra)=>compile(path,'AutoSurface.cs','/target:winexe','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',...extra);
+  const buildApp=(path,...extra)=>compile(path,'AutoSurface.cs','/target:winexe','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',
+    ...(rust?['/define:LIVE_MCP_TEST']:[]),...extra);
   buildApp(fixture);
   for(const copy of [nested,outside,sibling,projectFile,clientFile,neighbor,parentFile]) copyFileSync(fixture,copy);
   mkdirSync(join(folder,'.git'));
@@ -227,6 +229,55 @@ async function exercise(status,audit) {
     }
   });
   console.log('PASS no silent grant for unsupported clients, invalid applications or tool arguments');
+
+  if(rust) {
+    // A workspace is an attachment to a live, authorized task. It cannot
+    // initialize an idle service or approve another project.
+    const profile='multi-application',other=join(dirname(nested),'Second'+run.slice(0,10)+'.exe');
+    copyFileSync(fixture,other);
+    let workspaceKey,record;
+    await session(profile,withRoots,async s=>{
+      await s.idle('form');
+      await s.call('desktop_start',{...app(fixture),workspace:'a'.repeat(16)},true);
+      await s.idle('form');
+      const first=await s.accept({file:fixture,directory:folder,roots:[folder]},{});
+      assert(first.ready && first.isolated && !first.paused && first.pid>0 && first.path===fixture);
+      workspaceKey=first.workspace;
+      assert.match(workspaceKey,/^[a-f0-9]{16}$/);
+      record=readFileSync(grantPath(profile),'utf8');
+      await s.call('desktop_start',{...app(outside),workspace:workspaceKey},true);
+      const second=await s.call('desktop_start',{...app(other),workspace:workspaceKey});
+      assert(second.pid===first.pid && second.startedPid>0 && second.startedPid!==first.pid);
+      const owners=new Map([[first.pid,fixture],[second.startedPid,other]]);
+      audit([...owners.keys()],{distinctStarts:true});
+      const state=await s.call('desktop_status');
+      assert(state.ready && state.isolated && !state.paused && state.pid===first.pid &&
+        state.path===fixture && state.workspace===workspaceKey);
+      assert.deepEqual(state.companions,[{pid:second.startedPid,path:other}]);
+      let rows=[];
+      for(let i=0;i<60 && rows.length<2;i++) {
+        await delay(80);
+        rows=await s.call('list_windows');
+        assert(rows.every(w=>owners.has(w.pid) && w.title==='AutoSurface '+w.pid && w.enabled));
+      }
+      assert.equal(new Set(rows.map(w=>w.pid)).size,2);
+      for(const {window,pid} of rows) {
+        const page=await s.call('inspect_window',{window,refreshKnown:false});
+        assert.equal(resolve(page.items.find(i=>i.id==='image').name),owners.get(pid));
+        assert.equal(page.items.find(i=>i.id==='result')?.name,'0');
+      }
+      assert.equal(readFileSync(grantPath(profile),'utf8'),record);
+      // Disconnect with both apps live. The next connection must find no
+      // old workspace or surviving process, and need no second form.
+    });
+    await session(profile,withRoots,async s=>{
+      await s.idle('granted',folder);
+      await s.call('desktop_start',{...app(other),workspace:workspaceKey},true);
+      await click(s,other,folder);
+      assert.equal(readFileSync(grantPath(profile),'utf8'),record);
+    });
+    console.log('PASS one project form, two direct starts, disconnect, stale workspace denial and reuse');
+  }
 
   for(const action of ['decline','cancel','forged','null-content','cancel-request','stop']) {
     await session(action,form,async s=>{
@@ -488,8 +539,8 @@ async function exercise(status,audit) {
 }
 
 try {
-  assert(process.argv.length<=3 && basename(exe).toLowerCase()==='quietdesktop.exe',
-    'usage: node test-desktop-consent.mjs [path/to/QuietDesktop.exe]');
+  assert(process.argv.length<=3 && (basename(exe).toLowerCase()==='quietdesktop.exe' || rust),
+    'usage: node test-desktop-consent.mjs [path/to/QuietDesktop.exe | path/to/quiet-rust.exe]');
   for(const path of [fixture,nested,outside,sibling,projectFile,clientFile,neighbor,parentFile])
     mkdirSync(dirname(path),{recursive:true});
   compile(focus,'FocusProbe.cs','/target:exe','/reference:System.Web.Extensions.dll');

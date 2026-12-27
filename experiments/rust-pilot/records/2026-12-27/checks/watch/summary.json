@@ -1,0 +1,39 @@
+{
+  "processorCount": 16,
+  "order": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+  ],
+  "off": {
+    "watch": false,
+    "n": 96,
+    "medianMs": 62.8242999999984,
+    "p95Ms": 72.6027999999933,
+    "idleCpuMs": 0,
+    "idleMs": 24625.935699999995,
+    "privateMiB": 2.61328125,
+    "cpuMs": 2468.75,
+    "wireBytes": 218924,
+    "focusSamples": 2888,
+    "unobserved": 0
+  },
+  "on": {
+    "watch": true,
+    "n": 96,
+    "medianMs": 54.28614999999809,
+    "p95Ms": 63.19980000000214,
+    "idleCpuMs": 78.125,
+    "idleMs": 24618.6026,
+    "privateMiB": 3.3388671875,
+    "cpuMs": 2375,
+    "wireBytes": 218924,
+    "focusSamples": 2818,
+    "unobserved": 0
+  }
+}

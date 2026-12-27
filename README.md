@@ -27,3 +27,7 @@
 用户要求安装时，先核对来源和现有安装。按[客户端安装说明](GUIDE.md#按客户端接入)选一种方式。默认安装完整的 [quiet-desktop](skills/quiet-desktop/SKILL.md) 技能，也可以用客户端原生插件。只支持本地 MCP 时用 [安装脚本](install.ps1) 的 `-Mode MCP`。确认客户端能发现技能或连接服务，必要时刷新或新开会话。仅拉取或阅读代码时不要修改用户配置。
 
 [安装排查、兼容性和开发说明](GUIDE.md)
+
+## 在其他设备继续开发
+
+按[跨设备测试步骤](experiments/rust-pilot/TESTING.md)复测 Rust 和 C# 直连控制器、多应用直播和项目授权。可先离线核对[本轮测试记录](experiments/rust-pilot/records/2026-12-27/README.md)。实验构建独立于已发布的 Skill。

@@ -1,0 +1,135 @@
+{
+  "build": {
+    "cs": "998fcf3544d7283a9db2a1812df8816f7d78ed864fe0c435669e7ec35bc7212a",
+    "rust": "06f136de84725e92b2e8c9f3b518699574c48d48b9b1c3608b527f542070ad40",
+    "fixture": "4fc951e487858b53785664924d2b06595e64a89c0b1840a9925a79252c61a8f8"
+  },
+  "workflows": [
+    {
+      "kind": "order",
+      "csPass": 1,
+      "csMs": 1072.48,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 416.51,
+      "rustRounded": 0
+    },
+    {
+      "kind": "twins",
+      "csPass": 1,
+      "csMs": 1497.88,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1570.23,
+      "rustRounded": 0
+    },
+    {
+      "kind": "wpf",
+      "csPass": 1,
+      "csMs": 5252.22,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 5044.98,
+      "rustRounded": 0
+    },
+    {
+      "kind": "grid",
+      "csPass": 1,
+      "csMs": 2643.56,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 2831.07,
+      "rustRounded": 0
+    },
+    {
+      "kind": "note",
+      "csPass": 1,
+      "csMs": 1866.2,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1730.89,
+      "rustRounded": 0
+    },
+    {
+      "kind": "guards",
+      "csPass": 1,
+      "csMs": 884.76,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 629,
+      "rustRounded": 0
+    },
+    {
+      "kind": "color",
+      "csPass": 1,
+      "csMs": 632.31,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 512.5,
+      "rustRounded": 0
+    },
+    {
+      "kind": "font",
+      "csPass": 1,
+      "csMs": 1511.31,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1474.87,
+      "rustRounded": 0
+    },
+    {
+      "kind": "modal",
+      "csPass": 1,
+      "csMs": 1356.89,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1369.41,
+      "rustRounded": 0
+    },
+    {
+      "kind": "files",
+      "csPass": 1,
+      "csMs": 2754.17,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 3237.68,
+      "rustRounded": 0
+    }
+  ],
+  "failures": [],
+  "guards": {},
+  "performance": [],
+  "filePairs": 7,
+  "workflowOutcomes": [
+    {
+      "host": "cs",
+      "total": 10,
+      "exact": 10,
+      "rounded": 0,
+      "failed": 0
+    },
+    {
+      "host": "rust",
+      "total": 10,
+      "exact": 10,
+      "rounded": 0,
+      "failed": 0
+    }
+  ],
+  "focus": {
+    "reports": 20,
+    "unattributed": 0,
+    "matched": 0,
+    "samples": 5342,
+    "taskIdsTracked": 40,
+    "pointerChanges": 2390,
+    "clipboardChanges": 0,
+    "focusChanges": 25,
+    "foregroundChanges": 24,
+    "olderProcessSightings": 0
+  },
+  "rounds": {
+    "workflow": 1
+  },
+  "notes": "Workflow times are medians of successful runs excluding startup. See failures for all unsuccessful tasks. Pointer and clipboard counters are system-wide. Viewer off for timing. CPU in milliseconds per series. Memory is service private working set. Wire bytes are not tokens."
+}

@@ -1,0 +1,4064 @@
+[
+  {
+    "round": 1,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 113024,
+      "tracked": 15,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 4,
+      "taskStartsTracked": 4,
+      "samples": 8138,
+      "unavailable": 0,
+      "pointerChanges": 3559,
+      "clipboardChanges": 0,
+      "foregroundChanges": 19,
+      "focusChanges": 25,
+      "fgEvents": {
+        "total": 27,
+        "owned": 0,
+        "other": 27,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 45,
+        "owned": 0,
+        "other": 45,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 8138,
+        "owned": 0,
+        "other": 8138,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 8138,
+        "owned": 0,
+        "other": 8135,
+        "unknown": 0,
+        "noWindow": 3,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 65.57,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.17,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.37,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 1.02,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.64,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 90.16,
+        "bytes": 550
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 3.06,
+        "bytes": 472
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 3,
+        "bytes": 472
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 2.71,
+        "bytes": 276
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 42.22,
+        "bytes": 3527
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 2.22,
+        "bytes": 474
+      },
+      {
+        "id": 12,
+        "method": "desktop_screenshot",
+        "ms": 52.81,
+        "bytes": 94072
+      },
+      {
+        "id": 13,
+        "method": "desktop_status",
+        "ms": 2.13,
+        "bytes": 474
+      },
+      {
+        "id": 14,
+        "method": "list_windows",
+        "ms": 1.74,
+        "bytes": 278
+      },
+      {
+        "id": 15,
+        "method": "inspect_window",
+        "ms": 20.4,
+        "bytes": 3527
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.75,
+        "bytes": 474
+      },
+      {
+        "id": 17,
+        "method": "desktop_click",
+        "ms": 11,
+        "bytes": 266
+      },
+      {
+        "id": 18,
+        "method": "desktop_status",
+        "ms": 2.07,
+        "bytes": 474
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 2.9,
+        "bytes": 474
+      },
+      {
+        "id": 20,
+        "method": "list_windows",
+        "ms": 2.26,
+        "bytes": 278
+      },
+      {
+        "id": 21,
+        "method": "inspect_window",
+        "ms": 43.07,
+        "bytes": 3751
+      },
+      {
+        "id": 22,
+        "method": "desktop_status",
+        "ms": 1.84,
+        "bytes": 474
+      },
+      {
+        "id": 23,
+        "method": "desktop_screenshot",
+        "ms": 45.98,
+        "bytes": 72244
+      },
+      {
+        "id": 24,
+        "method": "desktop_status",
+        "ms": 2.13,
+        "bytes": 474
+      },
+      {
+        "id": 25,
+        "method": "list_windows",
+        "ms": 1.82,
+        "bytes": 278
+      },
+      {
+        "id": 26,
+        "method": "inspect_window",
+        "ms": 26.7,
+        "bytes": 3751
+      },
+      {
+        "id": 27,
+        "method": "desktop_status",
+        "ms": 2.5,
+        "bytes": 474
+      },
+      {
+        "id": 28,
+        "method": "desktop_type",
+        "ms": 27.94,
+        "bytes": 367
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 1.94,
+        "bytes": 474
+      },
+      {
+        "id": 30,
+        "method": "desktop_status",
+        "ms": 2.41,
+        "bytes": 474
+      },
+      {
+        "id": 31,
+        "method": "list_windows",
+        "ms": 2.2,
+        "bytes": 278
+      },
+      {
+        "id": 32,
+        "method": "inspect_window",
+        "ms": 42.63,
+        "bytes": 3843
+      },
+      {
+        "id": 33,
+        "method": "desktop_status",
+        "ms": 1.95,
+        "bytes": 474
+      },
+      {
+        "id": 34,
+        "method": "desktop_stop",
+        "ms": 36.38,
+        "bytes": 205
+      },
+      {
+        "id": 35,
+        "method": "desktop_status",
+        "ms": 1.47,
+        "bytes": 738
+      },
+      {
+        "id": 36,
+        "method": "desktop_status",
+        "ms": 1.22,
+        "bytes": 738
+      },
+      {
+        "id": 37,
+        "method": "desktop_status",
+        "ms": 1.57,
+        "bytes": 738
+      },
+      {
+        "id": 38,
+        "method": "desktop_start",
+        "ms": 61.05,
+        "bytes": 538
+      },
+      {
+        "id": 39,
+        "method": "desktop_status",
+        "ms": 3.66,
+        "bytes": 467
+      },
+      {
+        "id": 40,
+        "method": "desktop_status",
+        "ms": 2.3,
+        "bytes": 467
+      },
+      {
+        "id": 41,
+        "method": "list_windows",
+        "ms": 2,
+        "bytes": 289
+      },
+      {
+        "id": 42,
+        "method": "inspect_window",
+        "ms": 4.07,
+        "bytes": 301
+      },
+      {
+        "id": 43,
+        "method": "desktop_status",
+        "ms": 2.35,
+        "bytes": 467
+      },
+      {
+        "id": 44,
+        "method": "desktop_screenshot",
+        "ms": 43.86,
+        "bytes": 253
+      },
+      {
+        "id": 45,
+        "method": "desktop_status",
+        "ms": 2.05,
+        "bytes": 467
+      },
+      {
+        "id": 46,
+        "method": "list_windows",
+        "ms": 2.43,
+        "bytes": 289
+      },
+      {
+        "id": 47,
+        "method": "inspect_window",
+        "ms": 7.34,
+        "bytes": 270
+      },
+      {
+        "id": 48,
+        "method": "desktop_status",
+        "ms": 3.84,
+        "bytes": 467
+      },
+      {
+        "id": 49,
+        "method": "desktop_screenshot",
+        "ms": 38.5,
+        "bytes": 253
+      },
+      {
+        "id": 50,
+        "method": "desktop_status",
+        "ms": 3.3,
+        "bytes": 467
+      },
+      {
+        "id": 51,
+        "method": "desktop_stop",
+        "ms": 31.35,
+        "bytes": 205
+      },
+      {
+        "id": 52,
+        "method": "desktop_status",
+        "ms": 2.14,
+        "bytes": 738
+      },
+      {
+        "id": 53,
+        "method": "desktop_status",
+        "ms": 2.04,
+        "bytes": 738
+      },
+      {
+        "id": 54,
+        "method": "desktop_status",
+        "ms": 7.49,
+        "bytes": 738
+      },
+      {
+        "id": 55,
+        "method": "desktop_start",
+        "ms": 134.54,
+        "bytes": 542
+      },
+      {
+        "id": 56,
+        "method": "desktop_status",
+        "ms": 8.43,
+        "bytes": 469
+      },
+      {
+        "id": 57,
+        "method": "desktop_status",
+        "ms": 7.82,
+        "bytes": 469
+      },
+      {
+        "id": 58,
+        "method": "list_windows",
+        "ms": 19.29,
+        "bytes": 289
+      },
+      {
+        "id": 59,
+        "method": "inspect_window",
+        "ms": 107.25,
+        "bytes": 270
+      },
+      {
+        "id": 60,
+        "method": "desktop_status",
+        "ms": 4.02,
+        "bytes": 469
+      },
+      {
+        "id": 61,
+        "method": "desktop_screenshot",
+        "ms": 48.87,
+        "bytes": 12496
+      },
+      {
+        "id": 62,
+        "method": "desktop_status",
+        "ms": 2.65,
+        "bytes": 469
+      },
+      {
+        "id": 63,
+        "method": "list_windows",
+        "ms": 2.3,
+        "bytes": 289
+      },
+      {
+        "id": 64,
+        "method": "inspect_window",
+        "ms": 15.28,
+        "bytes": 270
+      },
+      {
+        "id": 65,
+        "method": "desktop_status",
+        "ms": 4.27,
+        "bytes": 469
+      },
+      {
+        "id": 66,
+        "method": "desktop_status",
+        "ms": 11.34,
+        "bytes": 469
+      },
+      {
+        "id": 67,
+        "method": "desktop_stop",
+        "ms": 61.51,
+        "bytes": 205
+      },
+      {
+        "id": 68,
+        "method": "desktop_status",
+        "ms": 4.91,
+        "bytes": 738
+      },
+      {
+        "id": 69,
+        "method": "desktop_status",
+        "ms": 1.66,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 35682,
+      "tracked": 9,
+      "treeErrors": 0,
+      "missedChildren": 1,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2818,
+      "unavailable": 0,
+      "pointerChanges": 1822,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2818,
+        "owned": 0,
+        "other": 2818,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2818,
+        "owned": 0,
+        "other": 2818,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 504.59,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 90.23,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 20.04,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 121.21,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.27,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 58.53,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 2.04,
+        "bytes": 465
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 2.03,
+        "bytes": 465
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.7,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 21.51,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 2.78,
+        "bytes": 467
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 2.29,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 15.65,
+        "bytes": 270
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 1.97,
+        "bytes": 467
+      },
+      {
+        "id": 15,
+        "method": "desktop_status",
+        "ms": 3.16,
+        "bytes": 467
+      },
+      {
+        "id": 16,
+        "method": "desktop_stop",
+        "ms": 85.78,
+        "bytes": 205
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 2.04,
+        "bytes": 738
+      },
+      {
+        "id": 18,
+        "method": "desktop_status",
+        "ms": 2.04,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 47682,
+      "tracked": 8,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 3,
+      "taskStartsTracked": 3,
+      "samples": 3440,
+      "unavailable": 0,
+      "pointerChanges": 2126,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 3440,
+        "owned": 0,
+        "other": 3440,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 3440,
+        "owned": 0,
+        "other": 3440,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 86.22,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.33,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 2.23,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 1.03,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 2.1,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 85.29,
+        "bytes": 540
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 22.4,
+        "bytes": 467
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 2.11,
+        "bytes": 467
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 2.2,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 33.26,
+        "bytes": 270
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 27.73,
+        "bytes": 469
+      },
+      {
+        "id": 12,
+        "method": "desktop_screenshot",
+        "ms": 111.84,
+        "bytes": 253
+      },
+      {
+        "id": 13,
+        "method": "desktop_status",
+        "ms": 1.88,
+        "bytes": 469
+      },
+      {
+        "id": 14,
+        "method": "desktop_stop",
+        "ms": 79.34,
+        "bytes": 205
+      },
+      {
+        "id": 15,
+        "method": "desktop_status",
+        "ms": 1.65,
+        "bytes": 738
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.13,
+        "bytes": 738
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 1.47,
+        "bytes": 738
+      },
+      {
+        "id": 18,
+        "method": "desktop_start",
+        "ms": 87.81,
+        "bytes": 552
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 2.05,
+        "bytes": 474
+      },
+      {
+        "id": 20,
+        "method": "desktop_status",
+        "ms": 2.49,
+        "bytes": 474
+      },
+      {
+        "id": 21,
+        "method": "list_windows",
+        "ms": 2.04,
+        "bytes": 278
+      },
+      {
+        "id": 22,
+        "method": "inspect_window",
+        "ms": 27.61,
+        "bytes": 3533
+      },
+      {
+        "id": 23,
+        "method": "desktop_status",
+        "ms": 2.03,
+        "bytes": 474
+      },
+      {
+        "id": 24,
+        "method": "list_windows",
+        "ms": 2.14,
+        "bytes": 278
+      },
+      {
+        "id": 25,
+        "method": "inspect_window",
+        "ms": 20.42,
+        "bytes": 3533
+      },
+      {
+        "id": 26,
+        "method": "desktop_status",
+        "ms": 25.08,
+        "bytes": 474
+      },
+      {
+        "id": 27,
+        "method": "desktop_click",
+        "ms": 11.38,
+        "bytes": 266
+      },
+      {
+        "id": 28,
+        "method": "desktop_status",
+        "ms": 1.8,
+        "bytes": 474
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 2.09,
+        "bytes": 474
+      },
+      {
+        "id": 30,
+        "method": "list_windows",
+        "ms": 1.69,
+        "bytes": 278
+      },
+      {
+        "id": 31,
+        "method": "inspect_window",
+        "ms": 26.54,
+        "bytes": 3756
+      },
+      {
+        "id": 32,
+        "method": "desktop_status",
+        "ms": 2.36,
+        "bytes": 474
+      },
+      {
+        "id": 33,
+        "method": "list_windows",
+        "ms": 2.08,
+        "bytes": 278
+      },
+      {
+        "id": 34,
+        "method": "inspect_window",
+        "ms": 23.77,
+        "bytes": 3756
+      },
+      {
+        "id": 35,
+        "method": "desktop_status",
+        "ms": 2.08,
+        "bytes": 474
+      },
+      {
+        "id": 36,
+        "method": "desktop_type",
+        "ms": 21.31,
+        "bytes": 287
+      },
+      {
+        "id": 37,
+        "method": "desktop_status",
+        "ms": 10.97,
+        "bytes": 474
+      },
+      {
+        "id": 38,
+        "method": "desktop_status",
+        "ms": 2.08,
+        "bytes": 474
+      },
+      {
+        "id": 39,
+        "method": "list_windows",
+        "ms": 1.49,
+        "bytes": 278
+      },
+      {
+        "id": 40,
+        "method": "inspect_window",
+        "ms": 24.52,
+        "bytes": 3848
+      },
+      {
+        "id": 41,
+        "method": "desktop_status",
+        "ms": 1.84,
+        "bytes": 474
+      },
+      {
+        "id": 42,
+        "method": "desktop_screenshot",
+        "ms": 45.12,
+        "bytes": 74428
+      },
+      {
+        "id": 43,
+        "method": "desktop_status",
+        "ms": 3.1,
+        "bytes": 474
+      },
+      {
+        "id": 44,
+        "method": "desktop_click",
+        "ms": 4.54,
+        "bytes": 266
+      },
+      {
+        "id": 45,
+        "method": "desktop_status",
+        "ms": 7.73,
+        "bytes": 474
+      },
+      {
+        "id": 46,
+        "method": "desktop_status",
+        "ms": 2.68,
+        "bytes": 474
+      },
+      {
+        "id": 47,
+        "method": "list_windows",
+        "ms": 2.03,
+        "bytes": 278
+      },
+      {
+        "id": 48,
+        "method": "inspect_window",
+        "ms": 25.32,
+        "bytes": 3324
+      },
+      {
+        "id": 49,
+        "method": "desktop_status",
+        "ms": 2.51,
+        "bytes": 474
+      },
+      {
+        "id": 50,
+        "method": "desktop_stop",
+        "ms": 91.11,
+        "bytes": 205
+      },
+      {
+        "id": 51,
+        "method": "desktop_status",
+        "ms": 1.46,
+        "bytes": 738
+      },
+      {
+        "id": 52,
+        "method": "desktop_status",
+        "ms": 1.21,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 4,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 25209,
+      "tracked": 10,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2028,
+      "unavailable": 0,
+      "pointerChanges": 965,
+      "clipboardChanges": 0,
+      "foregroundChanges": 12,
+      "focusChanges": 16,
+      "fgEvents": {
+        "total": 17,
+        "owned": 0,
+        "other": 17,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 39,
+        "owned": 0,
+        "other": 39,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2028,
+        "owned": 0,
+        "other": 2027,
+        "unknown": 0,
+        "noWindow": 1,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2028,
+        "owned": 0,
+        "other": 2026,
+        "unknown": 0,
+        "noWindow": 2,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 93.23,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.26,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.29,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 2.09,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 77.46,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 4.03,
+        "bytes": 465
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 25.43,
+        "bytes": 465
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.98,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 32.32,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 26.21,
+        "bytes": 467
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.73,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 19.08,
+        "bytes": 1950
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 30.34,
+        "bytes": 467
+      },
+      {
+        "id": 15,
+        "method": "desktop_screenshot",
+        "ms": 100.94,
+        "bytes": 1268
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 28.4,
+        "bytes": 467
+      },
+      {
+        "id": 17,
+        "method": "list_windows",
+        "ms": 1.82,
+        "bytes": 289
+      },
+      {
+        "id": 18,
+        "method": "inspect_window",
+        "ms": 13.34,
+        "bytes": 1950
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 2.72,
+        "bytes": 467
+      },
+      {
+        "id": 20,
+        "method": "desktop_type",
+        "ms": 17.43,
+        "bytes": 292
+      },
+      {
+        "id": 21,
+        "method": "desktop_status",
+        "ms": 2.7,
+        "bytes": 467
+      },
+      {
+        "id": 22,
+        "method": "desktop_status",
+        "ms": 37.34,
+        "bytes": 467
+      },
+      {
+        "id": 23,
+        "method": "list_windows",
+        "ms": 2.04,
+        "bytes": 289
+      },
+      {
+        "id": 24,
+        "method": "inspect_window",
+        "ms": 17.57,
+        "bytes": 1968
+      },
+      {
+        "id": 25,
+        "method": "desktop_status",
+        "ms": 2.47,
+        "bytes": 467
+      },
+      {
+        "id": 26,
+        "method": "desktop_stop",
+        "ms": 70.51,
+        "bytes": 205
+      },
+      {
+        "id": 27,
+        "method": "desktop_status",
+        "ms": 1.35,
+        "bytes": 738
+      },
+      {
+        "id": 28,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 5,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 27607,
+      "tracked": 9,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2256,
+      "unavailable": 0,
+      "pointerChanges": 1237,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2256,
+        "owned": 0,
+        "other": 2256,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2256,
+        "owned": 0,
+        "other": 2256,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 66.89,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.87,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.09,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.76,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.07,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 47.31,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 1.88,
+        "bytes": 465
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.68,
+        "bytes": 465
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.74,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 18.18,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 26.29,
+        "bytes": 467
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.67,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 16.95,
+        "bytes": 1950
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 1.86,
+        "bytes": 467
+      },
+      {
+        "id": 15,
+        "method": "desktop_screenshot",
+        "ms": 41.72,
+        "bytes": 76592
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.55,
+        "bytes": 467
+      },
+      {
+        "id": 17,
+        "method": "desktop_click",
+        "ms": 12.51,
+        "bytes": 266
+      },
+      {
+        "id": 18,
+        "method": "desktop_status",
+        "ms": 4.01,
+        "bytes": 467
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 1.46,
+        "bytes": 467
+      },
+      {
+        "id": 20,
+        "method": "list_windows",
+        "ms": 1.66,
+        "bytes": 289
+      },
+      {
+        "id": 21,
+        "method": "inspect_window",
+        "ms": 9.12,
+        "bytes": 2124
+      },
+      {
+        "id": 22,
+        "method": "desktop_status",
+        "ms": 21.84,
+        "bytes": 467
+      },
+      {
+        "id": 23,
+        "method": "desktop_screenshot",
+        "ms": 35.68,
+        "bytes": 74592
+      },
+      {
+        "id": 24,
+        "method": "desktop_status",
+        "ms": 1.69,
+        "bytes": 467
+      },
+      {
+        "id": 25,
+        "method": "list_windows",
+        "ms": 1.29,
+        "bytes": 289
+      },
+      {
+        "id": 26,
+        "method": "inspect_window",
+        "ms": 9.98,
+        "bytes": 2124
+      },
+      {
+        "id": 27,
+        "method": "desktop_status",
+        "ms": 1.93,
+        "bytes": 467
+      },
+      {
+        "id": 28,
+        "method": "desktop_type",
+        "ms": 15.37,
+        "bytes": 286
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 1.7,
+        "bytes": 467
+      },
+      {
+        "id": 30,
+        "method": "desktop_status",
+        "ms": 2.2,
+        "bytes": 467
+      },
+      {
+        "id": 31,
+        "method": "list_windows",
+        "ms": 1.38,
+        "bytes": 289
+      },
+      {
+        "id": 32,
+        "method": "inspect_window",
+        "ms": 10.08,
+        "bytes": 2136
+      },
+      {
+        "id": 33,
+        "method": "desktop_status",
+        "ms": 2.54,
+        "bytes": 467
+      },
+      {
+        "id": 34,
+        "method": "desktop_stop",
+        "ms": 80.63,
+        "bytes": 205
+      },
+      {
+        "id": 35,
+        "method": "desktop_status",
+        "ms": 1.16,
+        "bytes": 738
+      },
+      {
+        "id": 36,
+        "method": "desktop_status",
+        "ms": 1.04,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 6,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 12546,
+      "tracked": 2,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 1,
+      "taskStartsTracked": 1,
+      "samples": 957,
+      "unavailable": 0,
+      "pointerChanges": 256,
+      "clipboardChanges": 0,
+      "foregroundChanges": 4,
+      "focusChanges": 4,
+      "fgEvents": {
+        "total": 3,
+        "owned": 0,
+        "other": 3,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 3,
+        "owned": 0,
+        "other": 3,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 957,
+        "owned": 0,
+        "other": 956,
+        "unknown": 0,
+        "noWindow": 1,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 957,
+        "owned": 0,
+        "other": 956,
+        "unknown": 0,
+        "noWindow": 1,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 148.16,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 45.06,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 181.62,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 555.3,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.03,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 15.17,
+        "bytes": 310
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 1.13,
+        "bytes": 695
+      },
+      {
+        "id": 8,
+        "method": "desktop_stop",
+        "ms": 0.15,
+        "bytes": 203
+      },
+      {
+        "id": 9,
+        "method": "desktop_status",
+        "ms": 0.67,
+        "bytes": 695
+      },
+      {
+        "id": 10,
+        "method": "desktop_status",
+        "ms": 0.91,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 7,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 10078,
+      "tracked": 2,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 1,
+      "taskStartsTracked": 1,
+      "samples": 823,
+      "unavailable": 0,
+      "pointerChanges": 488,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 823,
+        "owned": 0,
+        "other": 823,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 823,
+        "owned": 0,
+        "other": 823,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 9.18,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.83,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.17,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.79,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.05,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 16.14,
+        "bytes": 312
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 695
+      },
+      {
+        "id": 8,
+        "method": "desktop_stop",
+        "ms": 0.22,
+        "bytes": 203
+      },
+      {
+        "id": 9,
+        "method": "desktop_status",
+        "ms": 0.73,
+        "bytes": 695
+      },
+      {
+        "id": 10,
+        "method": "desktop_status",
+        "ms": 0.67,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 8,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 10034,
+      "tracked": 2,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 1,
+      "taskStartsTracked": 1,
+      "samples": 801,
+      "unavailable": 0,
+      "pointerChanges": 74,
+      "clipboardChanges": 0,
+      "foregroundChanges": 8,
+      "focusChanges": 7,
+      "fgEvents": {
+        "total": 10,
+        "owned": 0,
+        "other": 10,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 18,
+        "owned": 0,
+        "other": 18,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 801,
+        "owned": 0,
+        "other": 800,
+        "unknown": 0,
+        "noWindow": 1,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 801,
+        "owned": 0,
+        "other": 800,
+        "unknown": 0,
+        "noWindow": 1,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 10.59,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.91,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.77,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.76,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.49,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 27.24,
+        "bytes": 312
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 4.1,
+        "bytes": 695
+      },
+      {
+        "id": 8,
+        "method": "desktop_stop",
+        "ms": 0.3,
+        "bytes": 203
+      },
+      {
+        "id": 9,
+        "method": "desktop_status",
+        "ms": 1.56,
+        "bytes": 695
+      },
+      {
+        "id": 10,
+        "method": "desktop_status",
+        "ms": 1.22,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 9,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 27955,
+      "tracked": 11,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2256,
+      "unavailable": 0,
+      "pointerChanges": 1341,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2256,
+        "owned": 0,
+        "other": 2256,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2256,
+        "owned": 0,
+        "other": 2256,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 14.03,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.39,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.64,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 1.15,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.94,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 65.47,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 2.18,
+        "bytes": 424
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.19,
+        "bytes": 424
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.19,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 129.57,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 1.35,
+        "bytes": 426
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.23,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 92.82,
+        "bytes": 301
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 1.07,
+        "bytes": 426
+      },
+      {
+        "id": 15,
+        "method": "desktop_screenshot",
+        "ms": 60.43,
+        "bytes": 319572
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.42,
+        "bytes": 426
+      },
+      {
+        "id": 17,
+        "method": "desktop_click",
+        "ms": 1.78,
+        "bytes": 238
+      },
+      {
+        "id": 18,
+        "method": "desktop_status",
+        "ms": 1.74,
+        "bytes": 426
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 1.6,
+        "bytes": 426
+      },
+      {
+        "id": 20,
+        "method": "desktop_stop",
+        "ms": 17.36,
+        "bytes": 205
+      },
+      {
+        "id": 21,
+        "method": "desktop_status",
+        "ms": 2.28,
+        "bytes": 697
+      },
+      {
+        "id": 22,
+        "method": "desktop_status",
+        "ms": 1.14,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 10,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 13105,
+      "tracked": 11,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 1048,
+      "unavailable": 0,
+      "pointerChanges": 718,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 1048,
+        "owned": 0,
+        "other": 1048,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 1048,
+        "owned": 0,
+        "other": 1048,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 14.08,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.37,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.64,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 1.53,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.91,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 75.07,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 2.6,
+        "bytes": 424
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.4,
+        "bytes": 424
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.52,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 144.58,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 1.79,
+        "bytes": 426
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.11,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 105.03,
+        "bytes": 301
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 1.33,
+        "bytes": 426
+      },
+      {
+        "id": 15,
+        "method": "desktop_stop",
+        "ms": 18.79,
+        "bytes": 205
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.66,
+        "bytes": 697
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 1.12,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 11,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 13478,
+      "tracked": 11,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 1040,
+      "unavailable": 0,
+      "pointerChanges": 710,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 1040,
+        "owned": 0,
+        "other": 1040,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 1040,
+        "owned": 0,
+        "other": 1040,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 12.48,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.01,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.29,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.84,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 2.19,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 72.75,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 3.03,
+        "bytes": 424
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.56,
+        "bytes": 424
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.86,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 157.31,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 1.43,
+        "bytes": 426
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.42,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 102.13,
+        "bytes": 301
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 2.49,
+        "bytes": 426
+      },
+      {
+        "id": 15,
+        "method": "desktop_stop",
+        "ms": 29.02,
+        "bytes": 205
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.81,
+        "bytes": 697
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 1.52,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 12,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 32907,
+      "tracked": 11,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2487,
+      "unavailable": 0,
+      "pointerChanges": 1488,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2487,
+        "owned": 0,
+        "other": 2487,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2487,
+        "owned": 0,
+        "other": 2487,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 14.11,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 1.23,
+        "bytes": 4318
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.83,
+        "bytes": 695
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.94,
+        "bytes": 695
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.37,
+        "bytes": 695
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 60.6,
+        "bytes": 536
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 34.29,
+        "bytes": 424
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.19,
+        "bytes": 424
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.42,
+        "bytes": 287
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 170.11,
+        "bytes": 301
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 1.69,
+        "bytes": 426
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 1.45,
+        "bytes": 289
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 125.31,
+        "bytes": 301
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 1.28,
+        "bytes": 426
+      },
+      {
+        "id": 15,
+        "method": "desktop_screenshot",
+        "ms": 59.88,
+        "bytes": 319572
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.31,
+        "bytes": 426
+      },
+      {
+        "id": 17,
+        "method": "desktop_click",
+        "ms": 64.15,
+        "bytes": 266
+      },
+      {
+        "id": 18,
+        "method": "desktop_status",
+        "ms": 2.26,
+        "bytes": 426
+      },
+      {
+        "id": 19,
+        "method": "desktop_status",
+        "ms": 1.24,
+        "bytes": 426
+      },
+      {
+        "id": 20,
+        "method": "list_windows",
+        "ms": 1.27,
+        "bytes": 289
+      },
+      {
+        "id": 21,
+        "method": "inspect_window",
+        "ms": 97.19,
+        "bytes": 301
+      },
+      {
+        "id": 22,
+        "method": "desktop_status",
+        "ms": 1.24,
+        "bytes": 426
+      },
+      {
+        "id": 23,
+        "method": "desktop_screenshot",
+        "ms": 44.56,
+        "bytes": 80264
+      },
+      {
+        "id": 24,
+        "method": "desktop_status",
+        "ms": 2.88,
+        "bytes": 426
+      },
+      {
+        "id": 25,
+        "method": "desktop_click",
+        "ms": 77.1,
+        "bytes": 266
+      },
+      {
+        "id": 26,
+        "method": "desktop_status",
+        "ms": 6.9,
+        "bytes": 426
+      },
+      {
+        "id": 27,
+        "method": "desktop_status",
+        "ms": 41.14,
+        "bytes": 426
+      },
+      {
+        "id": 28,
+        "method": "list_windows",
+        "ms": 27.44,
+        "bytes": 289
+      },
+      {
+        "id": 29,
+        "method": "inspect_window",
+        "ms": 387.55,
+        "bytes": 301
+      },
+      {
+        "id": 30,
+        "method": "desktop_status",
+        "ms": 3.04,
+        "bytes": 426
+      },
+      {
+        "id": 31,
+        "method": "desktop_screenshot",
+        "ms": 61.95,
+        "bytes": 77632
+      },
+      {
+        "id": 32,
+        "method": "desktop_status",
+        "ms": 1.4,
+        "bytes": 426
+      },
+      {
+        "id": 33,
+        "method": "desktop_stop",
+        "ms": 18.89,
+        "bytes": 205
+      },
+      {
+        "id": 34,
+        "method": "desktop_status",
+        "ms": 1.63,
+        "bytes": 697
+      },
+      {
+        "id": 35,
+        "method": "desktop_status",
+        "ms": 3.37,
+        "bytes": 697
+      }
+    ]
+  },
+  {
+    "round": 13,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 57452,
+      "tracked": 8,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 3,
+      "taskStartsTracked": 3,
+      "samples": 3975,
+      "unavailable": 0,
+      "pointerChanges": 1543,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 3975,
+        "owned": 0,
+        "other": 3975,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 3975,
+        "owned": 0,
+        "other": 3975,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 47.18,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.8,
+        "bytes": 4362
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 1.01,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.85,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.06,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 77.47,
+        "bytes": 550
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 472
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 3.62,
+        "bytes": 472
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.38,
+        "bytes": 276
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 46.23,
+        "bytes": 3533
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 1.06,
+        "bytes": 474
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 0.8,
+        "bytes": 278
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 20.38,
+        "bytes": 3533
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 0.99,
+        "bytes": 474
+      },
+      {
+        "id": 15,
+        "method": "desktop_click",
+        "ms": 11.67,
+        "bytes": 266
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.03,
+        "bytes": 474
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 0.94,
+        "bytes": 474
+      },
+      {
+        "id": 18,
+        "method": "list_windows",
+        "ms": 0.8,
+        "bytes": 278
+      },
+      {
+        "id": 19,
+        "method": "inspect_window",
+        "ms": 29.19,
+        "bytes": 3756
+      },
+      {
+        "id": 20,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 474
+      },
+      {
+        "id": 21,
+        "method": "list_windows",
+        "ms": 0.76,
+        "bytes": 278
+      },
+      {
+        "id": 22,
+        "method": "inspect_window",
+        "ms": 23.04,
+        "bytes": 3756
+      },
+      {
+        "id": 23,
+        "method": "desktop_status",
+        "ms": 0.83,
+        "bytes": 474
+      },
+      {
+        "id": 24,
+        "method": "desktop_type",
+        "ms": 23.31,
+        "bytes": 287
+      },
+      {
+        "id": 25,
+        "method": "desktop_status",
+        "ms": 1.17,
+        "bytes": 474
+      },
+      {
+        "id": 26,
+        "method": "desktop_status",
+        "ms": 0.9,
+        "bytes": 474
+      },
+      {
+        "id": 27,
+        "method": "list_windows",
+        "ms": 0.8,
+        "bytes": 278
+      },
+      {
+        "id": 28,
+        "method": "inspect_window",
+        "ms": 30.4,
+        "bytes": 3848
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 0.85,
+        "bytes": 474
+      },
+      {
+        "id": 30,
+        "method": "desktop_screenshot",
+        "ms": 53.49,
+        "bytes": 74428
+      },
+      {
+        "id": 31,
+        "method": "desktop_status",
+        "ms": 0.86,
+        "bytes": 474
+      },
+      {
+        "id": 32,
+        "method": "list_windows",
+        "ms": 0.72,
+        "bytes": 278
+      },
+      {
+        "id": 33,
+        "method": "inspect_window",
+        "ms": 23.91,
+        "bytes": 3848
+      },
+      {
+        "id": 34,
+        "method": "desktop_status",
+        "ms": 1.15,
+        "bytes": 474
+      },
+      {
+        "id": 35,
+        "method": "desktop_click",
+        "ms": 1.24,
+        "bytes": 391
+      },
+      {
+        "id": 36,
+        "method": "desktop_status",
+        "ms": 1.47,
+        "bytes": 474
+      },
+      {
+        "id": 37,
+        "method": "desktop_status",
+        "ms": 1.27,
+        "bytes": 474
+      },
+      {
+        "id": 38,
+        "method": "list_windows",
+        "ms": 0.73,
+        "bytes": 278
+      },
+      {
+        "id": 39,
+        "method": "inspect_window",
+        "ms": 24.85,
+        "bytes": 3848
+      },
+      {
+        "id": 40,
+        "method": "desktop_status",
+        "ms": 1,
+        "bytes": 474
+      },
+      {
+        "id": 41,
+        "method": "desktop_stop",
+        "ms": 88.1,
+        "bytes": 205
+      },
+      {
+        "id": 42,
+        "method": "desktop_status",
+        "ms": 1.25,
+        "bytes": 738
+      },
+      {
+        "id": 43,
+        "method": "desktop_status",
+        "ms": 0.83,
+        "bytes": 738
+      },
+      {
+        "id": 44,
+        "method": "desktop_status",
+        "ms": 1.67,
+        "bytes": 738
+      },
+      {
+        "id": 45,
+        "method": "desktop_start",
+        "ms": 52.29,
+        "bytes": 542
+      },
+      {
+        "id": 46,
+        "method": "desktop_status",
+        "ms": 1.35,
+        "bytes": 469
+      },
+      {
+        "id": 47,
+        "method": "desktop_status",
+        "ms": 269.37,
+        "bytes": 469
+      },
+      {
+        "id": 48,
+        "method": "list_windows",
+        "ms": 0.85,
+        "bytes": 289
+      },
+      {
+        "id": 49,
+        "method": "inspect_window",
+        "ms": 21.46,
+        "bytes": 1945
+      },
+      {
+        "id": 50,
+        "method": "desktop_status",
+        "ms": 1.07,
+        "bytes": 469
+      },
+      {
+        "id": 51,
+        "method": "desktop_screenshot",
+        "ms": 30.99,
+        "bytes": 68652
+      },
+      {
+        "id": 52,
+        "method": "desktop_status",
+        "ms": 1.03,
+        "bytes": 469
+      },
+      {
+        "id": 53,
+        "method": "desktop_click",
+        "ms": 15.57,
+        "bytes": 266
+      },
+      {
+        "id": 54,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 469
+      },
+      {
+        "id": 55,
+        "method": "desktop_status",
+        "ms": 0.97,
+        "bytes": 469
+      },
+      {
+        "id": 56,
+        "method": "list_windows",
+        "ms": 0.93,
+        "bytes": 289
+      },
+      {
+        "id": 57,
+        "method": "inspect_window",
+        "ms": 10.49,
+        "bytes": 2119
+      },
+      {
+        "id": 58,
+        "method": "desktop_status",
+        "ms": 1.03,
+        "bytes": 469
+      },
+      {
+        "id": 59,
+        "method": "desktop_screenshot",
+        "ms": 29.24,
+        "bytes": 66936
+      },
+      {
+        "id": 60,
+        "method": "desktop_status",
+        "ms": 1.86,
+        "bytes": 469
+      },
+      {
+        "id": 61,
+        "method": "list_windows",
+        "ms": 1.19,
+        "bytes": 289
+      },
+      {
+        "id": 62,
+        "method": "inspect_window",
+        "ms": 12.29,
+        "bytes": 2119
+      },
+      {
+        "id": 63,
+        "method": "desktop_status",
+        "ms": 1.02,
+        "bytes": 469
+      },
+      {
+        "id": 64,
+        "method": "desktop_type",
+        "ms": 16.33,
+        "bytes": 286
+      },
+      {
+        "id": 65,
+        "method": "desktop_status",
+        "ms": 2.39,
+        "bytes": 469
+      },
+      {
+        "id": 66,
+        "method": "desktop_status",
+        "ms": 1.54,
+        "bytes": 469
+      },
+      {
+        "id": 67,
+        "method": "list_windows",
+        "ms": 0.89,
+        "bytes": 289
+      },
+      {
+        "id": 68,
+        "method": "inspect_window",
+        "ms": 13.34,
+        "bytes": 2131
+      },
+      {
+        "id": 69,
+        "method": "desktop_status",
+        "ms": 2.33,
+        "bytes": 469
+      },
+      {
+        "id": 70,
+        "method": "desktop_stop",
+        "ms": 92.21,
+        "bytes": 205
+      },
+      {
+        "id": 71,
+        "method": "desktop_status",
+        "ms": 1.04,
+        "bytes": 738
+      },
+      {
+        "id": 72,
+        "method": "desktop_status",
+        "ms": 1,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 14,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 35293,
+      "tracked": 5,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 2,
+      "taskStartsTracked": 2,
+      "samples": 2772,
+      "unavailable": 0,
+      "pointerChanges": 821,
+      "clipboardChanges": 0,
+      "foregroundChanges": 1,
+      "focusChanges": 2,
+      "fgEvents": {
+        "total": 1,
+        "owned": 0,
+        "other": 1,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 3,
+        "owned": 0,
+        "other": 3,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 2772,
+        "owned": 0,
+        "other": 2772,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 2772,
+        "owned": 0,
+        "other": 2772,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 64.55,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.78,
+        "bytes": 4362
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 0.88,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.74,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 1.13,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 57.93,
+        "bytes": 550
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 16.43,
+        "bytes": 472
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.12,
+        "bytes": 472
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 1.33,
+        "bytes": 276
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 32.84,
+        "bytes": 3533
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 0.96,
+        "bytes": 474
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 0.69,
+        "bytes": 278
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 15.17,
+        "bytes": 3533
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 0.82,
+        "bytes": 474
+      },
+      {
+        "id": 15,
+        "method": "desktop_click",
+        "ms": 6.08,
+        "bytes": 266
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.15,
+        "bytes": 474
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 1.4,
+        "bytes": 474
+      },
+      {
+        "id": 18,
+        "method": "list_windows",
+        "ms": 0.58,
+        "bytes": 278
+      },
+      {
+        "id": 19,
+        "method": "inspect_window",
+        "ms": 15.12,
+        "bytes": 3756
+      },
+      {
+        "id": 20,
+        "method": "desktop_status",
+        "ms": 1.22,
+        "bytes": 474
+      },
+      {
+        "id": 21,
+        "method": "list_windows",
+        "ms": 0.66,
+        "bytes": 278
+      },
+      {
+        "id": 22,
+        "method": "inspect_window",
+        "ms": 19.95,
+        "bytes": 3756
+      },
+      {
+        "id": 23,
+        "method": "desktop_status",
+        "ms": 1.07,
+        "bytes": 474
+      },
+      {
+        "id": 24,
+        "method": "desktop_type",
+        "ms": 12.67,
+        "bytes": 287
+      },
+      {
+        "id": 25,
+        "method": "desktop_status",
+        "ms": 0.91,
+        "bytes": 474
+      },
+      {
+        "id": 26,
+        "method": "desktop_status",
+        "ms": 0.91,
+        "bytes": 474
+      },
+      {
+        "id": 27,
+        "method": "list_windows",
+        "ms": 0.6,
+        "bytes": 278
+      },
+      {
+        "id": 28,
+        "method": "inspect_window",
+        "ms": 15.34,
+        "bytes": 3848
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 0.96,
+        "bytes": 474
+      },
+      {
+        "id": 30,
+        "method": "desktop_screenshot",
+        "ms": 44.34,
+        "bytes": 74428
+      },
+      {
+        "id": 31,
+        "method": "desktop_status",
+        "ms": 0.88,
+        "bytes": 474
+      },
+      {
+        "id": 32,
+        "method": "list_windows",
+        "ms": 0.63,
+        "bytes": 278
+      },
+      {
+        "id": 33,
+        "method": "inspect_window",
+        "ms": 16.55,
+        "bytes": 3848
+      },
+      {
+        "id": 34,
+        "method": "desktop_status",
+        "ms": 0.89,
+        "bytes": 474
+      },
+      {
+        "id": 35,
+        "method": "desktop_click",
+        "ms": 7.23,
+        "bytes": 266
+      },
+      {
+        "id": 36,
+        "method": "desktop_status",
+        "ms": 1.44,
+        "bytes": 474
+      },
+      {
+        "id": 37,
+        "method": "desktop_status",
+        "ms": 7.81,
+        "bytes": 474
+      },
+      {
+        "id": 38,
+        "method": "list_windows",
+        "ms": 0.68,
+        "bytes": 278
+      },
+      {
+        "id": 39,
+        "method": "inspect_window",
+        "ms": 13.46,
+        "bytes": 3324
+      },
+      {
+        "id": 40,
+        "method": "desktop_status",
+        "ms": 0.91,
+        "bytes": 474
+      },
+      {
+        "id": 41,
+        "method": "list_windows",
+        "ms": 0.87,
+        "bytes": 278
+      },
+      {
+        "id": 42,
+        "method": "inspect_window",
+        "ms": 13.68,
+        "bytes": 3324
+      },
+      {
+        "id": 43,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 474
+      },
+      {
+        "id": 44,
+        "method": "desktop_click",
+        "ms": 8.76,
+        "bytes": 266
+      },
+      {
+        "id": 45,
+        "method": "desktop_status",
+        "ms": 1.2,
+        "bytes": 474
+      },
+      {
+        "id": 46,
+        "method": "desktop_status",
+        "ms": 1.28,
+        "bytes": 474
+      },
+      {
+        "id": 47,
+        "method": "list_windows",
+        "ms": 1.42,
+        "bytes": 278
+      },
+      {
+        "id": 48,
+        "method": "inspect_window",
+        "ms": 64.85,
+        "bytes": 3848
+      },
+      {
+        "id": 49,
+        "method": "desktop_status",
+        "ms": 1.21,
+        "bytes": 474
+      },
+      {
+        "id": 50,
+        "method": "list_windows",
+        "ms": 1.02,
+        "bytes": 278
+      },
+      {
+        "id": 51,
+        "method": "inspect_window",
+        "ms": 18.27,
+        "bytes": 3848
+      },
+      {
+        "id": 52,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 474
+      },
+      {
+        "id": 53,
+        "method": "desktop_click",
+        "ms": 9.77,
+        "bytes": 266
+      },
+      {
+        "id": 54,
+        "method": "desktop_status",
+        "ms": 0.97,
+        "bytes": 474
+      },
+      {
+        "id": 55,
+        "method": "desktop_status",
+        "ms": 1.51,
+        "bytes": 474
+      },
+      {
+        "id": 56,
+        "method": "list_windows",
+        "ms": 0.84,
+        "bytes": 278
+      },
+      {
+        "id": 57,
+        "method": "inspect_window",
+        "ms": 24.73,
+        "bytes": 3324
+      },
+      {
+        "id": 58,
+        "method": "desktop_status",
+        "ms": 25.77,
+        "bytes": 474
+      },
+      {
+        "id": 59,
+        "method": "desktop_stop",
+        "ms": 209.28,
+        "bytes": 205
+      },
+      {
+        "id": 60,
+        "method": "desktop_status",
+        "ms": 0.96,
+        "bytes": 738
+      },
+      {
+        "id": 61,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 738
+      }
+    ]
+  },
+  {
+    "round": 15,
+    "focus": {
+      "phase": "stopped",
+      "elapsedMs": 44341,
+      "tracked": 8,
+      "treeErrors": 0,
+      "missedChildren": 0,
+      "taskStarts": 3,
+      "taskStartsTracked": 3,
+      "samples": 3539,
+      "unavailable": 0,
+      "pointerChanges": 0,
+      "clipboardChanges": 0,
+      "foregroundChanges": 0,
+      "focusChanges": 0,
+      "fgEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusEvents": {
+        "total": 0,
+        "owned": 0,
+        "other": 0,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "fgSamples": {
+        "total": 3539,
+        "owned": 0,
+        "other": 3539,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      },
+      "focusSamples": {
+        "total": 3539,
+        "owned": 0,
+        "other": 3539,
+        "unknown": 0,
+        "noWindow": 0,
+        "taskMatches": 0
+      }
+    },
+    "calls": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "ms": 37.17,
+        "bytes": 502
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "ms": 0.5,
+        "bytes": 4362
+      },
+      {
+        "id": 3,
+        "method": "desktop_status",
+        "ms": 0.61,
+        "bytes": 736
+      },
+      {
+        "id": 4,
+        "method": "desktop_status",
+        "ms": 0.46,
+        "bytes": 736
+      },
+      {
+        "id": 5,
+        "method": "desktop_status",
+        "ms": 0.96,
+        "bytes": 736
+      },
+      {
+        "id": 6,
+        "method": "desktop_start",
+        "ms": 61.38,
+        "bytes": 550
+      },
+      {
+        "id": 7,
+        "method": "desktop_status",
+        "ms": 1.1,
+        "bytes": 472
+      },
+      {
+        "id": 8,
+        "method": "desktop_status",
+        "ms": 1.07,
+        "bytes": 472
+      },
+      {
+        "id": 9,
+        "method": "list_windows",
+        "ms": 0.79,
+        "bytes": 276
+      },
+      {
+        "id": 10,
+        "method": "inspect_window",
+        "ms": 30.78,
+        "bytes": 3533
+      },
+      {
+        "id": 11,
+        "method": "desktop_status",
+        "ms": 0.75,
+        "bytes": 474
+      },
+      {
+        "id": 12,
+        "method": "list_windows",
+        "ms": 0.6,
+        "bytes": 278
+      },
+      {
+        "id": 13,
+        "method": "inspect_window",
+        "ms": 13.5,
+        "bytes": 3533
+      },
+      {
+        "id": 14,
+        "method": "desktop_status",
+        "ms": 0.76,
+        "bytes": 474
+      },
+      {
+        "id": 15,
+        "method": "desktop_click",
+        "ms": 6.52,
+        "bytes": 266
+      },
+      {
+        "id": 16,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 474
+      },
+      {
+        "id": 17,
+        "method": "desktop_status",
+        "ms": 1.15,
+        "bytes": 474
+      },
+      {
+        "id": 18,
+        "method": "list_windows",
+        "ms": 0.49,
+        "bytes": 278
+      },
+      {
+        "id": 19,
+        "method": "inspect_window",
+        "ms": 13.59,
+        "bytes": 3756
+      },
+      {
+        "id": 20,
+        "method": "desktop_status",
+        "ms": 0.72,
+        "bytes": 474
+      },
+      {
+        "id": 21,
+        "method": "list_windows",
+        "ms": 0.5,
+        "bytes": 278
+      },
+      {
+        "id": 22,
+        "method": "inspect_window",
+        "ms": 12.93,
+        "bytes": 3756
+      },
+      {
+        "id": 23,
+        "method": "desktop_status",
+        "ms": 1,
+        "bytes": 474
+      },
+      {
+        "id": 24,
+        "method": "desktop_type",
+        "ms": 12.9,
+        "bytes": 287
+      },
+      {
+        "id": 25,
+        "method": "desktop_status",
+        "ms": 0.82,
+        "bytes": 474
+      },
+      {
+        "id": 26,
+        "method": "desktop_status",
+        "ms": 0.73,
+        "bytes": 474
+      },
+      {
+        "id": 27,
+        "method": "list_windows",
+        "ms": 0.5,
+        "bytes": 278
+      },
+      {
+        "id": 28,
+        "method": "inspect_window",
+        "ms": 14.32,
+        "bytes": 3848
+      },
+      {
+        "id": 29,
+        "method": "desktop_status",
+        "ms": 0.63,
+        "bytes": 474
+      },
+      {
+        "id": 30,
+        "method": "list_windows",
+        "ms": 0.5,
+        "bytes": 278
+      },
+      {
+        "id": 31,
+        "method": "inspect_window",
+        "ms": 13.33,
+        "bytes": 3848
+      },
+      {
+        "id": 32,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 474
+      },
+      {
+        "id": 33,
+        "method": "desktop_click",
+        "ms": 7.01,
+        "bytes": 266
+      },
+      {
+        "id": 34,
+        "method": "desktop_status",
+        "ms": 1.08,
+        "bytes": 474
+      },
+      {
+        "id": 35,
+        "method": "desktop_status",
+        "ms": 0.69,
+        "bytes": 474
+      },
+      {
+        "id": 36,
+        "method": "list_windows",
+        "ms": 0.7,
+        "bytes": 278
+      },
+      {
+        "id": 37,
+        "method": "inspect_window",
+        "ms": 12.34,
+        "bytes": 3324
+      },
+      {
+        "id": 38,
+        "method": "desktop_status",
+        "ms": 1.16,
+        "bytes": 474
+      },
+      {
+        "id": 39,
+        "method": "list_windows",
+        "ms": 0.67,
+        "bytes": 278
+      },
+      {
+        "id": 40,
+        "method": "inspect_window",
+        "ms": 13.12,
+        "bytes": 3324
+      },
+      {
+        "id": 41,
+        "method": "desktop_status",
+        "ms": 0.98,
+        "bytes": 474
+      },
+      {
+        "id": 42,
+        "method": "desktop_click",
+        "ms": 6.28,
+        "bytes": 266
+      },
+      {
+        "id": 43,
+        "method": "desktop_status",
+        "ms": 0.57,
+        "bytes": 474
+      },
+      {
+        "id": 44,
+        "method": "desktop_status",
+        "ms": 0.68,
+        "bytes": 474
+      },
+      {
+        "id": 45,
+        "method": "list_windows",
+        "ms": 0.49,
+        "bytes": 278
+      },
+      {
+        "id": 46,
+        "method": "inspect_window",
+        "ms": 13.92,
+        "bytes": 3848
+      },
+      {
+        "id": 47,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 474
+      },
+      {
+        "id": 48,
+        "method": "list_windows",
+        "ms": 0.75,
+        "bytes": 278
+      },
+      {
+        "id": 49,
+        "method": "inspect_window",
+        "ms": 13.47,
+        "bytes": 3848
+      },
+      {
+        "id": 50,
+        "method": "desktop_status",
+        "ms": 0.88,
+        "bytes": 474
+      },
+      {
+        "id": 51,
+        "method": "desktop_click",
+        "ms": 6.57,
+        "bytes": 266
+      },
+      {
+        "id": 52,
+        "method": "desktop_status",
+        "ms": 0.8,
+        "bytes": 474
+      },
+      {
+        "id": 53,
+        "method": "desktop_status",
+        "ms": 0.88,
+        "bytes": 474
+      },
+      {
+        "id": 54,
+        "method": "list_windows",
+        "ms": 0.53,
+        "bytes": 278
+      },
+      {
+        "id": 55,
+        "method": "inspect_window",
+        "ms": 11.82,
+        "bytes": 3324
+      },
+      {
+        "id": 56,
+        "method": "desktop_status",
+        "ms": 0.76,
+        "bytes": 474
+      },
+      {
+        "id": 57,
+        "method": "desktop_screenshot",
+        "ms": 35.94,
+        "bytes": 67312
+      },
+      {
+        "id": 58,
+        "method": "desktop_status",
+        "ms": 1.02,
+        "bytes": 474
+      },
+      {
+        "id": 59,
+        "method": "desktop_stop",
+        "ms": 76.37,
+        "bytes": 205
+      },
+      {
+        "id": 60,
+        "method": "desktop_status",
+        "ms": 0.64,
+        "bytes": 738
+      },
+      {
+        "id": 61,
+        "method": "desktop_status",
+        "ms": 0.58,
+        "bytes": 738
+      },
+      {
+        "id": 62,
+        "method": "desktop_status",
+        "ms": 0.8,
+        "bytes": 738
+      },
+      {
+        "id": 63,
+        "method": "desktop_start",
+        "ms": 31.92,
+        "bytes": 542
+      },
+      {
+        "id": 64,
+        "method": "desktop_status",
+        "ms": 0.85,
+        "bytes": 469
+      },
+      {
+        "id": 65,
+        "method": "desktop_status",
+        "ms": 0.74,
+        "bytes": 469
+      },
+      {
+        "id": 66,
+        "method": "list_windows",
+        "ms": 0.53,
+        "bytes": 289
+      },
+      {
+        "id": 67,
+        "method": "inspect_window",
+        "ms": 14.11,
+        "bytes": 1945
+      },
+      {
+        "id": 68,
+        "method": "desktop_status",
+        "ms": 0.81,
+        "bytes": 469
+      },
+      {
+        "id": 69,
+        "method": "desktop_screenshot",
+        "ms": 23.58,
+        "bytes": 68652
+      },
+      {
+        "id": 70,
+        "method": "desktop_status",
+        "ms": 0.84,
+        "bytes": 469
+      },
+      {
+        "id": 71,
+        "method": "desktop_click",
+        "ms": 8.97,
+        "bytes": 266
+      },
+      {
+        "id": 72,
+        "method": "desktop_status",
+        "ms": 0.67,
+        "bytes": 469
+      },
+      {
+        "id": 73,
+        "method": "desktop_status",
+        "ms": 0.68,
+        "bytes": 469
+      },
+      {
+        "id": 74,
+        "method": "list_windows",
+        "ms": 0.61,
+        "bytes": 289
+      },
+      {
+        "id": 75,
+        "method": "inspect_window",
+        "ms": 6.46,
+        "bytes": 2119
+      },
+      {
+        "id": 76,
+        "method": "desktop_status",
+        "ms": 1.04,
+        "bytes": 469
+      },
+      {
+        "id": 77,
+        "method": "desktop_screenshot",
+        "ms": 23.91,
+        "bytes": 66936
+      },
+      {
+        "id": 78,
+        "method": "desktop_status",
+        "ms": 0.67,
+        "bytes": 469
+      },
+      {
+        "id": 79,
+        "method": "list_windows",
+        "ms": 0.48,
+        "bytes": 289
+      },
+      {
+        "id": 80,
+        "method": "inspect_window",
+        "ms": 7,
+        "bytes": 2119
+      },
+      {
+        "id": 81,
+        "method": "desktop_status",
+        "ms": 1.11,
+        "bytes": 469
+      },
+      {
+        "id": 82,
+        "method": "desktop_type",
+        "ms": 11.74,
+        "bytes": 286
+      },
+      {
+        "id": 83,
+        "method": "desktop_status",
+        "ms": 0.72,
+        "bytes": 469
+      },
+      {
+        "id": 84,
+        "method": "desktop_status",
+        "ms": 0.97,
+        "bytes": 469
+      },
+      {
+        "id": 85,
+        "method": "list_windows",
+        "ms": 0.43,
+        "bytes": 289
+      },
+      {
+        "id": 86,
+        "method": "inspect_window",
+        "ms": 6.73,
+        "bytes": 2131
+      },
+      {
+        "id": 87,
+        "method": "desktop_status",
+        "ms": 0.93,
+        "bytes": 469
+      },
+      {
+        "id": 88,
+        "method": "desktop_stop",
+        "ms": 65.98,
+        "bytes": 205
+      },
+      {
+        "id": 89,
+        "method": "desktop_status",
+        "ms": 0.64,
+        "bytes": 738
+      },
+      {
+        "id": 90,
+        "method": "desktop_status",
+        "ms": 0.54,
+        "bytes": 738
+      }
+    ]
+  }
+]

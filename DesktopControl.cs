@@ -105,7 +105,24 @@ internal sealed class DesktopControl {
     }
     static bool Deliver(IntPtr h,int msg,IntPtr wp,IntPtr lp) {
         IntPtr result;
-        return SendMessageTimeout(h,msg,wp,lp,0x23,1200,out result)!=IntPtr.Zero;
+        // BM_CLICK can synchronously load a common dialog. ClickButton
+        // stops waiting as soon as it detects the owned modal window.
+        int timeout=msg==0xf5?3000:1200;
+        return SendMessageTimeout(h,msg,wp,lp,0x23,timeout,out result)!=IntPtr.Zero;
+    }
+    // A common dialog may disable its owner well before its own window
+    // becomes visible. Only observe that transition. Never send again.
+    bool ModalAfterClick() {
+        var wait=System.Diagnostics.Stopwatch.StartNew();
+        while(!Engine.IsWindowEnabled(root)) {
+            session.Check(target);
+            session.ObserveClipboard();
+            if(session.PauseReason!=null) return false;
+            if(Engine.HasModalChild(target)) return true;
+            if(wait.ElapsedMilliseconds>=2000) break;
+            Thread.Sleep(40);
+        }
+        return false;
     }
     void Send(IntPtr h,int msg,IntPtr wp,IntPtr lp) {
         Check(h);
@@ -170,7 +187,7 @@ internal sealed class DesktopControl {
         if(watch!=null) watch.Add(distance==0?"click":"drag",target,x,y);
         if(distance==0 && (point.ClassName=="Button" || point.ClassName.StartsWith("WindowsForms10.BUTTON."))) {
             if(!session.ClickButton(target,()=>Recheck(point,x,y),()=>Deliver(h,0xf5,IntPtr.Zero,IntPtr.Zero))) {
-                if(Engine.HasModalChild(target))
+                if(ModalAfterClick())
                     throw new InterruptedInput("modal","主窗口出现模态对话框，请用 list_windows 核实。");
                 throw new TimeoutException("应用未响应，已结束测试。操作可能已生效，勿重试。");
             }

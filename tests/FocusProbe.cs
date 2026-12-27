@@ -34,27 +34,57 @@ internal static class FocusProbe {
     static readonly Dictionary<int,IntPtr> live=new Dictionary<int,IntPtr>();
     static readonly HashSet<int> seen=new HashSet<int>();
     static readonly HashSet<int> uncertain=new HashSet<int>();
-    static readonly HashSet<int> trackedIds=new HashSet<int>();
+    // Windows can reuse a PID between workflow runs. Retain only distinct
+    // start times for verified descendants, never command lines or titles.
+    internal sealed class Lifetimes {
+        readonly Dictionary<int,HashSet<long>> starts=new Dictionary<int,HashSet<long>>();
+        internal void Record(int id,long birth) {
+            HashSet<long> times;
+            if(!starts.TryGetValue(id,out times)) starts.Add(id,times=new HashSet<long>());
+            times.Add(birth);
+        }
+        internal int Matched(int id,int expected) {
+            HashSet<long> times;
+            return starts.TryGetValue(id,out times) ? Math.Min(expected,times.Count) : 0;
+        }
+    }
+    static readonly Lifetimes lifetimes=new Lifetimes();
 
-    static bool Track(int id,IntPtr parent) {
-        if(id==self || id<=0) return false;
-        if(live.ContainsKey(id)) return true;
+    internal enum Ancestry { Candidate, PredatesParent, Uncertain, OpenFailed, AlreadyExited, TimeUnavailable }
+    internal static Ancestry Lifetime(long birth,long end,long from,long to) {
+        if(birth<=0 || end!=0 || from<=0 || (to!=0 && (to<from || birth>to)))
+            return Ancestry.Uncertain;
+        // Toolhelp retains the creator's numeric PID after it exits. A still
+        // running process older than the current holder of that PID cannot be
+        // its child. Keep time ties eligible and never infer this on API errors.
+        return birth<from ? Ancestry.PredatesParent : Ancestry.Candidate;
+    }
+    static Ancestry Track(int id,IntPtr parent) {
+        if(id==self || id<=0) return Ancestry.Uncertain;
+        if(live.ContainsKey(id)) return Ancestry.Candidate;
         IntPtr h=OpenProcess(0x1000,false,id); // PROCESS_QUERY_LIMITED_INFORMATION
-        if(h==IntPtr.Zero) return false;
+        if(h==IntPtr.Zero) return Ancestry.OpenFailed;
         long birth,end,k,u,from,to;
-        if(!GetProcessTimes(h,out birth,out end,out k,out u) || end!=0 ||
-           (parent!=IntPtr.Zero && (!GetProcessTimes(parent,out from,out to,out k,out u) ||
-             birth<from || (to!=0 && birth>to)))) {
+        bool timed=GetProcessTimes(h,out birth,out end,out k,out u);
+        if(!timed || birth<=0 || end!=0) {
             CloseHandle(h);
-            return false;
+            return timed && end!=0 ? Ancestry.AlreadyExited : Ancestry.TimeUnavailable;
+        }
+        if(parent!=IntPtr.Zero) {
+            var result=GetProcessTimes(parent,out from,out to,out k,out u)
+                ? Lifetime(birth,end,from,to) : Ancestry.TimeUnavailable;
+            if(result!=Ancestry.Candidate) {
+                CloseHandle(h);
+                return result;
+            }
         }
         live.Add(id,h);
-        trackedIds.Add(id);
+        lifetimes.Record(id,birth);
         data.tracked++;
-        return true;
+        return Ancestry.Candidate;
     }
     static bool AddRoot(int id) {
-        if(!Track(id,IntPtr.Zero)) return false;
+        if(Track(id,IntPtr.Zero)!=Ancestry.Candidate) return false;
         roots.Add(id);
         data.roots=roots.Count;
         return true;
@@ -83,8 +113,17 @@ internal static class FocusProbe {
             if(!children.TryGetValue(parent,out ids)) continue;
             foreach(int id in ids) {
                 if(id==self || live.ContainsKey(id)) continue;
-                if(Track(id,live[parent])) todo.Enqueue(id);
-                else { uncertain.Add(id); data.missedChildren++; }
+                var result=Track(id,live[parent]);
+                if(result==Ancestry.Candidate) todo.Enqueue(id);
+                else if(result==Ancestry.PredatesParent) data.olderProcessSightings++;
+                else {
+                    uncertain.Add(id);
+                    data.missedChildren++;
+                    string reason=result.ToString();
+                    int count;
+                    data.missedReasons.TryGetValue(reason,out count);
+                    data.missedReasons[reason]=count+1;
+                }
             }
         }
         // Retain a parent handle through discovery so the creation-time check
@@ -153,8 +192,10 @@ internal static class FocusProbe {
         public string phase;
         public bool fgHook,focusHook;
         public long elapsedMs,cpuMs;
-        public int roots,tracked,treeErrors,missedChildren;
+        public int roots,tracked,treeErrors,missedChildren,olderProcessSightings;
+        public Dictionary<string,int> missedReasons=new Dictionary<string,int>();
         public int taskIds,taskIdsTracked;
+        public int taskStarts,taskStartsTracked,uncertainTaskIds;
         public int samples,unavailable,pointerChanges,clipboardChanges,foregroundChanges,focusChanges;
         public Count fgEvents=new Count(),focusEvents=new Count(),fgSamples=new Count(),focusSamples=new Count();
     }
@@ -190,10 +231,17 @@ internal static class FocusProbe {
 
     static readonly ConcurrentQueue<string> commands=new ConcurrentQueue<string>();
     static readonly HashSet<int> tasks=new HashSet<int>();
+    static readonly Dictionary<int,int> requestedStarts=new Dictionary<int,int>();
     static void VerifyTasks() {
         data.taskIds=tasks.Count;
-        data.taskIdsTracked=0;
-        foreach(int id in tasks) if(trackedIds.Contains(id)) data.taskIdsTracked++;
+        data.taskIdsTracked=data.taskStarts=data.taskStartsTracked=data.uncertainTaskIds=0;
+        foreach(int id in tasks) {
+            int count=requestedStarts[id],matched=lifetimes.Matched(id,count);
+            if(matched>0) data.taskIdsTracked++;
+            if(uncertain.Contains(id)) data.uncertainTaskIds++;
+            data.taskStarts+=count;
+            data.taskStartsTracked+=matched;
+        }
         data.fgEvents.Verify(tasks);
         data.focusEvents.Verify(tasks);
         data.fgSamples.Verify(tasks);
@@ -255,6 +303,9 @@ internal static class FocusProbe {
                         foreach(var part in line.Substring(7).Split(' ')) {
                             if(!int.TryParse(part,out id) || id<=0) { Report("invalid-pid"); return 2; }
                             tasks.Add(id);
+                            int count;
+                            requestedStarts.TryGetValue(id,out count);
+                            requestedStarts[id]=count+1;
                         }
                     }
                     else if(line.StartsWith("pid ",StringComparison.Ordinal) && int.TryParse(line.Substring(4),out id) && AddRoot(id)) {

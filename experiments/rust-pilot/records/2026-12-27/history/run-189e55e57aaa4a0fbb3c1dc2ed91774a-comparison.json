@@ -1,0 +1,191 @@
+{
+  "build": {
+    "cs": "998fcf3544d7283a9db2a1812df8816f7d78ed864fe0c435669e7ec35bc7212a",
+    "rust": "e8d528f50cbb4bc0bec2bb613336b1bfb083b06bcd9814dc1aecb49065201efe",
+    "fixture": "3e08f4cbc29f121ac4969864f686d0bd980b6b476487c8e1fe237d51fe1f1be8"
+  },
+  "workflows": [
+    {
+      "kind": "order",
+      "csPass": 1,
+      "csMs": 762.97,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 493.2,
+      "rustRounded": 0
+    },
+    {
+      "kind": "twins",
+      "csPass": 1,
+      "csMs": 1039.78,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 964.36,
+      "rustRounded": 0
+    },
+    {
+      "kind": "wpf",
+      "csPass": 1,
+      "csMs": 2854.21,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 3065.68,
+      "rustRounded": 0
+    },
+    {
+      "kind": "grid",
+      "csPass": 1,
+      "csMs": 1884.08,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1790.2,
+      "rustRounded": 0
+    },
+    {
+      "kind": "note",
+      "csPass": 1,
+      "csMs": 1243.13,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 931.61,
+      "rustRounded": 0
+    },
+    {
+      "kind": "guards",
+      "csPass": 1,
+      "csMs": 626.6,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 491.65,
+      "rustRounded": 0
+    },
+    {
+      "kind": "color",
+      "csPass": 1,
+      "csMs": 479.81,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 357.97,
+      "rustRounded": 0
+    },
+    {
+      "kind": "font",
+      "csPass": 1,
+      "csMs": 740.86,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 435.38,
+      "rustRounded": 0
+    },
+    {
+      "kind": "modal",
+      "csPass": 1,
+      "csMs": 748.89,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 757.52,
+      "rustRounded": 0
+    },
+    {
+      "kind": "files",
+      "csPass": 1,
+      "csMs": 2047.61,
+      "csRounded": 0,
+      "rustPass": 1,
+      "rustMs": 1815.06,
+      "rustRounded": 0
+    }
+  ],
+  "failures": [],
+  "guards": {
+    "cs": 11,
+    "rust": 11
+  },
+  "performance": [
+    {
+      "host": "cs",
+      "successfulPairs": 132,
+      "idleMs": 85,
+      "readyMs": 103.6,
+      "firstInspectMs": 244.09,
+      "batchMiB": 15.92,
+      "afterMiB": 16.36,
+      "batchCommitMiB": 33.66,
+      "batchCpuMs": 421.88,
+      "batchAppCpuMs": 726.56,
+      "chainCpuMs": 85.94,
+      "chainAppCpuMs": 117.19,
+      "msPerPair": 117.53,
+      "chainMsPerPair": 25.36,
+      "bytesPerPair": 3481.4,
+      "replyTextBytesPerPair": 2232,
+      "chainBytesPerPair": 716,
+      "screenshotMs": 15.34,
+      "pngBytes": 9606,
+      "singleMs": 220.62,
+      "latenciesP50": 118.88,
+      "latenciesP95": 151.44,
+      "latenciesMax": 215.42,
+      "chainLatenciesP50": 22.58,
+      "chainLatenciesP95": 42.76,
+      "chainLatenciesMax": 55.92,
+      "beforeInspectMsP50": 46.09,
+      "beforeInspectMsP95": 70.89,
+      "planMsP50": 20.15,
+      "planMsP95": 32.04,
+      "afterInspectMsP50": 45.44,
+      "afterInspectMsP95": 67.09
+    },
+    {
+      "host": "rust",
+      "successfulPairs": 132,
+      "idleMs": 12.19,
+      "readyMs": 17.14,
+      "firstInspectMs": 90.77,
+      "batchMiB": 3.27,
+      "afterMiB": 3.45,
+      "batchCommitMiB": 3.99,
+      "batchCpuMs": 562.5,
+      "batchAppCpuMs": 765.63,
+      "chainCpuMs": 54.69,
+      "chainAppCpuMs": 78.13,
+      "msPerPair": 135.24,
+      "chainMsPerPair": 11.9,
+      "bytesPerPair": 3502.4,
+      "replyTextBytesPerPair": 2247,
+      "chainBytesPerPair": 736,
+      "screenshotMs": 14.48,
+      "pngBytes": 9606,
+      "singleMs": 244.26,
+      "latenciesP50": 135.05,
+      "latenciesP95": 157.37,
+      "latenciesMax": 167.67,
+      "chainLatenciesP50": 11.81,
+      "chainLatenciesP95": 18.44,
+      "chainLatenciesMax": 20.92,
+      "beforeInspectMsP50": 61.74,
+      "beforeInspectMsP95": 71.08,
+      "planMsP50": 11.28,
+      "planMsP95": 14.42,
+      "afterInspectMsP50": 61.87,
+      "afterInspectMsP95": 75.19
+    }
+  ],
+  "focus": {
+    "reports": 24,
+    "unattributed": 0,
+    "matched": 0,
+    "samples": 7272,
+    "taskIdsTracked": 70,
+    "pointerChanges": 193,
+    "clipboardChanges": 0,
+    "focusChanges": 1,
+    "foregroundChanges": 1
+  },
+  "rounds": {
+    "workflow": 1,
+    "benchmark": 6,
+    "pairsPerSeries": 10
+  },
+  "notes": "Workflow times are medians of successful runs excluding startup. See failures for all unsuccessful tasks. Pointer and clipboard counters are system-wide. Viewer off for timing. CPU in milliseconds per series. Memory is service private working set. Wire bytes are not tokens."
+}

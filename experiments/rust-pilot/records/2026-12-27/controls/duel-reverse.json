@@ -1,0 +1,1480 @@
+{
+  "hosts": {
+    "cs": {
+      "path": "QuietDesktop.exe",
+      "hash": "998fcf3544d7283a9db2a1812df8816f7d78ed864fe0c435669e7ec35bc7212a"
+    },
+    "rust": {
+      "path": "quiet-rust.exe",
+      "hash": "8f3fd31d4b457c146615fef237cc10efd90ed358d7971d5776858cf317e9637f"
+    }
+  },
+  "probe": {
+    "path": "FocusProbe.exe",
+    "hash": "cbc0cb62624600147e65341a2ddc447910e4308da03711bb216fa205ec2a5ca7"
+  },
+  "rounds": 3,
+  "pairs": 10,
+  "focus": {
+    "phase": "stopped",
+    "fgHook": true,
+    "focusHook": true,
+    "elapsedMs": 16433,
+    "cpuMs": 296,
+    "roots": 1,
+    "tracked": 25,
+    "treeErrors": 0,
+    "missedChildren": 0,
+    "olderProcessSightings": 0,
+    "missedReasons": {},
+    "taskIds": 12,
+    "taskIdsTracked": 12,
+    "taskStarts": 12,
+    "taskStartsTracked": 12,
+    "uncertainTaskIds": 0,
+    "samples": 1299,
+    "unavailable": 0,
+    "pointerChanges": 0,
+    "clipboardChanges": 0,
+    "foregroundChanges": 0,
+    "focusChanges": 0,
+    "fgEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "fgSamples": {
+      "total": 1299,
+      "owned": 0,
+      "other": 1299,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusSamples": {
+      "total": 1299,
+      "owned": 0,
+      "other": 1299,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    }
+  },
+  "summary": [
+    {
+      "host": "cs",
+      "successfulPairs": 66,
+      "idleMs": 79.483,
+      "readyMs": 97.774,
+      "firstInspectMs": 238.951,
+      "msPerPair": 127.69,
+      "batchCpuMs": 500,
+      "batchMiB": 15.973,
+      "afterMiB": 16.32,
+      "batchAppCpuMs": 765.625,
+      "batchCommitMiB": 33.66,
+      "chainMsPerPair": 25.761,
+      "chainCpuMs": 78.125,
+      "chainAppCpuMs": 156.25,
+      "chainBytesPerPair": 716,
+      "bytesPerPair": 3483.4,
+      "replyTextBytesPerPair": 2234,
+      "screenshotMs": 15.006,
+      "pngBytes": 9606,
+      "singleMs": 227.455,
+      "latenciesP50": 121.083,
+      "latenciesP95": 146.082,
+      "chainLatenciesP50": 22.779,
+      "chainLatenciesP95": 46.791
+    },
+    {
+      "host": "rust",
+      "successfulPairs": 66,
+      "idleMs": 13.946,
+      "readyMs": 19.381,
+      "firstInspectMs": 100.449,
+      "msPerPair": 52.54,
+      "batchCpuMs": 156.25,
+      "batchMiB": 2.691,
+      "afterMiB": 2.887,
+      "batchAppCpuMs": 359.375,
+      "batchCommitMiB": 3.441,
+      "chainMsPerPair": 13.292,
+      "chainCpuMs": 31.25,
+      "chainAppCpuMs": 62.5,
+      "chainBytesPerPair": 736,
+      "bytesPerPair": 3570,
+      "replyTextBytesPerPair": 2303.8,
+      "screenshotMs": 15.702,
+      "pngBytes": 9620,
+      "singleMs": 113.305,
+      "latenciesP50": 42.296,
+      "latenciesP95": 96.284,
+      "chainLatenciesP50": 13.048,
+      "chainLatenciesP95": 15.348
+    }
+  ],
+  "rows": [
+    {
+      "host": "rust",
+      "round": 1,
+      "refreshed": 0,
+      "automatic": 22,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "servicePid": 57676,
+      "appPid": 54836,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 558.6496,
+        "beforeInspectMs": 14.198999999999955,
+        "planMs": 13.796400000000062,
+        "afterInspectMs": 14.198199999999929,
+        "totalMs": 42.19359999999995
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 750.4341,
+          "beforeInspectMs": 16.045000000000073,
+          "planMs": 12.975499999999897,
+          "afterInspectMs": 14.776900000000069,
+          "totalMs": 43.79740000000004
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 794.2402999999999,
+          "beforeInspectMs": 15.053999999999974,
+          "planMs": 12.320300000000088,
+          "afterInspectMs": 14.742199999999912,
+          "totalMs": 42.116499999999974
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 836.3634999999999,
+          "beforeInspectMs": 13.552400000000034,
+          "planMs": 13.391999999999939,
+          "afterInspectMs": 14.239400000000046,
+          "totalMs": 41.18380000000002
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 877.5541999999999,
+          "beforeInspectMs": 68.62990000000013,
+          "planMs": 12.815099999999802,
+          "afterInspectMs": 14.839300000000094,
+          "totalMs": 96.28430000000003
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 973.8472,
+          "beforeInspectMs": 14.468999999999824,
+          "planMs": 12.178100000000086,
+          "afterInspectMs": 14.405500000000075,
+          "totalMs": 41.052599999999984
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1014.9069000000001,
+          "beforeInspectMs": 14.83179999999993,
+          "planMs": 13.105199999999968,
+          "afterInspectMs": 13.967000000000098,
+          "totalMs": 41.903999999999996
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1056.8174000000001,
+          "beforeInspectMs": 14.584699999999884,
+          "planMs": 13.975599999999986,
+          "afterInspectMs": 14.23680000000013,
+          "totalMs": 42.7971
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 1099.6208000000001,
+          "beforeInspectMs": 13.208300000000008,
+          "planMs": 12.952699999999822,
+          "afterInspectMs": 64.64710000000014,
+          "totalMs": 90.80809999999997
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 1190.4618,
+          "beforeInspectMs": 13.878100000000131,
+          "planMs": 12.924099999999953,
+          "afterInspectMs": 14.502700000000004,
+          "totalMs": 41.30490000000009
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 1231.7757000000001,
+          "beforeInspectMs": 14.076599999999871,
+          "planMs": 12.514499999999998,
+          "afterInspectMs": 14.075700000000097,
+          "totalMs": 40.66679999999997
+        }
+      ],
+      "idleMs": 13.946399999999997,
+      "readyMs": 19.381199999999993,
+      "firstInspectMs": 97.09299999999996,
+      "batchMs": 522.0175999999999,
+      "msPerPair": 52.20175999999999,
+      "medianPairMs": 42.010249999999985,
+      "latencies": [
+        43.79740000000004,
+        42.116499999999974,
+        41.18380000000002,
+        96.28430000000003,
+        41.052599999999984,
+        41.903999999999996,
+        42.7971,
+        90.80809999999997,
+        41.30490000000009,
+        40.66679999999997
+      ],
+      "chainLatencies": [
+        14.531799999999976,
+        12.843000000000075,
+        13.283599999999979,
+        12.724500000000035,
+        12.418199999999842,
+        12.702800000000025,
+        13.121299999999792,
+        14.112300000000005,
+        13.910900000000083,
+        13.25019999999995
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4200,
+        "textBytes": 2830
+      },
+      "chainMsPerPair": 13.29185,
+      "chainBytesPerPair": 736,
+      "chainCpuMs": 31.25,
+      "chainAppCpuMs": 62.5,
+      "batchAppCpuMs": 437.5,
+      "batchCommitMiB": 3.3828125,
+      "batchCpuMs": 109.375,
+      "batchMiB": 2.64453125,
+      "afterMiB": 2.88671875,
+      "bytesPerPair": 3570,
+      "replyTextBytesPerPair": 2303.8,
+      "screenshotMs": 15.701699999999846,
+      "pngBytes": 9620,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12943,
+        "textBytes": 0
+      },
+      "singleMs": 115.8596,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4407,
+        "textBytes": 3469
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 30056,
+        "textBytes": 23038
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 63644,
+        "textBytes": 34888
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 1.140625,
+          "commitMiB": 1.63671875,
+          "cpuMs": 15.625,
+          "appCpuMs": 125,
+          "appCommitMiB": 25.91796875
+        },
+        "warm": {
+          "privateMiB": 2.37109375,
+          "commitMiB": 3.12890625,
+          "cpuMs": 93.75,
+          "appCpuMs": 187.5,
+          "appCommitMiB": 27.2265625
+        },
+        "batch": {
+          "privateMiB": 2.64453125,
+          "commitMiB": 3.3828125,
+          "cpuMs": 203.125,
+          "appCpuMs": 625,
+          "appCommitMiB": 31.28125
+        },
+        "after": {
+          "privateMiB": 2.88671875,
+          "commitMiB": 3.66015625,
+          "cpuMs": 234.375,
+          "appCpuMs": 718.75,
+          "appCommitMiB": 31.95703125
+        },
+        "chain": {
+          "privateMiB": 2.88671875,
+          "commitMiB": 3.6640625,
+          "cpuMs": 265.625,
+          "appCpuMs": 781.25,
+          "appCommitMiB": 32.77734375
+        }
+      }
+    },
+    {
+      "host": "cs",
+      "round": 1,
+      "refreshed": 0,
+      "automatic": 0,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "servicePid": 56676,
+      "appPid": 44920,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 785.502,
+        "beforeInspectMs": 50.48459999999977,
+        "planMs": 40.88239999999996,
+        "afterInspectMs": 49.50460000000021,
+        "totalMs": 140.87159999999994
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 1083.1214999999997,
+          "beforeInspectMs": 73.00939999999991,
+          "planMs": 23.48610000000008,
+          "afterInspectMs": 49.5286000000001,
+          "totalMs": 146.0241000000001
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 1229.1562999999996,
+          "beforeInspectMs": 48.43380000000025,
+          "planMs": 22.895700000000033,
+          "afterInspectMs": 49.36689999999999,
+          "totalMs": 120.69640000000027
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 1349.8613999999998,
+          "beforeInspectMs": 48.464800000000196,
+          "planMs": 22.33299999999963,
+          "afterInspectMs": 47.98900000000003,
+          "totalMs": 118.78679999999986
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 1468.6554999999998,
+          "beforeInspectMs": 48.23180000000002,
+          "planMs": 21.26339999999982,
+          "afterInspectMs": 49.33339999999998,
+          "totalMs": 118.82859999999982
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 1587.4908,
+          "beforeInspectMs": 70.0933,
+          "planMs": 22.67789999999968,
+          "afterInspectMs": 48.77629999999999,
+          "totalMs": 141.54749999999967
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1729.0468999999998,
+          "beforeInspectMs": 49.71469999999999,
+          "planMs": 22.306099999999788,
+          "afterInspectMs": 48.357200000000375,
+          "totalMs": 120.37800000000016
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1849.4326999999998,
+          "beforeInspectMs": 49.214800000000196,
+          "planMs": 21.41859999999997,
+          "afterInspectMs": 48.52539999999999,
+          "totalMs": 119.15880000000016
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 1968.5982,
+          "beforeInspectMs": 48.41139999999996,
+          "planMs": 21.969699999999648,
+          "afterInspectMs": 48.628200000000106,
+          "totalMs": 119.00929999999971
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 2087.6154,
+          "beforeInspectMs": 71.41820000000007,
+          "planMs": 24.650299999999334,
+          "afterInspectMs": 47.098399999999856,
+          "totalMs": 143.16689999999926
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 2230.7903999999994,
+          "beforeInspectMs": 46.51230000000032,
+          "planMs": 23.713800000000447,
+          "afterInspectMs": 48.11949999999979,
+          "totalMs": 118.34560000000056
+        }
+      ],
+      "idleMs": 79.48349999999982,
+      "readyMs": 97.77419999999984,
+      "firstInspectMs": 238.95129999999972,
+      "batchMs": 1266.0258999999996,
+      "msPerPair": 126.60258999999996,
+      "medianPairMs": 119.76840000000016,
+      "latencies": [
+        146.0241000000001,
+        120.69640000000027,
+        118.78679999999986,
+        118.82859999999982,
+        141.54749999999967,
+        120.37800000000016,
+        119.15880000000016,
+        119.00929999999971,
+        143.16689999999926,
+        118.34560000000056
+      ],
+      "chainLatencies": [
+        23.261100000000624,
+        22.76140000000032,
+        21.407900000000154,
+        21.638299999999617,
+        22.79700000000048,
+        22.58140000000003,
+        21.593299999999545,
+        23.77049999999963,
+        21.918500000000677,
+        57.59469999999965
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4000,
+        "textBytes": 2650
+      },
+      "chainMsPerPair": 25.934529999999995,
+      "chainBytesPerPair": 716,
+      "chainCpuMs": 31.25,
+      "chainAppCpuMs": 218.75,
+      "batchAppCpuMs": 593.75,
+      "batchCommitMiB": 33.62890625,
+      "batchCpuMs": 609.375,
+      "batchMiB": 15.9296875,
+      "afterMiB": 16.31640625,
+      "bytesPerPair": 3483.4,
+      "replyTextBytesPerPair": 2234,
+      "screenshotMs": 15.006200000000717,
+      "pngBytes": 9606,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12923,
+        "textBytes": 0
+      },
+      "singleMs": 238.23019999999997,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4296,
+        "textBytes": 3384
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 29190,
+        "textBytes": 22340
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 64744,
+        "textBytes": 34109
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 5.86328125,
+          "commitMiB": 24.1328125,
+          "cpuMs": 125,
+          "appCpuMs": 140.625,
+          "appCommitMiB": 25.765625
+        },
+        "warm": {
+          "privateMiB": 10.86328125,
+          "commitMiB": 28.75,
+          "cpuMs": 343.75,
+          "appCpuMs": 281.25,
+          "appCommitMiB": 27.89453125
+        },
+        "batch": {
+          "privateMiB": 15.9296875,
+          "commitMiB": 33.62890625,
+          "cpuMs": 953.125,
+          "appCpuMs": 875,
+          "appCommitMiB": 36.75390625
+        },
+        "after": {
+          "privateMiB": 16.31640625,
+          "commitMiB": 33.98046875,
+          "cpuMs": 1125,
+          "appCpuMs": 1000,
+          "appCommitMiB": 38.69140625
+        },
+        "chain": {
+          "privateMiB": 16.4765625,
+          "commitMiB": 34.1484375,
+          "cpuMs": 1156.25,
+          "appCpuMs": 1218.75,
+          "appCommitMiB": 39.73828125
+        }
+      }
+    },
+    {
+      "host": "cs",
+      "round": 2,
+      "refreshed": 0,
+      "automatic": 0,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "servicePid": 55504,
+      "appPid": 50688,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 790.7444999999998,
+        "beforeInspectMs": 61.13959999999952,
+        "planMs": 40.89460000000054,
+        "afterInspectMs": 52.61380000000008,
+        "totalMs": 154.64800000000014
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 1099.3919999999998,
+          "beforeInspectMs": 76.90790000000015,
+          "planMs": 23.86279999999988,
+          "afterInspectMs": 49.93409999999949,
+          "totalMs": 150.70479999999952
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 1250.107,
+          "beforeInspectMs": 48.47279999999955,
+          "planMs": 22.401499999999942,
+          "afterInspectMs": 50.03240000000005,
+          "totalMs": 120.90669999999955
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 1371.0225999999993,
+          "beforeInspectMs": 48.80130000000008,
+          "planMs": 22.14770000000044,
+          "afterInspectMs": 49.91910000000007,
+          "totalMs": 120.8681000000006
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 1491.8993999999993,
+          "beforeInspectMs": 49.29080000000067,
+          "planMs": 22.397100000000137,
+          "afterInspectMs": 70.66879999999946,
+          "totalMs": 142.35670000000027
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 1634.2658000000001,
+          "beforeInspectMs": 49.70119999999952,
+          "planMs": 22.33129999999983,
+          "afterInspectMs": 48.189400000000205,
+          "totalMs": 120.22189999999955
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1754.4975999999997,
+          "beforeInspectMs": 50.1880000000001,
+          "planMs": 23.460000000000036,
+          "afterInspectMs": 48.51670000000013,
+          "totalMs": 122.16470000000027
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1876.6723000000002,
+          "beforeInspectMs": 49.71209999999974,
+          "planMs": 23.648299999999836,
+          "afterInspectMs": 50.09090000000015,
+          "totalMs": 123.45129999999972
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 2000.1322999999993,
+          "beforeInspectMs": 49.26550000000043,
+          "planMs": 23.17410000000018,
+          "afterInspectMs": 71.95669999999973,
+          "totalMs": 144.39630000000034
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 2144.5374,
+          "beforeInspectMs": 48.36779999999999,
+          "planMs": 24.129399999999805,
+          "afterInspectMs": 48.106299999999464,
+          "totalMs": 120.60349999999926
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 2265.1485999999995,
+          "beforeInspectMs": 49.4409999999998,
+          "planMs": 22.848900000000867,
+          "afterInspectMs": 48.6295999999993,
+          "totalMs": 120.91949999999997
+        }
+      ],
+      "idleMs": 79.21979999999985,
+      "readyMs": 96.89260000000013,
+      "firstInspectMs": 246.96529999999984,
+      "batchMs": 1286.6864999999998,
+      "msPerPair": 128.66864999999999,
+      "medianPairMs": 121.54210000000012,
+      "latencies": [
+        150.70479999999952,
+        120.90669999999955,
+        120.8681000000006,
+        142.35670000000027,
+        120.22189999999955,
+        122.16470000000027,
+        123.45129999999972,
+        144.39630000000034,
+        120.60349999999926,
+        120.91949999999997
+      ],
+      "chainLatencies": [
+        23.880199999999604,
+        22.917900000000373,
+        21.072699999998804,
+        23.95629999999983,
+        23.821100000001024,
+        23.621499999999287,
+        24.372199999999793,
+        23.501100000001315,
+        46.79119999999966,
+        23.647000000000844
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4000,
+        "textBytes": 2650
+      },
+      "chainMsPerPair": 25.760579999999937,
+      "chainBytesPerPair": 716,
+      "chainCpuMs": 78.125,
+      "chainAppCpuMs": 156.25,
+      "batchAppCpuMs": 843.75,
+      "batchCommitMiB": 33.66015625,
+      "batchCpuMs": 375,
+      "batchMiB": 15.97265625,
+      "afterMiB": 16.3203125,
+      "bytesPerPair": 3483.4,
+      "replyTextBytesPerPair": 2234,
+      "screenshotMs": 14.57970000000023,
+      "pngBytes": 9606,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12923,
+        "textBytes": 0
+      },
+      "singleMs": 227.45500000000084,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4296,
+        "textBytes": 3384
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 29190,
+        "textBytes": 22340
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 64744,
+        "textBytes": 34109
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 5.84375,
+          "commitMiB": 24.1015625,
+          "cpuMs": 125,
+          "appCpuMs": 125,
+          "appCommitMiB": 25.703125
+        },
+        "warm": {
+          "privateMiB": 10.78125,
+          "commitMiB": 28.66796875,
+          "cpuMs": 406.25,
+          "appCpuMs": 265.625,
+          "appCommitMiB": 27.8125
+        },
+        "batch": {
+          "privateMiB": 15.97265625,
+          "commitMiB": 33.66015625,
+          "cpuMs": 781.25,
+          "appCpuMs": 1109.375,
+          "appCommitMiB": 37.609375
+        },
+        "after": {
+          "privateMiB": 16.3203125,
+          "commitMiB": 33.98046875,
+          "cpuMs": 828.125,
+          "appCpuMs": 1250,
+          "appCommitMiB": 38.34765625
+        },
+        "chain": {
+          "privateMiB": 16.484375,
+          "commitMiB": 34.1875,
+          "cpuMs": 906.25,
+          "appCpuMs": 1406.25,
+          "appCommitMiB": 39.7109375
+        }
+      }
+    },
+    {
+      "host": "rust",
+      "round": 2,
+      "refreshed": 0,
+      "automatic": 22,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "servicePid": 49468,
+      "appPid": 54948,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 611.1496000000006,
+        "beforeInspectMs": 16.290899999999965,
+        "planMs": 14.475500000000466,
+        "afterInspectMs": 15.71599999999853,
+        "totalMs": 46.48239999999896
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 806.5030999999999,
+          "beforeInspectMs": 15.06000000000131,
+          "planMs": 14.097799999999552,
+          "afterInspectMs": 15.167900000000373,
+          "totalMs": 44.325700000001234
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 850.8371000000006,
+          "beforeInspectMs": 14.69839999999931,
+          "planMs": 13.729199999999764,
+          "afterInspectMs": 14.048200000001088,
+          "totalMs": 42.47580000000016
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 893.3190000000013,
+          "beforeInspectMs": 14.751499999998487,
+          "planMs": 12.065300000000207,
+          "afterInspectMs": 15.050699999999779,
+          "totalMs": 41.86749999999847
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 935.1912000000011,
+          "beforeInspectMs": 68.98109999999906,
+          "planMs": 13.631000000001222,
+          "afterInspectMs": 15.418799999999464,
+          "totalMs": 98.03089999999975
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 1033.2273000000005,
+          "beforeInspectMs": 13.67870000000039,
+          "planMs": 12.574000000000524,
+          "afterInspectMs": 14.884399999999005,
+          "totalMs": 41.13709999999992
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1074.368700000001,
+          "beforeInspectMs": 13.445700000000215,
+          "planMs": 12.895899999999529,
+          "afterInspectMs": 13.220600000000559,
+          "totalMs": 39.5622000000003
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1113.9339,
+          "beforeInspectMs": 14.924000000000888,
+          "planMs": 12.999099999999089,
+          "afterInspectMs": 13.421000000000276,
+          "totalMs": 41.34410000000025
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 1155.2807000000012,
+          "beforeInspectMs": 14.536799999999857,
+          "planMs": 12.133099999999104,
+          "afterInspectMs": 66.73130000000128,
+          "totalMs": 93.40120000000024
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 1248.6879000000008,
+          "beforeInspectMs": 14.846999999999753,
+          "planMs": 13.061599999999089,
+          "afterInspectMs": 13.578200000001743,
+          "totalMs": 41.486800000000585
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 1290.1785,
+          "beforeInspectMs": 14.113500000001295,
+          "planMs": 13.414899999999761,
+          "afterInspectMs": 14.190599999999904,
+          "totalMs": 41.71900000000096
+        }
+      ],
+      "idleMs": 15.045200000000477,
+      "readyMs": 20.606800000001385,
+      "firstInspectMs": 100.44859999999971,
+      "batchMs": 525.401100000001,
+      "msPerPair": 52.5401100000001,
+      "medianPairMs": 41.793249999999716,
+      "latencies": [
+        44.325700000001234,
+        42.47580000000016,
+        41.86749999999847,
+        98.03089999999975,
+        41.13709999999992,
+        39.5622000000003,
+        41.34410000000025,
+        93.40120000000024,
+        41.486800000000585,
+        41.71900000000096
+      ],
+      "chainLatencies": [
+        13.795599999999467,
+        12.57799999999952,
+        13.899600000000646,
+        12.864700000000084,
+        11.569900000000416,
+        12.475000000000364,
+        12.00119999999879,
+        13.719999999999345,
+        13.398300000000745,
+        12.35359999999855
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4200,
+        "textBytes": 2830
+      },
+      "chainMsPerPair": 12.867369999999937,
+      "chainBytesPerPair": 736,
+      "chainCpuMs": 46.875,
+      "chainAppCpuMs": 62.5,
+      "batchAppCpuMs": 359.375,
+      "batchCommitMiB": 3.44140625,
+      "batchCpuMs": 156.25,
+      "batchMiB": 2.69140625,
+      "afterMiB": 2.84765625,
+      "bytesPerPair": 3570,
+      "replyTextBytesPerPair": 2303.8,
+      "screenshotMs": 16.01590000000033,
+      "pngBytes": 9606,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12923,
+        "textBytes": 0
+      },
+      "singleMs": 113.28070000000116,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4407,
+        "textBytes": 3469
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 30056,
+        "textBytes": 23038
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 63624,
+        "textBytes": 34888
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 1.1328125,
+          "commitMiB": 1.63671875,
+          "cpuMs": 0,
+          "appCpuMs": 171.875,
+          "appCommitMiB": 25.73046875
+        },
+        "warm": {
+          "privateMiB": 2.51953125,
+          "commitMiB": 3.296875,
+          "cpuMs": 93.75,
+          "appCpuMs": 250,
+          "appCommitMiB": 26.91015625
+        },
+        "batch": {
+          "privateMiB": 2.69140625,
+          "commitMiB": 3.44140625,
+          "cpuMs": 250,
+          "appCpuMs": 609.375,
+          "appCommitMiB": 31.01953125
+        },
+        "after": {
+          "privateMiB": 2.84765625,
+          "commitMiB": 3.6328125,
+          "cpuMs": 265.625,
+          "appCpuMs": 656.25,
+          "appCommitMiB": 31.66796875
+        },
+        "chain": {
+          "privateMiB": 2.84765625,
+          "commitMiB": 3.6328125,
+          "cpuMs": 312.5,
+          "appCpuMs": 718.75,
+          "appCommitMiB": 32.484375
+        }
+      }
+    },
+    {
+      "host": "rust",
+      "round": 3,
+      "refreshed": 0,
+      "automatic": 22,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "servicePid": 54756,
+      "appPid": 37448,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 566.8498,
+        "beforeInspectMs": 16.017900000000736,
+        "planMs": 15.93789999999899,
+        "afterInspectMs": 15.884100000001126,
+        "totalMs": 47.83990000000085
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 767.6440999999995,
+          "beforeInspectMs": 15.78360000000066,
+          "planMs": 14.194900000000416,
+          "afterInspectMs": 14.593699999999444,
+          "totalMs": 44.57220000000052
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 812.2227000000003,
+          "beforeInspectMs": 15.028800000000047,
+          "planMs": 12.33770000000004,
+          "afterInspectMs": 15.15560000000005,
+          "totalMs": 42.52210000000014
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 854.7490999999991,
+          "beforeInspectMs": 14.617700000000696,
+          "planMs": 12.485099999999875,
+          "afterInspectMs": 14.209899999999834,
+          "totalMs": 41.312700000000405
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 896.0651999999991,
+          "beforeInspectMs": 66.1140000000014,
+          "planMs": 13.459999999999127,
+          "afterInspectMs": 14.262099999999919,
+          "totalMs": 93.83610000000044
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 989.9060000000009,
+          "beforeInspectMs": 14.197699999998804,
+          "planMs": 13.210699999999633,
+          "afterInspectMs": 14.309300000000803,
+          "totalMs": 41.71769999999924
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1031.627699999999,
+          "beforeInspectMs": 14.77650000000176,
+          "planMs": 12.685199999999895,
+          "afterInspectMs": 15.348599999999351,
+          "totalMs": 42.81030000000101
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1074.4415000000008,
+          "beforeInspectMs": 14.141699999998309,
+          "planMs": 12.493000000000393,
+          "afterInspectMs": 13.787700000000768,
+          "totalMs": 40.42239999999947
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 1114.8680999999997,
+          "beforeInspectMs": 14.39310000000114,
+          "planMs": 12.469199999999546,
+          "afterInspectMs": 66.23079999999936,
+          "totalMs": 93.09310000000005
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 1207.9665999999997,
+          "beforeInspectMs": 14.706299999999828,
+          "planMs": 13.766700000000128,
+          "afterInspectMs": 14.1846000000005,
+          "totalMs": 42.65760000000046
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 1250.6278999999995,
+          "beforeInspectMs": 14.705500000000029,
+          "planMs": 13.703700000000026,
+          "afterInspectMs": 15.310100000000602,
+          "totalMs": 43.71930000000066
+        }
+      ],
+      "idleMs": 13.255999999999403,
+      "readyMs": 19.087799999999334,
+      "firstInspectMs": 101.26490000000013,
+      "batchMs": 526.7107999999989,
+      "msPerPair": 52.67107999999989,
+      "medianPairMs": 42.73395000000073,
+      "latencies": [
+        44.57220000000052,
+        42.52210000000014,
+        41.312700000000405,
+        93.83610000000044,
+        41.71769999999924,
+        42.81030000000101,
+        40.42239999999947,
+        93.09310000000005,
+        42.65760000000046,
+        43.71930000000066
+      ],
+      "chainLatencies": [
+        13.977199999999357,
+        12.972400000000562,
+        13.960399999999936,
+        12.105400000000373,
+        15.347600000000966,
+        12.974299999999857,
+        11.844100000000253,
+        12.091899999999441,
+        15.77350000000115,
+        14.787800000000061
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4200,
+        "textBytes": 2830
+      },
+      "chainMsPerPair": 13.585399999999936,
+      "chainBytesPerPair": 736,
+      "chainCpuMs": 31.25,
+      "chainAppCpuMs": 93.75,
+      "batchAppCpuMs": 234.375,
+      "batchCommitMiB": 3.484375,
+      "batchCpuMs": 328.125,
+      "batchMiB": 2.7265625,
+      "afterMiB": 2.9296875,
+      "bytesPerPair": 3570,
+      "replyTextBytesPerPair": 2303.8,
+      "screenshotMs": 15.323300000000017,
+      "pngBytes": 9620,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12943,
+        "textBytes": 0
+      },
+      "singleMs": 113.304900000001,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4407,
+        "textBytes": 3469
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 30056,
+        "textBytes": 23038
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 63644,
+        "textBytes": 34888
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 1.12890625,
+          "commitMiB": 1.625,
+          "cpuMs": 0,
+          "appCpuMs": 156.25,
+          "appCommitMiB": 25.8515625
+        },
+        "warm": {
+          "privateMiB": 2.56640625,
+          "commitMiB": 3.32421875,
+          "cpuMs": 62.5,
+          "appCpuMs": 218.75,
+          "appCommitMiB": 27.0703125
+        },
+        "batch": {
+          "privateMiB": 2.7265625,
+          "commitMiB": 3.484375,
+          "cpuMs": 390.625,
+          "appCpuMs": 453.125,
+          "appCommitMiB": 30.875
+        },
+        "after": {
+          "privateMiB": 2.9296875,
+          "commitMiB": 3.6875,
+          "cpuMs": 437.5,
+          "appCpuMs": 546.875,
+          "appCommitMiB": 31.6328125
+        },
+        "chain": {
+          "privateMiB": 2.9296875,
+          "commitMiB": 3.6875,
+          "cpuMs": 468.75,
+          "appCpuMs": 640.625,
+          "appCommitMiB": 32.453125
+        }
+      }
+    },
+    {
+      "host": "cs",
+      "round": 3,
+      "refreshed": 0,
+      "automatic": 0,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "servicePid": 51876,
+      "appPid": 58764,
+      "successfulPairs": 22,
+      "warmupTiming": {
+        "counter": 1,
+        "firstRpcId": 9,
+        "startMs": 782.3324000000011,
+        "beforeInspectMs": 50.00699999999961,
+        "planMs": 39.678900000000795,
+        "afterInspectMs": 48.927999999999884,
+        "totalMs": 138.61390000000029
+      },
+      "pairTimings": [
+        {
+          "counter": 2,
+          "firstRpcId": 13,
+          "startMs": 1064.6247000000003,
+          "beforeInspectMs": 73.21969999999965,
+          "planMs": 24.553400000000693,
+          "afterInspectMs": 48.3093000000008,
+          "totalMs": 146.08240000000114
+        },
+        {
+          "counter": 3,
+          "firstRpcId": 16,
+          "startMs": 1210.7178000000004,
+          "beforeInspectMs": 50.390800000001036,
+          "planMs": 22.8216999999986,
+          "afterInspectMs": 49.30610000000161,
+          "totalMs": 122.51860000000124
+        },
+        {
+          "counter": 4,
+          "firstRpcId": 19,
+          "startMs": 1333.2452000000012,
+          "beforeInspectMs": 47.823199999998906,
+          "planMs": 21.647800000000643,
+          "afterInspectMs": 49.376000000000204,
+          "totalMs": 118.84699999999975
+        },
+        {
+          "counter": 5,
+          "firstRpcId": 22,
+          "startMs": 1452.1003,
+          "beforeInspectMs": 48.97620000000097,
+          "planMs": 21.782600000000457,
+          "afterInspectMs": 50.488499999999476,
+          "totalMs": 121.2473000000009
+        },
+        {
+          "counter": 6,
+          "firstRpcId": 25,
+          "startMs": 1573.3559000000005,
+          "beforeInspectMs": 69.86230000000069,
+          "planMs": 22.403199999998833,
+          "afterInspectMs": 48.53530000000137,
+          "totalMs": 140.8008000000009
+        },
+        {
+          "counter": 7,
+          "firstRpcId": 28,
+          "startMs": 1714.1651000000002,
+          "beforeInspectMs": 48.56600000000071,
+          "planMs": 22.169799999999668,
+          "afterInspectMs": 50.004800000000614,
+          "totalMs": 120.740600000001
+        },
+        {
+          "counter": 8,
+          "firstRpcId": 31,
+          "startMs": 1834.9161000000004,
+          "beforeInspectMs": 49.66690000000017,
+          "planMs": 23.278599999999642,
+          "afterInspectMs": 50.08129999999983,
+          "totalMs": 123.02679999999964
+        },
+        {
+          "counter": 9,
+          "firstRpcId": 34,
+          "startMs": 1957.9511000000002,
+          "beforeInspectMs": 49.52090000000135,
+          "planMs": 22.060099999998783,
+          "afterInspectMs": 49.673000000000684,
+          "totalMs": 121.25400000000081
+        },
+        {
+          "counter": 10,
+          "firstRpcId": 37,
+          "startMs": 2079.2129000000004,
+          "beforeInspectMs": 69.50669999999991,
+          "planMs": 25.038700000000972,
+          "afterInspectMs": 49.398299999998926,
+          "totalMs": 143.9436999999998
+        },
+        {
+          "counter": 11,
+          "firstRpcId": 40,
+          "startMs": 2223.165500000001,
+          "beforeInspectMs": 48.52419999999984,
+          "planMs": 22.777399999999034,
+          "afterInspectMs": 47.04630000000179,
+          "totalMs": 118.34790000000066
+        }
+      ],
+      "idleMs": 80.32150000000001,
+      "readyMs": 98.18370000000141,
+      "firstInspectMs": 238.40099999999984,
+      "batchMs": 1276.8996000000006,
+      "msPerPair": 127.68996000000007,
+      "medianPairMs": 121.88630000000103,
+      "latencies": [
+        146.08240000000114,
+        122.51860000000124,
+        118.84699999999975,
+        121.2473000000009,
+        140.8008000000009,
+        120.740600000001,
+        123.02679999999964,
+        121.25400000000081,
+        143.9436999999998,
+        118.34790000000066
+      ],
+      "chainLatencies": [
+        25.110999999998967,
+        22.323699999999008,
+        22.027600000001257,
+        21.755300000000716,
+        21.157799999999042,
+        22.247999999999593,
+        23.31550000000061,
+        22.02089999999953,
+        21.601599999999962,
+        21.14810000000034
+      ],
+      "chainWire": {
+        "calls": 10,
+        "requestBytes": 3160,
+        "replyBytes": 4000,
+        "textBytes": 2650
+      },
+      "chainMsPerPair": 22.272869999999966,
+      "chainBytesPerPair": 716,
+      "chainCpuMs": 78.125,
+      "chainAppCpuMs": 156.25,
+      "batchAppCpuMs": 765.625,
+      "batchCommitMiB": 33.74609375,
+      "batchCpuMs": 500,
+      "batchMiB": 15.99609375,
+      "afterMiB": 16.36328125,
+      "bytesPerPair": 3483.4,
+      "replyTextBytesPerPair": 2234,
+      "screenshotMs": 15.850099999999657,
+      "pngBytes": 9606,
+      "screenshotWire": {
+        "calls": 1,
+        "requestBytes": 129,
+        "replyBytes": 12923,
+        "textBytes": 0
+      },
+      "singleMs": 223.43349999999919,
+      "singleWire": {
+        "calls": 4,
+        "requestBytes": 582,
+        "replyBytes": 4296,
+        "textBytes": 3384
+      },
+      "batchWire": {
+        "calls": 30,
+        "requestBytes": 5644,
+        "replyBytes": 29190,
+        "textBytes": 22340
+      },
+      "wire": {
+        "calls": 63,
+        "requestBytes": 11684,
+        "replyBytes": 64744,
+        "textBytes": 34109
+      },
+      "stats": {
+        "ready": {
+          "privateMiB": 5.859375,
+          "commitMiB": 24.109375,
+          "cpuMs": 125,
+          "appCpuMs": 140.625,
+          "appCommitMiB": 25.8046875
+        },
+        "warm": {
+          "privateMiB": 10.74609375,
+          "commitMiB": 28.6328125,
+          "cpuMs": 343.75,
+          "appCpuMs": 265.625,
+          "appCommitMiB": 27.453125
+        },
+        "batch": {
+          "privateMiB": 15.99609375,
+          "commitMiB": 33.74609375,
+          "cpuMs": 843.75,
+          "appCpuMs": 1031.25,
+          "appCommitMiB": 37.13671875
+        },
+        "after": {
+          "privateMiB": 16.36328125,
+          "commitMiB": 34.0859375,
+          "cpuMs": 906.25,
+          "appCpuMs": 1187.5,
+          "appCommitMiB": 38.63671875
+        },
+        "chain": {
+          "privateMiB": 16.5234375,
+          "commitMiB": 34.27734375,
+          "cpuMs": 984.375,
+          "appCpuMs": 1343.75,
+          "appCommitMiB": 39.8046875
+        }
+      }
+    }
+  ]
+}

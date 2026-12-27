@@ -85,9 +85,21 @@ internal sealed class DocumentForm : Form {
             flags=noRecent|noChangeDir|hideReadOnly|requirePath|(save?0:requireFile)
         };
         data.buffer=Marshal.AllocHGlobal(2*data.capacity);
+#if QUIET_DELAY_DIALOG
+        string mode=Environment.GetEnvironmentVariable("QC_TEST_DIALOG");
+        bool loading=mode=="loading" || mode=="disabled";
+#endif
         try {
             var initial=(name+"\0").ToCharArray();
             Marshal.Copy(initial,0,data.buffer,initial.Length);
+#if QUIET_DELAY_DIALOG
+            // Test-only builds use a fresh output directory. CreateNew makes
+            // a second dispatch an error even before the dialog appears.
+            using(var mark=new FileStream(file+(save?".save":".open"),FileMode.CreateNew,FileAccess.Write))
+                mark.WriteByte(1);
+            if(loading) Enabled=false;
+            System.Threading.Thread.Sleep(mode=="slow"?1600:mode=="loading"?3300:8000);
+#endif
             bool ok=save?GetSaveFileName(ref data):GetOpenFileName(ref data);
             if(!ok) { state.Text="取消 "+CommDlgExtendedError(); return false; }
             if(!String.Equals(Marshal.PtrToStringUni(data.buffer),file,StringComparison.OrdinalIgnoreCase)) {
@@ -95,6 +107,11 @@ internal sealed class DocumentForm : Form {
                 return false;
             }
             return true;
-        } finally { Marshal.FreeHGlobal(data.buffer); }
+        } finally {
+            Marshal.FreeHGlobal(data.buffer);
+#if QUIET_DELAY_DIALOG
+            if(loading) Enabled=true;
+#endif
+        }
     }
 }

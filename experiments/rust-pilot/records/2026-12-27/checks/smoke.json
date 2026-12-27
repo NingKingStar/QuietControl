@@ -1,0 +1,143 @@
+{
+  "controller": "3BF5E37B1A3A256EE3BE63464F3F83CDA0032817B74077B4CC0566DAC4A60F76",
+  "checks": [
+    {
+      "test": "check-workspace.mjs",
+      "elapsedMs": 28136,
+      "passed": [
+        "PASS companion exited, main retained data, fresh companion rejoined without a new grant",
+        "PASS multi-process input and disk results, excluded peer, two live layers, idle, input during minimize, restore, 16-second empty desktop, independent app launch, stale and cross-project rejection, idle revocation and legacy grant isolation"
+      ],
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 27636,
+        "cpuMs": 562,
+        "roots": 1,
+        "tracked": 15,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 8,
+        "taskIdsTracked": 8,
+        "taskStarts": 8,
+        "taskStartsTracked": 8,
+        "uncertainTaskIds": 0,
+        "samples": 2183,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 2183,
+          "owned": 0,
+          "other": 2183,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 2183,
+          "owned": 0,
+          "other": 2183,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      }
+    },
+    {
+      "test": "test-desktop-consent.mjs",
+      "elapsedMs": 9780,
+      "passed": [
+        "PASS no silent grant for unsupported clients, invalid applications or tool arguments",
+        "PASS one project form, two direct starts, disconnect, stale workspace denial and reuse",
+        "PASS decline, cancel, fabricated scope, stop, disconnect and late acceptance",
+        "PASS duplicate start, unrelated reply and stale concurrent grant",
+        "PASS only one prompt across concurrent clients and delayed workspace discovery",
+        "PASS empty form, Git and csproj roots, Debug/Release, retained grants on restart and on decline",
+        "PASS one approval for five launches across four connections, rebuild and another project executable",
+        "PASS two profiles share the project, each grants once, independent decline and restart",
+        "PASS one chat approval picked up by the open connection and another client",
+        "PASS v1 and v2 remain launch-only until explicit consent",
+        "PASS deepest workspace roots, parent and outside-root denials, root change during pending consent",
+        "PASS a project inside a workspace or monorepo never includes its sibling"
+      ],
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 9491,
+        "cpuMs": 390,
+        "roots": 1,
+        "tracked": 66,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 36,
+        "taskIdsTracked": 36,
+        "taskStarts": 36,
+        "taskStartsTracked": 36,
+        "uncertainTaskIds": 0,
+        "samples": 752,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 752,
+          "owned": 0,
+          "other": 752,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 752,
+          "owned": 0,
+          "other": 752,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      }
+    }
+  ]
+}

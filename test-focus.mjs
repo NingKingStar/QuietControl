@@ -30,13 +30,16 @@ run(csc,['/nologo','/target:exe','/platform:x64','/optimize+','/reference:System
 await observe(probe,async (status,verifyTasks)=>{
   ps('build.ps1','-OutputDirectory',out);
   ps('tests/build-host.ps1','-Main','WorkflowHost','-Directory',out);
-  await status('build');
+  const build=await status('build');
   for(const test of ['test-desktop-discovery.mjs','test-desktop.mjs','test-desktop-plan.mjs','test-interactive.mjs']) {
     copyFileSync(join(root,test),join(out,test));
     console.log(run(process.execPath,[test],out).trim());
   }
   console.log(ps('test-desktop-guards.ps1').trim());
-  await status('regression');
+  const regression=await status('regression');
+  // Preserve the cumulative preflight counts even when a later workflow
+  // fails. The final focus.json continues to cover the entire process tree.
+  writeFileSync(join(dir,'preflight-focus.json'),JSON.stringify({build,regression},null,2)+'\n',{flag:'wx'});
   for(const name of ['workflows.mjs','grid.mjs','wpf.mjs'])
     copyFileSync(join(root,'tests',name),join(out,name));
   const args=['workflows.mjs',String(rounds),...(twins?['--twins-only']:['--guards','--charmap'])];
@@ -49,7 +52,8 @@ await observe(probe,async (status,verifyTasks)=>{
   console.log(rows);
   if(batch.error) throw batch.error;
   const results=rows.split(/\r?\n/).map(row=>JSON.parse(row));
-  verifyTasks(results.flatMap(r=>r.pids));
+  // Each row launches a fresh host and target, including when a PID is reused.
+  verifyTasks(results.flatMap(r=>r.pids),{distinctStarts:true});
   assert(results.every(r=>r.pids.length===2),'missing host or application PID');
   const exact=results.filter(r=>r.exact && !r.error).length;
   // Only dialog() may report the verified whole-pixel conversion. Retain

@@ -1,0 +1,148 @@
+{
+  "build": {
+    "cs": "998fcf3544d7283a9db2a1812df8816f7d78ed864fe0c435669e7ec35bc7212a",
+    "rust": "3eddb2d3f36672cf94677fa1f7e0b5fc439ee49418e1544753bd727ae5a6f9e0",
+    "fixture": "b578fa9cc88eeea10fb5681d1f887b88d149547020bfc72b635cd5d580e3a452"
+  },
+  "workflows": [
+    {
+      "kind": "order",
+      "csPass": 3,
+      "csMs": 679.52,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 243.35,
+      "rustRounded": 0
+    },
+    {
+      "kind": "twins",
+      "csPass": 3,
+      "csMs": 991.38,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 971.62,
+      "rustRounded": 0
+    },
+    {
+      "kind": "wpf",
+      "csPass": 3,
+      "csMs": 2517.96,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 2681.11,
+      "rustRounded": 0
+    },
+    {
+      "kind": "grid",
+      "csPass": 3,
+      "csMs": 1967.88,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 2347.15,
+      "rustRounded": 0
+    },
+    {
+      "kind": "note",
+      "csPass": 3,
+      "csMs": 1082.87,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 977.15,
+      "rustRounded": 0
+    },
+    {
+      "kind": "guards",
+      "csPass": 3,
+      "csMs": 697.6,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 536.44,
+      "rustRounded": 0
+    },
+    {
+      "kind": "color",
+      "csPass": 3,
+      "csMs": 464.54,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 351.87,
+      "rustRounded": 0
+    },
+    {
+      "kind": "font",
+      "csPass": 3,
+      "csMs": 736.87,
+      "csRounded": 1,
+      "rustPass": 3,
+      "rustMs": 641.31,
+      "rustRounded": 1
+    },
+    {
+      "kind": "modal",
+      "csPass": 3,
+      "csMs": 822.29,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 722.83,
+      "rustRounded": 0
+    },
+    {
+      "kind": "files",
+      "csPass": 3,
+      "csMs": 1755.85,
+      "csRounded": 0,
+      "rustPass": 3,
+      "rustMs": 1629.74,
+      "rustRounded": 0
+    }
+  ],
+  "failures": [],
+  "guards": {},
+  "performance": [],
+  "filePairs": 21,
+  "replyVolume": {
+    "pairs": 30,
+    "cs": {
+      "calls": 430,
+      "textBytes": 411629,
+      "pngBytes": 92068
+    },
+    "rust": {
+      "calls": 429,
+      "textBytes": 409081,
+      "pngBytes": 92068
+    }
+  },
+  "workflowOutcomes": [
+    {
+      "host": "cs",
+      "total": 30,
+      "exact": 29,
+      "rounded": 1,
+      "failed": 0
+    },
+    {
+      "host": "rust",
+      "total": 30,
+      "exact": 29,
+      "rounded": 1,
+      "failed": 0
+    }
+  ],
+  "focus": {
+    "reports": 60,
+    "unattributed": 0,
+    "matched": 0,
+    "samples": 10706,
+    "taskIdsTracked": 120,
+    "pointerChanges": 0,
+    "clipboardChanges": 0,
+    "focusChanges": 0,
+    "foregroundChanges": 0,
+    "olderProcessSightings": 0
+  },
+  "rounds": {
+    "workflow": 3
+  },
+  "notes": "Workflow times are medians of successful runs excluding startup. See failures for all unsuccessful tasks. Pointer and clipboard counters are system-wide. Viewer off for timing. CPU in milliseconds per series. Memory is service private working set. replyVolume counts UTF-8 response text and decoded PNG bytes during paired successful actions, excluding setup, audit, teardown and JSON-RPC framing. Wire bytes are not tokens."
+}

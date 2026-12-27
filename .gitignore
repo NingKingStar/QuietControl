@@ -9,6 +9,7 @@
 *.mcpb
 bin/
 obj/
+/experiments/rust-pilot/target/
 
 # Local paths and credentials
 /mcp.json

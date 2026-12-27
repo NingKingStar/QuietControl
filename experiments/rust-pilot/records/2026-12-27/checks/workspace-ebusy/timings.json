@@ -1,0 +1,518 @@
+[
+  {
+    "id": 1,
+    "method": "initialize",
+    "ms": 34.17,
+    "bytes": 502
+  },
+  {
+    "id": 2,
+    "method": "tools/list",
+    "ms": 0.5,
+    "bytes": 4627
+  },
+  {
+    "id": 3,
+    "method": "desktop_status",
+    "ms": 0.62,
+    "bytes": 739
+  },
+  {
+    "id": 4,
+    "method": "desktop_status",
+    "ms": 0.89,
+    "bytes": 739
+  },
+  {
+    "id": 5,
+    "method": "desktop_start",
+    "ms": 21.17,
+    "bytes": 543
+  },
+  {
+    "id": 6,
+    "method": "desktop_status",
+    "ms": 0.81,
+    "bytes": 485
+  },
+  {
+    "id": 7,
+    "method": "list_windows",
+    "ms": 2.75,
+    "bytes": 380
+  },
+  {
+    "id": 8,
+    "method": "desktop_status",
+    "ms": 0.67,
+    "bytes": 485
+  },
+  {
+    "id": 9,
+    "method": "inspect_window",
+    "ms": 68.05,
+    "bytes": 1195
+  },
+  {
+    "id": 10,
+    "method": "desktop_status",
+    "ms": 2.24,
+    "bytes": 487
+  },
+  {
+    "id": 11,
+    "method": "inspect_window",
+    "ms": 43.88,
+    "bytes": 1197
+  },
+  {
+    "id": 12,
+    "method": "desktop_status",
+    "ms": 0.69,
+    "bytes": 487
+  },
+  {
+    "id": 13,
+    "method": "inspect_window",
+    "ms": 42.31,
+    "bytes": 1197
+  },
+  {
+    "id": 14,
+    "method": "desktop_type",
+    "ms": 9.76,
+    "bytes": 298
+  },
+  {
+    "id": 15,
+    "method": "desktop_status",
+    "ms": 0.52,
+    "bytes": 487
+  },
+  {
+    "id": 16,
+    "method": "inspect_window",
+    "ms": 40.81,
+    "bytes": 1221
+  },
+  {
+    "id": 17,
+    "method": "desktop_status",
+    "ms": 0.61,
+    "bytes": 487
+  },
+  {
+    "id": 18,
+    "method": "desktop_status",
+    "ms": 0.55,
+    "bytes": 487
+  },
+  {
+    "id": 19,
+    "method": "inspect_window",
+    "ms": 46.08,
+    "bytes": 1197
+  },
+  {
+    "id": 20,
+    "method": "desktop_plan",
+    "ms": 41.28,
+    "bytes": 441
+  },
+  {
+    "id": 21,
+    "method": "desktop_status",
+    "ms": 0.62,
+    "bytes": 487
+  },
+  {
+    "id": 22,
+    "method": "inspect_window",
+    "ms": 51.12,
+    "bytes": 1303
+  },
+  {
+    "id": 23,
+    "method": "desktop_click",
+    "ms": 24.69,
+    "bytes": 266
+  },
+  {
+    "id": 24,
+    "method": "desktop_status",
+    "ms": 0.5,
+    "bytes": 487
+  },
+  {
+    "id": 25,
+    "method": "inspect_window",
+    "ms": 56.09,
+    "bytes": 1303
+  },
+  {
+    "id": 26,
+    "method": "desktop_status",
+    "ms": 0.55,
+    "bytes": 487
+  },
+  {
+    "id": 27,
+    "method": "inspect_window",
+    "ms": 41.86,
+    "bytes": 1221
+  },
+  {
+    "id": 28,
+    "method": "desktop_plan",
+    "ms": 20.7,
+    "bytes": 441
+  },
+  {
+    "id": 29,
+    "method": "desktop_status",
+    "ms": 0.46,
+    "bytes": 487
+  },
+  {
+    "id": 30,
+    "method": "inspect_window",
+    "ms": 51.36,
+    "bytes": 1303
+  },
+  {
+    "id": 31,
+    "method": "desktop_click",
+    "ms": 8.86,
+    "bytes": 266
+  },
+  {
+    "id": 32,
+    "method": "desktop_status",
+    "ms": 3.63,
+    "bytes": 487
+  },
+  {
+    "id": 33,
+    "method": "inspect_window",
+    "ms": 55.99,
+    "bytes": 1303
+  },
+  {
+    "id": 34,
+    "method": "desktop_stop",
+    "ms": 62.14,
+    "bytes": 205
+  },
+  {
+    "id": 35,
+    "method": "desktop_status",
+    "ms": 0.79,
+    "bytes": 741
+  },
+  {
+    "id": 36,
+    "method": "desktop_status",
+    "ms": 0.85,
+    "bytes": 741
+  },
+  {
+    "id": 37,
+    "method": "desktop_status",
+    "ms": 0.95,
+    "bytes": 741
+  },
+  {
+    "id": 38,
+    "method": "desktop_start",
+    "ms": 19.47,
+    "bytes": 545
+  },
+  {
+    "id": 39,
+    "method": "desktop_status",
+    "ms": 0.72,
+    "bytes": 487
+  },
+  {
+    "id": 40,
+    "method": "list_windows",
+    "ms": 0.55,
+    "bytes": 285
+  },
+  {
+    "id": 41,
+    "method": "desktop_status",
+    "ms": 0.49,
+    "bytes": 487
+  },
+  {
+    "id": 42,
+    "method": "inspect_window",
+    "ms": 43.57,
+    "bytes": 1197
+  },
+  {
+    "id": 43,
+    "method": "desktop_status",
+    "ms": 0.51,
+    "bytes": 487
+  },
+  {
+    "id": 44,
+    "method": "desktop_start",
+    "ms": 0.08,
+    "bytes": 364
+  },
+  {
+    "id": 45,
+    "method": "desktop_status",
+    "ms": 0.4,
+    "bytes": 487
+  },
+  {
+    "id": 46,
+    "method": "desktop_start",
+    "ms": 0.39,
+    "bytes": 401
+  },
+  {
+    "id": 47,
+    "method": "desktop_status",
+    "ms": 0.4,
+    "bytes": 487
+  },
+  {
+    "id": 48,
+    "method": "desktop_start",
+    "ms": 0.46,
+    "bytes": 391
+  },
+  {
+    "id": 49,
+    "method": "desktop_status",
+    "ms": 0.43,
+    "bytes": 487
+  },
+  {
+    "id": 50,
+    "method": "desktop_start",
+    "ms": 6.42,
+    "bytes": 384
+  },
+  {
+    "id": 51,
+    "method": "desktop_status",
+    "ms": 0.43,
+    "bytes": 487
+  },
+  {
+    "id": 52,
+    "method": "desktop_start",
+    "ms": 0.69,
+    "bytes": 381
+  },
+  {
+    "id": 53,
+    "method": "desktop_status",
+    "ms": 0.37,
+    "bytes": 487
+  },
+  {
+    "id": 54,
+    "method": "desktop_start",
+    "ms": 0.76,
+    "bytes": 381
+  },
+  {
+    "id": 55,
+    "method": "desktop_status",
+    "ms": 0.69,
+    "bytes": 487
+  },
+  {
+    "id": 56,
+    "method": "desktop_start",
+    "ms": 0.8,
+    "bytes": 416
+  },
+  {
+    "id": 57,
+    "method": "desktop_status",
+    "ms": 0.43,
+    "bytes": 487
+  },
+  {
+    "id": 58,
+    "method": "list_windows",
+    "ms": 0.52,
+    "bytes": 285
+  },
+  {
+    "id": 59,
+    "method": "desktop_status",
+    "ms": 0.41,
+    "bytes": 487
+  },
+  {
+    "id": 60,
+    "method": "inspect_window",
+    "ms": 37.46,
+    "bytes": 1197
+  },
+  {
+    "id": 61,
+    "method": "desktop_start",
+    "ms": 16.09,
+    "bytes": 814
+  },
+  {
+    "id": 62,
+    "method": "desktop_status",
+    "ms": 1.15,
+    "bytes": 666
+  },
+  {
+    "id": 63,
+    "method": "inspect_window",
+    "ms": 0.59,
+    "bytes": 258
+  },
+  {
+    "id": 64,
+    "method": "desktop_start",
+    "ms": 5.89,
+    "bytes": 422
+  },
+  {
+    "id": 65,
+    "method": "desktop_status",
+    "ms": 0.45,
+    "bytes": 666
+  },
+  {
+    "id": 66,
+    "method": "list_windows",
+    "ms": 3.98,
+    "bytes": 479
+  },
+  {
+    "id": 67,
+    "method": "desktop_status",
+    "ms": 0.56,
+    "bytes": 666
+  },
+  {
+    "id": 68,
+    "method": "desktop_status",
+    "ms": 0.58,
+    "bytes": 666
+  },
+  {
+    "id": 69,
+    "method": "inspect_window",
+    "ms": 52.5,
+    "bytes": 1277
+  },
+  {
+    "id": 70,
+    "method": "desktop_plan",
+    "ms": 48.05,
+    "bytes": 441
+  },
+  {
+    "id": 71,
+    "method": "desktop_status",
+    "ms": 0.36,
+    "bytes": 666
+  },
+  {
+    "id": 72,
+    "method": "inspect_window",
+    "ms": 50.82,
+    "bytes": 1383
+  },
+  {
+    "id": 73,
+    "method": "desktop_click",
+    "ms": 22.49,
+    "bytes": 266
+  },
+  {
+    "id": 74,
+    "method": "desktop_status",
+    "ms": 3.49,
+    "bytes": 666
+  },
+  {
+    "id": 75,
+    "method": "inspect_window",
+    "ms": 49.22,
+    "bytes": 1383
+  },
+  {
+    "id": 76,
+    "method": "desktop_status",
+    "ms": 0.43,
+    "bytes": 666
+  },
+  {
+    "id": 77,
+    "method": "inspect_window",
+    "ms": 39.88,
+    "bytes": 1197
+  },
+  {
+    "id": 78,
+    "method": "desktop_plan",
+    "ms": 23.69,
+    "bytes": 441
+  },
+  {
+    "id": 79,
+    "method": "desktop_status",
+    "ms": 0.54,
+    "bytes": 666
+  },
+  {
+    "id": 80,
+    "method": "inspect_window",
+    "ms": 64.37,
+    "bytes": 1303
+  },
+  {
+    "id": 81,
+    "method": "desktop_click",
+    "ms": 13.46,
+    "bytes": 266
+  },
+  {
+    "id": 82,
+    "method": "desktop_status",
+    "ms": 0.53,
+    "bytes": 666
+  },
+  {
+    "id": 83,
+    "method": "inspect_window",
+    "ms": 50.52,
+    "bytes": 1303
+  },
+  {
+    "id": 84,
+    "method": "desktop_status",
+    "ms": 2.87,
+    "bytes": 666
+  },
+  {
+    "id": 85,
+    "method": "desktop_stop",
+    "ms": 55.65,
+    "bytes": 205
+  },
+  {
+    "id": 86,
+    "method": "desktop_status",
+    "ms": 0.71,
+    "bytes": 741
+  }
+]

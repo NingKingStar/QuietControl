@@ -21,18 +21,26 @@ export async function observe(probe,task) {
   }
   async function status(label) {
     child.stdin.write('status\n');
-    console.log(label,JSON.stringify(await read('running')));
+    const snapshot=await read('running');
+    console.log(label,JSON.stringify(snapshot));
+    return snapshot;
   }
   const ids=new Set();
-  function verifyTasks(pids) {
+  const starts=[];
+  let checkStarts=false;
+  function verifyTasks(pids,{distinctStarts=false}={}) {
     assert(pids.length && pids.every(p=>Number.isSafeInteger(p) && p>0));
-    for(const pid of pids) ids.add(pid);
+    if(distinctStarts) checkStarts=true;
+    for(const pid of pids) {
+      if(distinctStarts || !ids.has(pid)) starts.push(pid);
+      ids.add(pid);
+    }
   }
   try {
     await read('ready');
     await task(status,verifyTasks);
   } finally {
-    if(ids.size) child.stdin.write('verify '+[...ids].join(' ')+'\n');
+    if(ids.size) child.stdin.write('verify '+starts.join(' ')+'\n');
     child.stdin.end();
     const report=await read('stopped');
     writeFileSync(join(dirname(probe),'focus.json'),JSON.stringify(report,null,2)+'\n');
@@ -46,7 +54,13 @@ export async function observe(probe,task) {
     assert.equal((await done)[0],0);
     assert(report.fgHook && report.focusHook && report.samples>0 && report.tracked>1);
     assert.equal(report.treeErrors,0,'process discovery unavailable');
+    if(report.missedReasons) assert.equal(Object.values(report.missedReasons).reduce((a,b)=>a+b,0),
+      report.missedChildren,'incomplete process discovery diagnostics');
     assert.equal(report.taskIds,ids.size,'task PID audit missing');
+    if(checkStarts) {
+      assert.equal(report.taskStarts,starts.length,'workflow launch audit missing');
+      assert.equal(report.taskStartsTracked,starts.length,'not all workflow process lifetimes were observed');
+    }
     for(const key of ['fgSamples','focusSamples','fgEvents','focusEvents']) {
       assert.equal(report[key].owned,0,'test process matched '+key);
       assert.equal(report[key].taskMatches,0,'workflow PID matched '+key);

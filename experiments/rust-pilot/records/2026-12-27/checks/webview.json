@@ -1,0 +1,58 @@
+{
+  "source": "Manual summary of console results for the offline sample. Temporary profiles and captures removed.",
+  "runtime": "159.0.4402.78",
+  "sdk": "1.0.4402.50",
+  "standard": {
+    "uiFlags": 223,
+    "exitCode": 2,
+    "expectBlockedExitCode": 0,
+    "rendered": false,
+    "state": "Failed",
+    "stage": "renderer-blocked",
+    "failure": "failure RenderProcessExited LaunchFailed 18"
+  },
+  "privateStation": {
+    "scope": "One authorized temporary station, noninteractive, unprivileged sample, browser sandbox, kill-on-close job capped at 32 processes. Station isolation substituted for the conflicting job UI limits only in this experiment.",
+    "genericCapture": false,
+    "capture": "CoreWebView2.CapturePreviewAsync",
+    "rounds": [
+      {
+        "clickMs": 98.92,
+        "beforeMs": 24.07,
+        "afterMs": 24.05,
+        "focusSamples": 1247,
+        "trustedClick": true,
+        "savedResults": 1,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0
+      },
+      {
+        "clickMs": 101.27,
+        "beforeMs": 25.77,
+        "afterMs": 24.12,
+        "focusSamples": 1269,
+        "trustedClick": true,
+        "savedResults": 1,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0
+      },
+      {
+        "clickMs": 99.26,
+        "beforeMs": 23.75,
+        "afterMs": 23.41,
+        "focusSamples": 1081,
+        "trustedClick": true,
+        "savedResults": 1,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0
+      }
+    ],
+    "stationOpenAfterCleanupWin32Error": 2
+  }
+}

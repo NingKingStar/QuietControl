@@ -1,0 +1,164 @@
+[
+  {
+    "id": 1,
+    "method": "initialize",
+    "ms": 8.84,
+    "bytes": 502
+  },
+  {
+    "id": 2,
+    "method": "tools/list",
+    "ms": 0.58,
+    "bytes": 4627
+  },
+  {
+    "id": 3,
+    "method": "desktop_status",
+    "ms": 0.77,
+    "bytes": 692
+  },
+  {
+    "id": 4,
+    "method": "desktop_status",
+    "ms": 0.63,
+    "bytes": 692
+  },
+  {
+    "id": 5,
+    "method": "desktop_start",
+    "ms": 24.17,
+    "bytes": 563
+  },
+  {
+    "id": 6,
+    "method": "desktop_status",
+    "ms": 1.07,
+    "bytes": 454
+  },
+  {
+    "id": 7,
+    "method": "list_windows",
+    "ms": 0.67,
+    "bytes": 288
+  },
+  {
+    "id": 8,
+    "method": "desktop_status",
+    "ms": 0.75,
+    "bytes": 454
+  },
+  {
+    "id": 9,
+    "method": "inspect_window",
+    "ms": 37.82,
+    "bytes": 1613
+  },
+  {
+    "id": 10,
+    "method": "desktop_status",
+    "ms": 0.72,
+    "bytes": 456
+  },
+  {
+    "id": 11,
+    "method": "desktop_click",
+    "ms": 0.66,
+    "bytes": 418
+  },
+  {
+    "id": 12,
+    "method": "desktop_status",
+    "ms": 0.54,
+    "bytes": 456
+  },
+  {
+    "id": 13,
+    "method": "inspect_window",
+    "ms": 16.96,
+    "bytes": 1615
+  },
+  {
+    "id": 14,
+    "method": "desktop_status",
+    "ms": 0.68,
+    "bytes": 456
+  },
+  {
+    "id": 15,
+    "method": "inspect_window",
+    "ms": 18.16,
+    "bytes": 1615
+  },
+  {
+    "id": 16,
+    "method": "desktop_status",
+    "ms": 0.54,
+    "bytes": 456
+  },
+  {
+    "id": 17,
+    "method": "desktop_click",
+    "ms": 7.04,
+    "bytes": 431
+  },
+  {
+    "id": 18,
+    "method": "desktop_status",
+    "ms": 0.5,
+    "bytes": 456
+  },
+  {
+    "id": 19,
+    "method": "inspect_window",
+    "ms": 16.86,
+    "bytes": 1615
+  },
+  {
+    "id": 20,
+    "method": "desktop_status",
+    "ms": 0.51,
+    "bytes": 456
+  },
+  {
+    "id": 21,
+    "method": "inspect_window",
+    "ms": 18.12,
+    "bytes": 1615
+  },
+  {
+    "id": 22,
+    "method": "desktop_status",
+    "ms": 0.51,
+    "bytes": 456
+  },
+  {
+    "id": 23,
+    "method": "desktop_click",
+    "ms": 9.45,
+    "bytes": 266
+  },
+  {
+    "id": 24,
+    "method": "desktop_status",
+    "ms": 0.63,
+    "bytes": 456
+  },
+  {
+    "id": 25,
+    "method": "inspect_window",
+    "ms": 17,
+    "bytes": 1624
+  },
+  {
+    "id": 26,
+    "method": "desktop_stop",
+    "ms": 20.46,
+    "bytes": 205
+  },
+  {
+    "id": 27,
+    "method": "desktop_status",
+    "ms": 0.6,
+    "bytes": 694
+  }
+]

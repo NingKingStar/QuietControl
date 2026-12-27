@@ -1,0 +1,151 @@
+{
+  "rustHash": "8f3fd31d4b457c146615fef237cc10efd90ed358d7971d5776858cf317e9637f",
+  "live": false,
+  "denied": [
+    "disabled",
+    "bad-record",
+    "no-project",
+    "too-long",
+    "non-utf8",
+    "missing-file",
+    "outside",
+    "prefix",
+    "relative",
+    "escape",
+    "invalid",
+    "console",
+    "missing",
+    "trailing-slash",
+    "argument",
+    "ads",
+    "not-exe",
+    "wildcard",
+    "null",
+    "consent",
+    "directory",
+    "arguments",
+    "existing",
+    "pick",
+    "demo",
+    "junction",
+    "hardlink",
+    "duplicate-name",
+    "not-allowed-after-revoke"
+  ],
+  "compatible": [
+    "disabled",
+    "v1-local",
+    "v1-folder",
+    "v2",
+    "v3",
+    "v3-mixed",
+    "v3-local",
+    "bom",
+    "bad-record",
+    "no-project",
+    "too-long"
+  ],
+  "verified": [
+    {
+      "host": "cs",
+      "server": 59336,
+      "pid": 55184,
+      "file": "QCCount5a40eacd77894dd.exe",
+      "startMs": 55.66,
+      "result": "clicked exactly once"
+    },
+    {
+      "host": "rust",
+      "server": 58456,
+      "pid": 55352,
+      "file": "QCCount5a40eacd77894dd.exe",
+      "startMs": 14.12,
+      "result": "clicked exactly once"
+    },
+    {
+      "host": "rust",
+      "server": 58456,
+      "pid": 56848,
+      "file": "QCReview5a40eacd77894dd.exe",
+      "startMs": 20.43,
+      "result": "typed, changed controls, verified PNG and saved UTF-8",
+      "fileBytes": 44
+    },
+    {
+      "host": "rust",
+      "server": 58456,
+      "pid": 59004,
+      "file": "QCCount5a40eacd77894dd.exe",
+      "startMs": 16.94,
+      "result": "clicked exactly once"
+    },
+    {
+      "host": "rust",
+      "server": 52952,
+      "pid": 55316,
+      "file": "QCCount5a40eacd77894dd.exe",
+      "startMs": 18.2,
+      "result": "clicked exactly once"
+    }
+  ],
+  "autoReadbacks": 1,
+  "layoutChanges": 3,
+  "revocation": true,
+  "privateProfilePreserved": true,
+  "focus": {
+    "phase": "stopped",
+    "fgHook": true,
+    "focusHook": true,
+    "elapsedMs": 8565,
+    "cpuMs": 234,
+    "roots": 1,
+    "tracked": 20,
+    "treeErrors": 0,
+    "missedChildren": 0,
+    "olderProcessSightings": 0,
+    "missedReasons": {},
+    "taskIds": 9,
+    "taskIdsTracked": 9,
+    "taskStarts": 9,
+    "taskStartsTracked": 9,
+    "uncertainTaskIds": 0,
+    "samples": 676,
+    "unavailable": 0,
+    "pointerChanges": 0,
+    "clipboardChanges": 0,
+    "foregroundChanges": 0,
+    "focusChanges": 0,
+    "fgEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusEvents": {
+      "total": 0,
+      "owned": 0,
+      "other": 0,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "fgSamples": {
+      "total": 676,
+      "owned": 0,
+      "other": 676,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusSamples": {
+      "total": 676,
+      "owned": 0,
+      "other": 676,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    }
+  }
+}

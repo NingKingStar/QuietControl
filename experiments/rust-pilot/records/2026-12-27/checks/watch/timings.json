@@ -1,0 +1,410 @@
+[
+  {
+    "id": 1,
+    "method": "initialize",
+    "ms": 22.27,
+    "bytes": 502
+  },
+  {
+    "id": 2,
+    "method": "tools/list",
+    "ms": 0.27,
+    "bytes": 4627
+  },
+  {
+    "id": 3,
+    "method": "desktop_status",
+    "ms": 0.6,
+    "bytes": 742
+  },
+  {
+    "id": 4,
+    "method": "desktop_status",
+    "ms": 0.48,
+    "bytes": 742
+  },
+  {
+    "id": 5,
+    "method": "desktop_start",
+    "ms": 17.07,
+    "bytes": 557
+  },
+  {
+    "id": 6,
+    "method": "desktop_status",
+    "ms": 0.82,
+    "bytes": 492
+  },
+  {
+    "id": 7,
+    "method": "list_windows",
+    "ms": 0.63,
+    "bytes": 283
+  },
+  {
+    "id": 8,
+    "method": "inspect_window",
+    "ms": 64.76,
+    "bytes": 1188
+  },
+  {
+    "id": 9,
+    "method": "desktop_status",
+    "ms": 0.88,
+    "bytes": 492
+  },
+  {
+    "id": 10,
+    "method": "inspect_window",
+    "ms": 14.77,
+    "bytes": 1227
+  },
+  {
+    "id": 11,
+    "method": "desktop_click",
+    "ms": 49.72,
+    "bytes": 1034
+  },
+  {
+    "id": 12,
+    "method": "inspect_window",
+    "ms": 12.02,
+    "bytes": 1315
+  },
+  {
+    "id": 13,
+    "method": "desktop_click",
+    "ms": 39.19,
+    "bytes": 988
+  },
+  {
+    "id": 14,
+    "method": "inspect_window",
+    "ms": 11.18,
+    "bytes": 1227
+  },
+  {
+    "id": 15,
+    "method": "desktop_click",
+    "ms": 46.24,
+    "bytes": 1034
+  },
+  {
+    "id": 16,
+    "method": "inspect_window",
+    "ms": 12.41,
+    "bytes": 1315
+  },
+  {
+    "id": 17,
+    "method": "desktop_click",
+    "ms": 39.3,
+    "bytes": 988
+  },
+  {
+    "id": 18,
+    "method": "inspect_window",
+    "ms": 41.23,
+    "bytes": 1190
+  },
+  {
+    "id": 19,
+    "method": "desktop_click",
+    "ms": 48.17,
+    "bytes": 1034
+  },
+  {
+    "id": 20,
+    "method": "inspect_window",
+    "ms": 12.39,
+    "bytes": 1315
+  },
+  {
+    "id": 21,
+    "method": "desktop_click",
+    "ms": 40.99,
+    "bytes": 988
+  },
+  {
+    "id": 22,
+    "method": "inspect_window",
+    "ms": 12.33,
+    "bytes": 1227
+  },
+  {
+    "id": 23,
+    "method": "desktop_click",
+    "ms": 48.33,
+    "bytes": 1034
+  },
+  {
+    "id": 24,
+    "method": "inspect_window",
+    "ms": 11.51,
+    "bytes": 1315
+  },
+  {
+    "id": 25,
+    "method": "desktop_click",
+    "ms": 40.77,
+    "bytes": 988
+  },
+  {
+    "id": 26,
+    "method": "inspect_window",
+    "ms": 11.76,
+    "bytes": 1227
+  },
+  {
+    "id": 27,
+    "method": "desktop_click",
+    "ms": 48.93,
+    "bytes": 1034
+  },
+  {
+    "id": 28,
+    "method": "inspect_window",
+    "ms": 11.9,
+    "bytes": 1315
+  },
+  {
+    "id": 29,
+    "method": "desktop_click",
+    "ms": 41.34,
+    "bytes": 988
+  },
+  {
+    "id": 30,
+    "method": "inspect_window",
+    "ms": 12.64,
+    "bytes": 1227
+  },
+  {
+    "id": 31,
+    "method": "desktop_click",
+    "ms": 47.25,
+    "bytes": 1034
+  },
+  {
+    "id": 32,
+    "method": "inspect_window",
+    "ms": 13.56,
+    "bytes": 1315
+  },
+  {
+    "id": 33,
+    "method": "desktop_click",
+    "ms": 41.81,
+    "bytes": 988
+  },
+  {
+    "id": 34,
+    "method": "inspect_window",
+    "ms": 11.84,
+    "bytes": 1227
+  },
+  {
+    "id": 35,
+    "method": "desktop_click",
+    "ms": 48.58,
+    "bytes": 1034
+  },
+  {
+    "id": 36,
+    "method": "inspect_window",
+    "ms": 12.33,
+    "bytes": 1315
+  },
+  {
+    "id": 37,
+    "method": "desktop_click",
+    "ms": 39.73,
+    "bytes": 988
+  },
+  {
+    "id": 38,
+    "method": "inspect_window",
+    "ms": 11.1,
+    "bytes": 1227
+  },
+  {
+    "id": 39,
+    "method": "desktop_click",
+    "ms": 45.94,
+    "bytes": 1034
+  },
+  {
+    "id": 40,
+    "method": "inspect_window",
+    "ms": 11.55,
+    "bytes": 1315
+  },
+  {
+    "id": 41,
+    "method": "desktop_click",
+    "ms": 38.54,
+    "bytes": 988
+  },
+  {
+    "id": 42,
+    "method": "inspect_window",
+    "ms": 10.77,
+    "bytes": 1227
+  },
+  {
+    "id": 43,
+    "method": "desktop_click",
+    "ms": 44.6,
+    "bytes": 1034
+  },
+  {
+    "id": 44,
+    "method": "inspect_window",
+    "ms": 11.39,
+    "bytes": 1315
+  },
+  {
+    "id": 45,
+    "method": "desktop_click",
+    "ms": 38.92,
+    "bytes": 988
+  },
+  {
+    "id": 46,
+    "method": "inspect_window",
+    "ms": 10.92,
+    "bytes": 1227
+  },
+  {
+    "id": 47,
+    "method": "desktop_click",
+    "ms": 45.8,
+    "bytes": 1034
+  },
+  {
+    "id": 48,
+    "method": "inspect_window",
+    "ms": 11.3,
+    "bytes": 1315
+  },
+  {
+    "id": 49,
+    "method": "desktop_click",
+    "ms": 37.23,
+    "bytes": 988
+  },
+  {
+    "id": 50,
+    "method": "inspect_window",
+    "ms": 11.61,
+    "bytes": 1227
+  },
+  {
+    "id": 51,
+    "method": "desktop_click",
+    "ms": 42.31,
+    "bytes": 1034
+  },
+  {
+    "id": 52,
+    "method": "inspect_window",
+    "ms": 11.21,
+    "bytes": 1315
+  },
+  {
+    "id": 53,
+    "method": "desktop_click",
+    "ms": 38.14,
+    "bytes": 988
+  },
+  {
+    "id": 54,
+    "method": "inspect_window",
+    "ms": 11.05,
+    "bytes": 1227
+  },
+  {
+    "id": 55,
+    "method": "desktop_click",
+    "ms": 43.78,
+    "bytes": 1034
+  },
+  {
+    "id": 56,
+    "method": "inspect_window",
+    "ms": 11.24,
+    "bytes": 1315
+  },
+  {
+    "id": 57,
+    "method": "desktop_click",
+    "ms": 37.21,
+    "bytes": 988
+  },
+  {
+    "id": 58,
+    "method": "inspect_window",
+    "ms": 11.17,
+    "bytes": 1227
+  },
+  {
+    "id": 59,
+    "method": "desktop_click",
+    "ms": 43.81,
+    "bytes": 1034
+  },
+  {
+    "id": 60,
+    "method": "inspect_window",
+    "ms": 11.22,
+    "bytes": 1315
+  },
+  {
+    "id": 61,
+    "method": "desktop_click",
+    "ms": 37.83,
+    "bytes": 988
+  },
+  {
+    "id": 62,
+    "method": "inspect_window",
+    "ms": 11.63,
+    "bytes": 1227
+  },
+  {
+    "id": 63,
+    "method": "desktop_click",
+    "ms": 42.6,
+    "bytes": 1034
+  },
+  {
+    "id": 64,
+    "method": "inspect_window",
+    "ms": 11.48,
+    "bytes": 1315
+  },
+  {
+    "id": 65,
+    "method": "desktop_click",
+    "ms": 36.38,
+    "bytes": 988
+  },
+  {
+    "id": 66,
+    "method": "desktop_status",
+    "ms": 0.82,
+    "bytes": 494
+  },
+  {
+    "id": 67,
+    "method": "desktop_stop",
+    "ms": 10.43,
+    "bytes": 205
+  },
+  {
+    "id": 68,
+    "method": "desktop_status",
+    "ms": 0.89,
+    "bytes": 744
+  }
+]

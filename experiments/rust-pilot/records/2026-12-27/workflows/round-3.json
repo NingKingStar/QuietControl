@@ -1,0 +1,6289 @@
+{
+  "hashes": {
+    "WorkflowHost.exe": "a6d0e5a6c379302a3bf8a0bd88e8d893094f979ba60f9484ab51c6b565467bf5",
+    "FocusProbe.exe": "cbc0cb62624600147e65341a2ddc447910e4308da03711bb216fa205ec2a5ca7",
+    "quiet-rust.exe": "8f3fd31d4b457c146615fef237cc10efd90ed358d7971d5776858cf317e9637f"
+  },
+  "round": 3,
+  "rows": [
+    {
+      "host": "cs",
+      "kind": "order",
+      "round": 3,
+      "dir": "order-cs-92G67X",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.04,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.56,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 4.56,
+          "isError": false,
+          "bytes": 87,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 295.84,
+          "isError": false,
+          "bytes": 1102,
+          "count": 14,
+          "ids": [
+            "38930228",
+            "item",
+            "32638912",
+            "qty",
+            "27002930",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 67.58,
+          "isError": false,
+          "bytes": 337,
+          "ok": true,
+          "attempted": 4,
+          "completed": 4,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 73.68,
+          "isError": false,
+          "bytes": 1123,
+          "count": 14,
+          "ids": [
+            "38930228",
+            "item",
+            "32638912",
+            "qty",
+            "27002930",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 23.26,
+          "isError": false,
+          "bytes": 244,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 91.23,
+          "isError": false,
+          "bytes": 1127,
+          "count": 14,
+          "ids": [
+            "38930228",
+            "item",
+            "32638912",
+            "qty",
+            "27002930",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 11.28,
+          "isError": false,
+          "bytes": 198,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 71.14,
+          "isError": false,
+          "bytes": 1102,
+          "count": 14,
+          "ids": [
+            "38930228",
+            "item",
+            "32638912",
+            "qty",
+            "27002930",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 11.6,
+          "isError": false,
+          "bytes": 205,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 68.78,
+          "isError": false,
+          "bytes": 1127,
+          "count": 14,
+          "ids": [
+            "38930228",
+            "item",
+            "32638912",
+            "qty",
+            "27002930",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 56740,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 55304,
+      "readyMs": 124.07,
+      "processVerified": true,
+      "findMs": 4.87,
+      "result": {
+        "total": "119.96",
+        "file": "order-55304.csv"
+      },
+      "actionMs": 716.57,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1674,
+        "cpuMs": 109,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 133,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 133,
+          "owned": 0,
+          "other": 133,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 133,
+          "owned": 0,
+          "other": 133,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1736.99,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "order",
+      "round": 3,
+      "dir": "order-rust-cebMfO",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 7.71,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.28,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.19,
+          "isError": false,
+          "bytes": 87,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 118.08,
+          "isError": false,
+          "bytes": 1100,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 28.16,
+          "isError": false,
+          "bytes": 355,
+          "ok": true,
+          "attempted": 4,
+          "completed": 4,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 16.26,
+          "isError": false,
+          "bytes": 1152,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 13.29,
+          "isError": false,
+          "bytes": 262,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 16.29,
+          "isError": false,
+          "bytes": 1156,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 6.18,
+          "isError": false,
+          "bytes": 216,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 15.52,
+          "isError": false,
+          "bytes": 1131,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 7.81,
+          "isError": false,
+          "bytes": 223,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 15.75,
+          "isError": false,
+          "bytes": 1156,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.09,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "inspect_window",
+          "ms": 91.52,
+          "isError": false,
+          "bytes": 1125,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 15.92,
+          "isError": false,
+          "bytes": 751,
+          "count": 14,
+          "ids": [
+            "39847910",
+            "item",
+            "19269644",
+            "qty",
+            "30411032",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 10.07,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.07,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 49104,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 56780,
+      "readyMs": 24.74,
+      "processVerified": true,
+      "findMs": 0.23,
+      "result": {
+        "total": "119.96",
+        "file": "order-56780.csv"
+      },
+      "actionMs": 238.33,
+      "exact": true,
+      "refreshScope": "known",
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1201,
+        "cpuMs": 140,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 95,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 95,
+          "owned": 0,
+          "other": 95,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 95,
+          "owned": 0,
+          "other": 95,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1258.47,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "twins",
+      "round": 3,
+      "dir": "twins-rust-nJ6GXJ",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.06,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 6.76,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.27,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.21,
+          "isError": false,
+          "bytes": 173,
+          "windows": 2
+        },
+        {
+          "name": "inspect_window",
+          "ms": 120.07,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "47318846",
+            "item",
+            "39913446",
+            "qty",
+            "19335180",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 93.72,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "32769984",
+            "item",
+            "14878774",
+            "qty",
+            "18418000",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 15.21,
+          "isError": false,
+          "pngBytes": 5994
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.16,
+          "isError": true,
+          "bytes": 39,
+          "blocked": "请对目标窗口重新 inspect_window"
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 0.14,
+          "isError": true,
+          "bytes": 47,
+          "blocked": "需要先 inspect_window 或 desktop_screenshot"
+        },
+        {
+          "name": "desktop_drag",
+          "mode": "blocked",
+          "ms": 0.13,
+          "isError": true,
+          "bytes": 47,
+          "blocked": "需要先 inspect_window 或 desktop_screenshot"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 91.34,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "47318846",
+            "item",
+            "39913446",
+            "qty",
+            "19335180",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "mode": "blocked",
+          "ms": 0.16,
+          "isError": true,
+          "bytes": 39,
+          "blocked": "请对目标窗口重新 inspect_window"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 91.52,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "47318846",
+            "item",
+            "39913446",
+            "qty",
+            "19335180",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 14.52,
+          "isError": false,
+          "pngBytes": 5994
+        },
+        {
+          "name": "desktop_click",
+          "ms": 1.56,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 16.45,
+          "isError": false,
+          "pngBytes": 6341
+        },
+        {
+          "name": "inspect_window",
+          "ms": 93.46,
+          "isError": false,
+          "bytes": 1115,
+          "count": 14,
+          "ids": [
+            "47318846",
+            "item",
+            "39913446",
+            "qty",
+            "19335180",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 8.71,
+          "isError": false,
+          "bytes": 223,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 91.17,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "32769984",
+            "item",
+            "14878774",
+            "qty",
+            "18418000",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 13.92,
+          "isError": false,
+          "pngBytes": 6080
+        },
+        {
+          "name": "desktop_click",
+          "ms": 0.59,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 15.18,
+          "isError": false,
+          "pngBytes": 6199
+        },
+        {
+          "name": "inspect_window",
+          "ms": 92.72,
+          "isError": false,
+          "bytes": 1114,
+          "count": 14,
+          "ids": [
+            "32769984",
+            "item",
+            "14878774",
+            "qty",
+            "18418000",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 7.15,
+          "isError": false,
+          "bytes": 222,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 92.16,
+          "isError": false,
+          "bytes": 1122,
+          "count": 14,
+          "ids": [
+            "47318846",
+            "item",
+            "39913446",
+            "qty",
+            "19335180",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 88.43,
+          "isError": false,
+          "bytes": 1120,
+          "count": 14,
+          "ids": [
+            "32769984",
+            "item",
+            "14878774",
+            "qty",
+            "18418000",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 173,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.09,
+          "isError": true,
+          "bytes": 47,
+          "blocked": "需要先 inspect_window 或 desktop_screenshot"
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.09,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 10.9,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.15,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 46476,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 56216,
+      "readyMs": 22.33,
+      "processVerified": true,
+      "findMs": 0.34,
+      "result": {
+        "saved": [
+          {
+            "tag": "A",
+            "qty": 20,
+            "total": "250.00"
+          },
+          {
+            "tag": "B",
+            "qty": 5,
+            "total": "62.50"
+          }
+        ],
+        "rejected": 5,
+        "firstPngBytes": 5994
+      },
+      "actionMs": 954.23,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1797,
+        "cpuMs": 93,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 142,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 142,
+          "owned": 0,
+          "other": 142,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 142,
+          "owned": 0,
+          "other": 142,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1852.71,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "twins",
+      "round": 3,
+      "dir": "twins-cs-ZeOtlb",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.51,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.36,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.46,
+          "isError": false,
+          "bytes": 173,
+          "windows": 2
+        },
+        {
+          "name": "inspect_window",
+          "ms": 267.26,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "58263948",
+            "item",
+            "28445468",
+            "qty",
+            "36377100",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 94.63,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "30672656",
+            "item",
+            "32835520",
+            "qty",
+            "54462412",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 15.26,
+          "isError": false,
+          "pngBytes": 5994
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.91,
+          "isError": true,
+          "bytes": 101,
+          "blocked": "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。"
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 0.27,
+          "isError": true,
+          "bytes": 101,
+          "blocked": "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。"
+        },
+        {
+          "name": "desktop_drag",
+          "mode": "blocked",
+          "ms": 0.21,
+          "isError": true,
+          "bytes": 101,
+          "blocked": "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.5,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "30672656",
+            "item",
+            "32835520",
+            "qty",
+            "54462412",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "mode": "blocked",
+          "ms": 0.93,
+          "isError": true,
+          "bytes": 101,
+          "blocked": "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 90.59,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "30672656",
+            "item",
+            "32835520",
+            "qty",
+            "54462412",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 12.91,
+          "isError": false,
+          "pngBytes": 5994
+        },
+        {
+          "name": "desktop_click",
+          "ms": 7.17,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 12.82,
+          "isError": false,
+          "pngBytes": 6341
+        },
+        {
+          "name": "inspect_window",
+          "ms": 72.28,
+          "isError": false,
+          "bytes": 1117,
+          "count": 14,
+          "ids": [
+            "30672656",
+            "item",
+            "32835520",
+            "qty",
+            "54462412",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 20.8,
+          "isError": false,
+          "bytes": 205,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.52,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "58263948",
+            "item",
+            "28445468",
+            "qty",
+            "36377100",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 10.74,
+          "isError": false,
+          "pngBytes": 6080
+        },
+        {
+          "name": "desktop_click",
+          "ms": 0.86,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "desktop_screenshot",
+          "mode": "png",
+          "ms": 11.64,
+          "isError": false,
+          "pngBytes": 6199
+        },
+        {
+          "name": "inspect_window",
+          "ms": 68.99,
+          "isError": false,
+          "bytes": 1116,
+          "count": 14,
+          "ids": [
+            "58263948",
+            "item",
+            "28445468",
+            "qty",
+            "36377100",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 11.4,
+          "isError": false,
+          "bytes": 204,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.19,
+          "isError": false,
+          "bytes": 1124,
+          "count": 14,
+          "ids": [
+            "30672656",
+            "item",
+            "32835520",
+            "qty",
+            "54462412",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.95,
+          "isError": false,
+          "bytes": 1122,
+          "count": 14,
+          "ids": [
+            "58263948",
+            "item",
+            "28445468",
+            "qty",
+            "36377100",
+            "price",
+            "save",
+            "clear",
+            "reload",
+            "result",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.22,
+          "isError": false,
+          "bytes": 173,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.22,
+          "isError": true,
+          "bytes": 101,
+          "blocked": "存在多个窗口，请先对目标窗口执行 inspect_window 或 desktop_screenshot，再操作。"
+        }
+      ],
+      "servicePid": 57764,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 55404,
+      "readyMs": 119.03,
+      "processVerified": true,
+      "findMs": 3.48,
+      "result": {
+        "saved": [
+          {
+            "tag": "A",
+            "qty": 20,
+            "total": "250.00"
+          },
+          {
+            "tag": "B",
+            "qty": 5,
+            "total": "62.50"
+          }
+        ],
+        "rejected": 5,
+        "firstPngBytes": 5994
+      },
+      "actionMs": 987.76,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1935,
+        "cpuMs": 62,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 153,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 153,
+          "owned": 0,
+          "other": 153,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 153,
+          "owned": 0,
+          "other": 153,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1993.42,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "wpf",
+      "round": 3,
+      "dir": "wpf-cs-FppIB1",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 41.43,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.5,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.41,
+          "isError": false,
+          "bytes": 84,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 449.89,
+          "isError": false,
+          "bytes": 8120,
+          "count": 100,
+          "ids": [
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close",
+            "filter",
+            "summary",
+            "save",
+            "rack-1",
+            "rack-2",
+            "rack-3",
+            "rack-4",
+            "rack-5",
+            "rack-6",
+            "rack-7",
+            "rack-8",
+            "rack-9",
+            "rack-10",
+            "rack-11",
+            "rack-12",
+            "rack-13",
+            "rack-14",
+            "rack-15",
+            "rack-16",
+            "rack-17"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 296.86,
+          "isError": false,
+          "bytes": 8104,
+          "count": 100,
+          "ids": [
+            "rack-47",
+            "rack-48",
+            "rack-49",
+            "rack-50",
+            "rack-51",
+            "rack-52",
+            "rack-53",
+            "rack-54",
+            "rack-55",
+            "rack-56",
+            "rack-57",
+            "rack-58",
+            "rack-59",
+            "rack-60",
+            "rack-61",
+            "rack-62",
+            "rack-63",
+            "rack-64",
+            "rack-65",
+            "rack-66",
+            "rack-67",
+            "rack-68",
+            "rack-69",
+            "rack-70"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 227.18,
+          "isError": false,
+          "bytes": 5036,
+          "count": 62,
+          "ids": [
+            "rack-97",
+            "rack-98",
+            "rack-99",
+            "rack-100",
+            "rack-101",
+            "rack-102",
+            "rack-103",
+            "rack-104",
+            "rack-105",
+            "rack-106",
+            "rack-107",
+            "rack-108",
+            "rack-109",
+            "rack-110",
+            "rack-111",
+            "rack-112",
+            "rack-113",
+            "rack-114",
+            "rack-115",
+            "rack-116",
+            "rack-117",
+            "rack-118",
+            "rack-119",
+            "rack-120"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 121.81,
+          "isError": false,
+          "bytes": 134,
+          "count": 1,
+          "ids": [
+            "filter"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 209.18,
+          "isError": false,
+          "bytes": 213,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 119.22,
+          "isError": false,
+          "bytes": 152,
+          "count": 1,
+          "ids": [
+            "rack-103"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 10.84,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 132.39,
+          "isError": false,
+          "bytes": 314,
+          "count": 3,
+          "ids": [
+            "filter",
+            "summary",
+            "rack-103"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 188.71,
+          "isError": false,
+          "bytes": 213,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 120.31,
+          "isError": false,
+          "bytes": 152,
+          "count": 1,
+          "ids": [
+            "rack-124"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 6.11,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 135.67,
+          "isError": false,
+          "bytes": 308,
+          "count": 3,
+          "ids": [
+            "summary",
+            "save",
+            "rack-124"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 5.75,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 119,
+          "isError": false,
+          "bytes": 132,
+          "count": 1,
+          "ids": [
+            "summary"
+          ]
+        }
+      ],
+      "servicePid": 58096,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 48376,
+      "readyMs": 122.03,
+      "processVerified": true,
+      "findMs": 3.44,
+      "result": {
+        "pages": 3,
+        "count": 125,
+        "wanted": [
+          "货架 103",
+          "货架 124"
+        ],
+        "file": "picking-48376.txt",
+        "batch": false,
+        "staleCheck": false
+      },
+      "actionMs": 2145.08,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 3128,
+        "cpuMs": 156,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 247,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 247,
+          "owned": 0,
+          "other": 247,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 247,
+          "owned": 0,
+          "other": 247,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 3187.77,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "wpf",
+      "round": 3,
+      "dir": "wpf-rust-ISOJxv",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 7.77,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.25,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.16,
+          "isError": false,
+          "bytes": 84,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 380.83,
+          "isError": false,
+          "bytes": 8118,
+          "count": 100,
+          "ids": [
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close",
+            "filter",
+            "summary",
+            "save",
+            "rack-1",
+            "rack-2",
+            "rack-3",
+            "rack-4",
+            "rack-5",
+            "rack-6",
+            "rack-7",
+            "rack-8",
+            "rack-9",
+            "rack-10",
+            "rack-11",
+            "rack-12",
+            "rack-13",
+            "rack-14",
+            "rack-15",
+            "rack-16",
+            "rack-17"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 364.17,
+          "isError": false,
+          "bytes": 8104,
+          "count": 100,
+          "ids": [
+            "rack-47",
+            "rack-48",
+            "rack-49",
+            "rack-50",
+            "rack-51",
+            "rack-52",
+            "rack-53",
+            "rack-54",
+            "rack-55",
+            "rack-56",
+            "rack-57",
+            "rack-58",
+            "rack-59",
+            "rack-60",
+            "rack-61",
+            "rack-62",
+            "rack-63",
+            "rack-64",
+            "rack-65",
+            "rack-66",
+            "rack-67",
+            "rack-68",
+            "rack-69",
+            "rack-70"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 323.97,
+          "isError": false,
+          "bytes": 5036,
+          "count": 62,
+          "ids": [
+            "rack-97",
+            "rack-98",
+            "rack-99",
+            "rack-100",
+            "rack-101",
+            "rack-102",
+            "rack-103",
+            "rack-104",
+            "rack-105",
+            "rack-106",
+            "rack-107",
+            "rack-108",
+            "rack-109",
+            "rack-110",
+            "rack-111",
+            "rack-112",
+            "rack-113",
+            "rack-114",
+            "rack-115",
+            "rack-116",
+            "rack-117",
+            "rack-118",
+            "rack-119",
+            "rack-120"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 128.15,
+          "isError": false,
+          "bytes": 134,
+          "count": 1,
+          "ids": [
+            "filter"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 103.89,
+          "isError": false,
+          "bytes": 231,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 132.01,
+          "isError": false,
+          "bytes": 152,
+          "count": 1,
+          "ids": [
+            "rack-103"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 94.75,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 147.08,
+          "isError": false,
+          "bytes": 314,
+          "count": 3,
+          "ids": [
+            "filter",
+            "summary",
+            "rack-103"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 104.17,
+          "isError": false,
+          "bytes": 231,
+          "ok": true,
+          "attempted": 1,
+          "completed": 1,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 131.33,
+          "isError": false,
+          "bytes": 152,
+          "count": 1,
+          "ids": [
+            "rack-124"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 101.32,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 142.67,
+          "isError": false,
+          "bytes": 308,
+          "count": 3,
+          "ids": [
+            "summary",
+            "save",
+            "rack-124"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 93.6,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 141.05,
+          "isError": false,
+          "bytes": 132,
+          "count": 1,
+          "ids": [
+            "summary"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "inspect_window",
+          "ms": 321.36,
+          "isError": false,
+          "bytes": 8077,
+          "count": 100,
+          "ids": [
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close",
+            "filter",
+            "summary",
+            "save",
+            "rack-1",
+            "rack-2",
+            "rack-3",
+            "rack-4",
+            "rack-5",
+            "rack-6",
+            "rack-7",
+            "rack-8",
+            "rack-9",
+            "rack-10",
+            "rack-11",
+            "rack-12",
+            "rack-13",
+            "rack-14",
+            "rack-15",
+            "rack-16",
+            "rack-17"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 337.83,
+          "isError": false,
+          "bytes": 8092,
+          "count": 100,
+          "ids": [
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close",
+            "filter",
+            "summary",
+            "save",
+            "rack-1",
+            "rack-2",
+            "rack-3",
+            "rack-4",
+            "rack-5",
+            "rack-6",
+            "rack-7",
+            "rack-8",
+            "rack-9",
+            "rack-10",
+            "rack-11",
+            "rack-12",
+            "rack-13",
+            "rack-14",
+            "rack-15",
+            "rack-16",
+            "rack-17"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.14,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 22.2,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.08,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 55856,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 54540,
+      "readyMs": 22.33,
+      "processVerified": true,
+      "findMs": 0.22,
+      "result": {
+        "pages": 3,
+        "count": 125,
+        "wanted": [
+          "货架 103",
+          "货架 124"
+        ],
+        "file": "picking-54540.txt",
+        "batch": false,
+        "staleCheck": false
+      },
+      "actionMs": 2390.25,
+      "exact": true,
+      "refreshScope": "full",
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 3910,
+        "cpuMs": 125,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 309,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 309,
+          "owned": 0,
+          "other": 309,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 309,
+          "owned": 0,
+          "other": 309,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 3969.99,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "grid",
+      "round": 3,
+      "dir": "grid-rust-GMPYUl",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.15,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 6.86,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.38,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.2,
+          "isError": false,
+          "bytes": 81,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 423.51,
+          "isError": false,
+          "bytes": 2732,
+          "count": 36,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 261.24,
+          "isError": false,
+          "bytes": 1209,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 5.71,
+          "isError": true,
+          "bytes": 155,
+          "phase": "pressed"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 272.85,
+          "isError": false,
+          "bytes": 2017,
+          "count": 26,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "28510926",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 268.37,
+          "isError": false,
+          "bytes": 1273
+        },
+        {
+          "name": "desktop_click",
+          "ms": 234.04,
+          "isError": false,
+          "bytes": 1184
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 386.14,
+          "isError": false,
+          "bytes": 1703,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "inspect_window",
+          "ms": 365.75,
+          "isError": false,
+          "bytes": 2735,
+          "count": 36,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 373.25,
+          "isError": false,
+          "bytes": 2750,
+          "count": 36,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.17,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 12.16,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 53032,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 58980,
+      "readyMs": 22.02,
+      "processVerified": true,
+      "findMs": 0.22,
+      "result": {
+        "sku": "A-12",
+        "qty": "123",
+        "count": 146,
+        "amount": "1976.85",
+        "file": "stock-58980.csv",
+        "editorTransition": true
+      },
+      "actionMs": 1854.12,
+      "exact": true,
+      "refreshScope": "full",
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 3436,
+        "cpuMs": 156,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 271,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 271,
+          "owned": 0,
+          "other": 271,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 271,
+          "owned": 0,
+          "other": 271,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 3497.59,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "grid",
+      "round": 3,
+      "dir": "grid-cs-4BnstV",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 41.5,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.34,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.24,
+          "isError": false,
+          "bytes": 81,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 549.39,
+          "isError": false,
+          "bytes": 2734,
+          "count": 36,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 248.42,
+          "isError": false,
+          "bytes": 1195,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 7.72,
+          "isError": true,
+          "bytes": 224,
+          "phase": "pressed"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 258.5,
+          "isError": false,
+          "bytes": 2019,
+          "count": 26,
+          "ids": [
+            "filter",
+            "search",
+            "export",
+            "49350642",
+            "summary",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 236.81,
+          "isError": false,
+          "bytes": 1259
+        },
+        {
+          "name": "desktop_click",
+          "ms": 200.9,
+          "isError": false,
+          "bytes": 1170
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 390.79,
+          "isError": false,
+          "bytes": 1689,
+          "ok": true,
+          "attempted": 2,
+          "completed": 2,
+          "reason": null
+        }
+      ],
+      "servicePid": 50488,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 53056,
+      "readyMs": 126.28,
+      "processVerified": true,
+      "findMs": 3.28,
+      "result": {
+        "sku": "A-12",
+        "qty": "123",
+        "count": 146,
+        "amount": "1976.85",
+        "file": "stock-53056.csv",
+        "editorTransition": true
+      },
+      "actionMs": 1893.83,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 2849,
+        "cpuMs": 93,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 225,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 225,
+          "owned": 0,
+          "other": 225,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 225,
+          "owned": 0,
+          "other": 225,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 2910.72,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "note",
+      "round": 3,
+      "dir": "note-cs-zW1RCn",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 39.49,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.37,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.47,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 243.4,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 5.64,
+          "isError": true,
+          "bytes": 39,
+          "blocked": "此控件仅支持普通单行文本。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.61,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.34,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 0.33,
+          "isError": true,
+          "bytes": 36,
+          "blocked": "文本含不支持的控制字符。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.65,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 11.79,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 53.38,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 75.49,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 6.96,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 53.34,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 51.86,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.26,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.04,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 52.62,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.94,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.19,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 53.77,
+          "isError": false,
+          "bytes": 1113,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 38968,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 52980,
+      "readyMs": 128.41,
+      "processVerified": true,
+      "findMs": 3.5,
+      "result": {
+        "file": "memo-52980.txt",
+        "lines": 4,
+        "bytes": 66,
+        "reopened": true
+      },
+      "actionMs": 887.01,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1873,
+        "cpuMs": 109,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 148,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 148,
+          "owned": 0,
+          "other": 148,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 148,
+          "owned": 0,
+          "other": 148,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1939.58,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "note",
+      "round": 3,
+      "dir": "note-rust-0n5Dsw",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.08,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 6.78,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.27,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.2,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 100.87,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 0.21,
+          "isError": true,
+          "bytes": 24,
+          "blocked": "不支持的控制字符"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 89.37,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 75.15,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "mode": "blocked",
+          "ms": 0.17,
+          "isError": true,
+          "bytes": 24,
+          "blocked": "不支持的控制字符"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 76.92,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 4.07,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 72.41,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 68.98,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 3.68,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 70.32,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.17,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.12,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 67.32,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 68.94,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.59,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.14,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 69.23,
+          "isError": false,
+          "bytes": 1111,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 10.39,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.11,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 58196,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 51076,
+      "readyMs": 22.08,
+      "processVerified": true,
+      "findMs": 0.23,
+      "result": {
+        "file": "memo-51076.txt",
+        "lines": 4,
+        "bytes": 66,
+        "reopened": true
+      },
+      "actionMs": 911.65,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1739,
+        "cpuMs": 78,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 137,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 137,
+          "owned": 0,
+          "other": 137,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 137,
+          "owned": 0,
+          "other": 137,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1795.09,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "guards",
+      "round": 3,
+      "dir": "guards-rust-Jt4FE1",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.12,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 7.94,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.25,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.18,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "desktop_screenshot",
+          "ms": 108.12,
+          "isError": false,
+          "bytes": 432
+        },
+        {
+          "name": "desktop_click",
+          "ms": 1.55,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 25.6,
+          "isError": false,
+          "bytes": 513,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 11.93,
+          "isError": false,
+          "bytes": 544,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 12.23,
+          "isError": false,
+          "bytes": 544,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 28.25,
+          "isError": false,
+          "bytes": 511,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.16,
+          "isError": true,
+          "bytes": 40,
+          "blocked": "窗口有变化，请重新 list_windows"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 26.96,
+          "isError": false,
+          "bytes": 511,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 150,
+          "windows": 2
+        },
+        {
+          "name": "inspect_window",
+          "ms": 18.15,
+          "isError": false,
+          "bytes": 369,
+          "count": 4,
+          "ids": [
+            "warning",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 9.37,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.1,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 57124,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 59140,
+      "readyMs": 23.76,
+      "processVerified": true,
+      "findMs": 0.23,
+      "result": {
+        "fallback": "controls",
+        "blocked": true,
+        "untitled": true
+      },
+      "actionMs": 513.93,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1351,
+        "cpuMs": 109,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 107,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 107,
+          "owned": 0,
+          "other": 107,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 107,
+          "owned": 0,
+          "other": 107,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1406.87,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "guards",
+      "round": 3,
+      "dir": "guards-cs-wfB24F",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.19,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.33,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.49,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "desktop_screenshot",
+          "ms": 213.7,
+          "isError": false,
+          "bytes": 527
+        },
+        {
+          "name": "desktop_click",
+          "ms": 8.23,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 25.02,
+          "isError": false,
+          "bytes": 515,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 23.65,
+          "isError": false,
+          "bytes": 515,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 23.45,
+          "isError": false,
+          "bytes": 515,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 47.29,
+          "isError": false,
+          "bytes": 513,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.47,
+          "isError": true,
+          "bytes": 89,
+          "blocked": "窗口已禁用或出现新窗口、对话框，请用 list_windows 重新列出窗口。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 22.84,
+          "isError": false,
+          "bytes": 513,
+          "count": 6,
+          "ids": [
+            "arm",
+            "count",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.23,
+          "isError": false,
+          "bytes": 150,
+          "windows": 2
+        },
+        {
+          "name": "inspect_window",
+          "ms": 19.17,
+          "isError": false,
+          "bytes": 369,
+          "count": 4,
+          "ids": [
+            "warning",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 57572,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 33712,
+      "readyMs": 120.62,
+      "processVerified": true,
+      "findMs": 3.53,
+      "result": {
+        "fallback": "controls",
+        "blocked": true,
+        "untitled": true
+      },
+      "actionMs": 667.85,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1605,
+        "cpuMs": 62,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 127,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 127,
+          "owned": 0,
+          "other": 127,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 127,
+          "owned": 0,
+          "other": 127,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1660.14,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "color",
+      "round": 3,
+      "dir": "color-cs-Vqujca",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.18,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.34,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.87,
+          "isError": false,
+          "bytes": 75,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 186.62,
+          "isError": false,
+          "bytes": 2132,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 16.37,
+          "isError": false,
+          "bytes": 2132,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 24.12,
+          "isError": false,
+          "bytes": 285,
+          "ok": true,
+          "attempted": 3,
+          "completed": 3,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 15.97,
+          "isError": false,
+          "bytes": 2134,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 5.98,
+          "isError": true,
+          "bytes": 229
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.29,
+          "isError": false,
+          "bytes": 2,
+          "windows": 0
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.29,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 62.07,
+          "isError": false,
+          "bytes": 502,
+          "count": 6,
+          "ids": [
+            "result",
+            "dpi",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 51596,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 52616,
+      "readyMs": 120.91,
+      "processVerified": true,
+      "findMs": 3.89,
+      "result": {
+        "value": "#FFFFFF",
+        "rechecked": true
+      },
+      "actionMs": 475.55,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1417,
+        "cpuMs": 62,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 112,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 112,
+          "owned": 0,
+          "other": 112,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 112,
+          "owned": 0,
+          "other": 112,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1476.18,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "color",
+      "round": 3,
+      "dir": "color-rust-nTvjO4",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.1,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 7.05,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.23,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.18,
+          "isError": false,
+          "bytes": 75,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 29.57,
+          "isError": false,
+          "bytes": 2114,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 12.39,
+          "isError": false,
+          "bytes": 2114,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "desktop_plan",
+          "ms": 59.81,
+          "isError": false,
+          "bytes": 303,
+          "ok": true,
+          "attempted": 3,
+          "completed": 3,
+          "reason": null
+        },
+        {
+          "name": "inspect_window",
+          "ms": 12.21,
+          "isError": false,
+          "bytes": 2116,
+          "count": 28,
+          "ids": [
+            "65535",
+            "720",
+            "65535",
+            "721",
+            "719",
+            "1",
+            "2",
+            "710",
+            "702",
+            "709",
+            "713",
+            "730",
+            "731",
+            "723",
+            "703",
+            "724",
+            "704",
+            "725",
+            "705",
+            "726",
+            "706",
+            "727",
+            "707",
+            "728"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 2.42,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.31,
+          "isError": false,
+          "bytes": 2,
+          "windows": 0
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.17,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 38.66,
+          "isError": false,
+          "bytes": 500,
+          "count": 6,
+          "ids": [
+            "result",
+            "dpi",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 8.78,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.1,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 55084,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 54084,
+      "readyMs": 23.03,
+      "processVerified": true,
+      "findMs": 0.2,
+      "result": {
+        "value": "#FFFFFF",
+        "rechecked": true
+      },
+      "actionMs": 321.27,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1165,
+        "cpuMs": 62,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 92,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 92,
+          "owned": 0,
+          "other": 92,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 92,
+          "owned": 0,
+          "other": 92,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1222.75,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "font",
+      "round": 3,
+      "dir": "font-rust-T9mb6O",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.05,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 6.89,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.24,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.16,
+          "isError": false,
+          "bytes": 75,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 147.68,
+          "isError": false,
+          "bytes": 7795,
+          "count": 100,
+          "ids": [
+            "1088",
+            "1136",
+            "UpButton",
+            "UpPageButton",
+            "DownButton"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 139.52,
+          "isError": false,
+          "bytes": 5280,
+          "count": 71,
+          "ids": [
+            "1001",
+            "1089",
+            "1137",
+            "UpButton",
+            "DownButton",
+            "1001",
+            "1090",
+            "1138",
+            "UpButton",
+            "UpPageButton",
+            "DownButton",
+            "1001",
+            "1093",
+            "1094",
+            "1140",
+            "DropDown",
+            "1",
+            "2",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 1.58,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 138.64,
+          "isError": false,
+          "bytes": 7795,
+          "count": 100,
+          "ids": [
+            "1088",
+            "1136",
+            "UpButton",
+            "UpPageButton",
+            "DownButton"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 147.06,
+          "isError": false,
+          "bytes": 5276,
+          "count": 71,
+          "ids": [
+            "1001",
+            "1089",
+            "1137",
+            "UpButton",
+            "DownButton",
+            "1001",
+            "1090",
+            "1138",
+            "UpButton",
+            "UpPageButton",
+            "DownButton",
+            "1001",
+            "1093",
+            "1094",
+            "1140",
+            "DropDown",
+            "1",
+            "2",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 6.31,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.27,
+          "isError": false,
+          "bytes": 2,
+          "windows": 0
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.35,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 38.21,
+          "isError": false,
+          "bytes": 500,
+          "count": 6,
+          "ids": [
+            "result",
+            "dpi",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.09,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 9.25,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.06,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 54716,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 57248,
+      "readyMs": 22.56,
+      "processVerified": true,
+      "findMs": 0.18,
+      "result": {
+        "expected": "11 pt",
+        "value": "10.8 pt",
+        "dpi": 120,
+        "pixels": 18,
+        "exact": false,
+        "rechecked": true
+      },
+      "actionMs": 662.65,
+      "exact": false,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1508,
+        "cpuMs": 46,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 119,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 119,
+          "owned": 0,
+          "other": 119,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 119,
+          "owned": 0,
+          "other": 119,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1568.44,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "font",
+      "round": 3,
+      "dir": "font-cs-JU1pBv",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.64,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.42,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.61,
+          "isError": false,
+          "bytes": 75,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 266.6,
+          "isError": false,
+          "bytes": 7795,
+          "count": 100,
+          "ids": [
+            "1088",
+            "1136",
+            "UpButton",
+            "UpPageButton",
+            "DownButton"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 107.65,
+          "isError": false,
+          "bytes": 5282,
+          "count": 71,
+          "ids": [
+            "1001",
+            "1089",
+            "1137",
+            "UpButton",
+            "DownButton",
+            "1001",
+            "1090",
+            "1138",
+            "UpButton",
+            "UpPageButton",
+            "DownButton",
+            "1001",
+            "1093",
+            "1094",
+            "1140",
+            "DropDown",
+            "1",
+            "2",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 11.95,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 142.56,
+          "isError": false,
+          "bytes": 7795,
+          "count": 100,
+          "ids": [
+            "1088",
+            "1136",
+            "UpButton",
+            "UpPageButton",
+            "DownButton"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 111.61,
+          "isError": false,
+          "bytes": 5278,
+          "count": 71,
+          "ids": [
+            "1001",
+            "1089",
+            "1137",
+            "UpButton",
+            "DownButton",
+            "1001",
+            "1090",
+            "1138",
+            "UpButton",
+            "UpPageButton",
+            "DownButton",
+            "1001",
+            "1093",
+            "1094",
+            "1140",
+            "DropDown",
+            "1",
+            "2",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 10.09,
+          "isError": true,
+          "bytes": 229
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.68,
+          "isError": false,
+          "bytes": 2,
+          "windows": 0
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.38,
+          "isError": false,
+          "bytes": 82,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 62.38,
+          "isError": false,
+          "bytes": 502,
+          "count": 6,
+          "ids": [
+            "result",
+            "dpi",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 58420,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 55648,
+      "readyMs": 121.1,
+      "processVerified": true,
+      "findMs": 3.63,
+      "result": {
+        "expected": "11 pt",
+        "value": "10.8 pt",
+        "dpi": 120,
+        "pixels": 18,
+        "exact": false,
+        "rechecked": true
+      },
+      "actionMs": 756.96,
+      "exact": false,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1692,
+        "cpuMs": 156,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 134,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 134,
+          "owned": 0,
+          "other": 134,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 134,
+          "owned": 0,
+          "other": 134,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1748.59,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "modal",
+      "round": 3,
+      "dir": "modal-cs-DOcRlr",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 40.82,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.33,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.49,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 238.59,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 16.69,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 55.08,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 52.76,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 43.29,
+          "isError": true,
+          "bytes": 197,
+          "phase": "modal"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.35,
+          "isError": false,
+          "bytes": 161,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.35,
+          "isError": true,
+          "bytes": 54,
+          "blocked": "窗口标识已失效，请重新列出测试窗口。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 4.41,
+          "isError": false,
+          "bytes": 423,
+          "count": 5,
+          "ids": [
+            "6",
+            "7",
+            "65535",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 2.61,
+          "isError": true,
+          "bytes": 223
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.24,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 63.21,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 76.82,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 57.94,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 40.82,
+          "isError": true,
+          "bytes": 197,
+          "phase": "modal"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.2,
+          "isError": false,
+          "bytes": 161,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.13,
+          "isError": true,
+          "bytes": 54,
+          "blocked": "窗口标识已失效，请重新列出测试窗口。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 3.38,
+          "isError": false,
+          "bytes": 423,
+          "count": 5,
+          "ids": [
+            "6",
+            "7",
+            "65535",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 2.34,
+          "isError": true,
+          "bytes": 223
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.29,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 57.87,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 54.78,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        }
+      ],
+      "servicePid": 57064,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 32284,
+      "readyMs": 121.73,
+      "processVerified": true,
+      "findMs": 3.51,
+      "result": {
+        "cancelPreserved": true,
+        "confirmed": true
+      },
+      "actionMs": 773.17,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1717,
+        "cpuMs": 125,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 136,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 136,
+          "owned": 0,
+          "other": 136,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 136,
+          "owned": 0,
+          "other": 136,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1776.21,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "modal",
+      "round": 3,
+      "dir": "modal-rust-sfFGnU",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.11,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 11.54,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.25,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.18,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 98.21,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_type",
+          "ms": 2.74,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 72.75,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 71.24,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 42.57,
+          "isError": true,
+          "bytes": 165,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.17,
+          "isError": false,
+          "bytes": 161,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.12,
+          "isError": true,
+          "bytes": 43,
+          "blocked": "窗口标识失效，请重新 list_windows"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 3.62,
+          "isError": false,
+          "bytes": 421,
+          "count": 5,
+          "ids": [
+            "6",
+            "7",
+            "65535",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 2.48,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.14,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 77.54,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 74.42,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 79.08,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 42.12,
+          "isError": true,
+          "bytes": 165,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.22,
+          "isError": false,
+          "bytes": 161,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.12,
+          "isError": true,
+          "bytes": 43,
+          "blocked": "窗口标识失效，请重新 list_windows"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 4.35,
+          "isError": false,
+          "bytes": 421,
+          "count": 5,
+          "ids": [
+            "6",
+            "7",
+            "65535",
+            "TitleBar",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 2.9,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.15,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 80.51,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "inspect_window",
+          "ms": 75.23,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13,
+          "ids": [
+            "body",
+            "UpButton",
+            "DownButton",
+            "title",
+            "state",
+            "save",
+            "clear",
+            "open",
+            "confirm",
+            "TitleBar",
+            "Minimize-Restore",
+            "Maximize-Restore",
+            "Close"
+          ]
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.18,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 10.9,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.08,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 52972,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 56744,
+      "readyMs": 39.65,
+      "processVerified": true,
+      "findMs": 0.2,
+      "result": {
+        "cancelPreserved": true,
+        "confirmed": true
+      },
+      "actionMs": 731.65,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 1636,
+        "cpuMs": 140,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 129,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 129,
+          "owned": 0,
+          "other": 129,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 129,
+          "owned": 0,
+          "other": 129,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 1697.58,
+      "ok": true
+    },
+    {
+      "host": "rust",
+      "kind": "files",
+      "round": 3,
+      "dir": "files-rust-Jd8oy7",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 0.1,
+          "isError": false,
+          "bytes": 161
+        },
+        {
+          "name": "desktop_start",
+          "ms": 6.86,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.23,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.53,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 96.09,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13
+        },
+        {
+          "name": "desktop_type",
+          "ms": 2.63,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 68.61,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 70.48,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 286.17,
+          "isError": true,
+          "bytes": 165,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.16,
+          "isError": false,
+          "bytes": 158,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.1,
+          "isError": true,
+          "bytes": 43,
+          "blocked": "窗口标识失效，请重新 list_windows"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 221.05,
+          "isError": false,
+          "bytes": 6092,
+          "count": 69
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 19.59,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.5,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 96.09,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 73.84,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.55,
+          "isError": false,
+          "bytes": 31
+        },
+        {
+          "name": "inspect_window",
+          "ms": 66.51,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 65.84,
+          "isError": false,
+          "bytes": 1039,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 125.7,
+          "isError": true,
+          "bytes": 165,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.21,
+          "isError": false,
+          "bytes": 158,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.23,
+          "isError": true,
+          "bytes": 43,
+          "blocked": "窗口标识失效，请重新 list_windows"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 197.82,
+          "isError": false,
+          "bytes": 6446,
+          "count": 73
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 18.66,
+          "isError": true,
+          "bytes": 137,
+          "phase": "transition"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.29,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 95.68,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 70.11,
+          "isError": false,
+          "bytes": 1053,
+          "count": 13
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.13,
+          "isError": false,
+          "bytes": 113
+        },
+        {
+          "name": "desktop_stop",
+          "ms": 15.55,
+          "isError": false,
+          "bytes": 16
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.08,
+          "isError": false,
+          "bytes": 161
+        }
+      ],
+      "servicePid": 59068,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "local-rust-2"
+      },
+      "appPid": 57456,
+      "readyMs": 22,
+      "processVerified": true,
+      "findMs": 0.54,
+      "result": {
+        "file": "memo-57456.txt",
+        "lines": 1,
+        "bytes": 14,
+        "reopened": true
+      },
+      "actionMs": 1580.09,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 2419,
+        "cpuMs": 78,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 191,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 191,
+          "owned": 0,
+          "other": 191,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 191,
+          "owned": 0,
+          "other": 191,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 2476.08,
+      "ok": true
+    },
+    {
+      "host": "cs",
+      "kind": "files",
+      "round": 3,
+      "dir": "files-cs-jD3DMe",
+      "trace": [
+        {
+          "name": "desktop_status",
+          "ms": 45.35,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "desktop_status",
+          "ms": 0.36,
+          "isError": false,
+          "bytes": 140
+        },
+        {
+          "name": "list_windows",
+          "ms": 3.58,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 241.55,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13
+        },
+        {
+          "name": "desktop_type",
+          "ms": 14.87,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 53.2,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 53.14,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 244.45,
+          "isError": true,
+          "bytes": 197,
+          "phase": "modal"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.29,
+          "isError": false,
+          "bytes": 158,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.37,
+          "isError": true,
+          "bytes": 54,
+          "blocked": "窗口标识已失效，请重新列出测试窗口。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 349.54,
+          "isError": false,
+          "bytes": 6095,
+          "count": 69
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 21.72,
+          "isError": true,
+          "bytes": 229
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.36,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 87.15,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 32.08,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "ms": 2.39,
+          "isError": false,
+          "bytes": 19
+        },
+        {
+          "name": "inspect_window",
+          "ms": 31.85,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 30.97,
+          "isError": false,
+          "bytes": 1041,
+          "count": 13
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 120.6,
+          "isError": true,
+          "bytes": 197,
+          "phase": "modal"
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.48,
+          "isError": false,
+          "bytes": 158,
+          "windows": 2
+        },
+        {
+          "name": "desktop_click",
+          "mode": "blocked",
+          "ms": 0.23,
+          "isError": true,
+          "bytes": 54,
+          "blocked": "窗口标识已失效，请重新列出测试窗口。"
+        },
+        {
+          "name": "inspect_window",
+          "ms": 316.33,
+          "isError": false,
+          "bytes": 6449,
+          "count": 73
+        },
+        {
+          "name": "desktop_click",
+          "mode": "transition",
+          "ms": 19.9,
+          "isError": true,
+          "bytes": 229
+        },
+        {
+          "name": "list_windows",
+          "ms": 0.48,
+          "isError": false,
+          "bytes": 79,
+          "windows": 1
+        },
+        {
+          "name": "inspect_window",
+          "ms": 79.44,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        },
+        {
+          "name": "inspect_window",
+          "ms": 33.72,
+          "isError": false,
+          "bytes": 1055,
+          "count": 13
+        }
+      ],
+      "servicePid": 57476,
+      "server": {
+        "name": "quiet-desktop",
+        "version": "0.10.0-preview"
+      },
+      "appPid": 58628,
+      "readyMs": 123.59,
+      "processVerified": true,
+      "findMs": 3.6,
+      "result": {
+        "file": "memo-58628.txt",
+        "lines": 1,
+        "bytes": 14,
+        "reopened": true
+      },
+      "actionMs": 1736.54,
+      "exact": true,
+      "exitCode": 0,
+      "focus": {
+        "phase": "stopped",
+        "fgHook": true,
+        "focusHook": true,
+        "elapsedMs": 2718,
+        "cpuMs": 93,
+        "roots": 1,
+        "tracked": 5,
+        "treeErrors": 0,
+        "missedChildren": 0,
+        "olderProcessSightings": 0,
+        "missedReasons": {},
+        "taskIds": 2,
+        "taskIdsTracked": 2,
+        "taskStarts": 2,
+        "taskStartsTracked": 2,
+        "uncertainTaskIds": 0,
+        "samples": 215,
+        "unavailable": 0,
+        "pointerChanges": 0,
+        "clipboardChanges": 0,
+        "foregroundChanges": 0,
+        "focusChanges": 0,
+        "fgEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusEvents": {
+          "total": 0,
+          "owned": 0,
+          "other": 0,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "fgSamples": {
+          "total": 215,
+          "owned": 0,
+          "other": 215,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        },
+        "focusSamples": {
+          "total": 215,
+          "owned": 0,
+          "other": 215,
+          "unknown": 0,
+          "noWindow": 0,
+          "taskMatches": 0
+        }
+      },
+      "totalMs": 2775.13,
+      "ok": true
+    }
+  ]
+}
