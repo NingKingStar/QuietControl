@@ -84,10 +84,18 @@ window.addEventListener('load',()=>post('ready'));
                     if(Directory.Exists(folder))throw new IOException("A fresh profile is required");
                     var view=new WebView2{Left=0,Top=48,Width=820,Height=488};
                     form.Controls.Add(view);
-                    var options=new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-sync --no-first-run");
+                    string switches="--disable-background-networking --disable-sync --no-first-run";
+#if DIAGNOSE
+                    switches+=" --enable-logging --log-file=\""+Path.Combine(Application.StartupPath,"browser.log")+"\"";
+#endif
+#if DISABLE_GPU
+                    switches+=" --disable-gpu";
+#endif
+                    var options=new CoreWebView2EnvironmentOptions(switches);
                     options.AllowSingleSignOnUsingOSPrimaryAccount=false;
                     options.ExclusiveUserDataFolderAccess=true;
                     var env=await CoreWebView2Environment.CreateAsync(null,folder,options);
+                    Log("runtime "+env.BrowserVersionString);
                     Log("environment");
                     await view.EnsureCoreWebView2Async(env);
                     var core=view.CoreWebView2;
@@ -106,7 +114,10 @@ window.addEventListener('load',()=>post('ready'));
                     using(var writer=new StreamWriter(new FileStream(page,FileMode.CreateNew,FileAccess.Write,FileShare.None),
                             new UTF8Encoding(false))) writer.Write(html);
                     var uri=new Uri(page).AbsoluteUri;
-                    core.NavigationStarting+=(o,a)=>a.Cancel=a.Uri!=uri && a.Uri!="about:blank";
+                    core.NavigationStarting+=(o,a)=>{
+                        a.Cancel=a.Uri!=uri && a.Uri!="about:blank";
+                        Log("starting "+(a.Cancel?"blocked":a.Uri==uri?"file":"blank"));
+                    };
                     core.ProcessFailed+=(o,a)=>{
                         Log("failure "+a.ProcessFailedKind+" "+a.Reason+" "+a.ExitCode);
                         state.Text="Failed";
@@ -125,6 +136,12 @@ window.addEventListener('load',()=>post('ready'));
                         state.Text=data;
                         Log(data);
                     };
+#if DIAGNOSE
+                    // Let failures of the initial blank document surface independently.
+                    await System.Threading.Tasks.Task.Delay(1500);
+                    if(view.IsDisposed || state.Text=="Failed")return;
+#endif
+                    Log("navigate file");
                     core.Navigate(uri);
                 } catch(Exception e) {
                     state.Text="Failed";

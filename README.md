@@ -2,6 +2,10 @@
 
 让 AI 在后台操作 Windows 软件，自己截图、填表、点击、拖动和核对结果，尽量不打断你使用鼠标和键盘。
 
+**Rust 便携预览版（Windows x64）** · [下载 ZIP](https://github.com/NingKingStar/QuietControl/releases/tag/rust-v0.1.0-preview.1) · [首次使用](experiments/rust-pilot/portable/README.md) · [验收记录与限制](experiments/rust-pilot/PORTABLE.md)
+
+完整解压后以普通权限运行 `Setup.cmd`，按提示将所需服务添加到 MCP 客户端。网页功能使用独立 WebView2，首次启动网页任务时需要确认 UAC。
+
 ## 把这句话发给 AI
 
 > 帮我安装 https://github.com/NingKingStar/QuietControl

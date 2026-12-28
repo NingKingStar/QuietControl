@@ -70,6 +70,20 @@ struct Discovery { at:Instant, hits:u8 }
 impl Discovery {
     fn due(self)->bool{self.hits>=8 || self.at.elapsed()>=Duration::from_secs(3)}
 }
+// Hints for a complete, isolated observation only. A window class is never
+// authority to launch a helper, relax isolation or send an input.
+fn interaction(class:&str,controls:bool)->V{
+    let family=if class=="TkTopLevel" {"tk"}
+        else if class.starts_with("Chrome_WidgetWin_") {"chromium"}
+        else if class.starts_with("Qt") && class.contains("QWindow") {"qt"}
+        else if class.starts_with("HwndWrapper[") {"wpf"}
+        else if class.starts_with("WindowsForms10.") {"winforms"}
+        else {"unknown"};
+    let next=if controls {"controls"}
+        else if matches!(family,"tk"|"chromium") {"observeOnly"}
+        else {"inspectImage"};
+    json!({"familyHint":family,"next":next})
+}
 struct Observation {
     root:H, token:String, items:Vec<Item>, size:[i32;2], siblings:Vec<H>,
     discovery:Option<Discovery>,
@@ -259,6 +273,12 @@ impl Active {
                 match self.page(root,a,false,None,None){
                     Ok(mut page)=>{
                         if self.relist{page["relist"]=json!(true); self.last=None;}
+                        else if self.app.is_some() && a.get("ids").is_none() && a.get("offset").is_none()
+                            && page["nextOffset"].is_null() && page["partial"]!=true {
+                            if let (Some(v),Ok(name))=(&self.last,class(root)){
+                                page["interaction"]=interaction(&name,v.items.iter().any(|i|i.xy.is_some()));
+                            }
+                        }
                         Ok(Output::Text(page))
                     }
                     Err(e) if e==uia::CHANGED_WINDOWS=>{
@@ -433,6 +453,16 @@ fn main(){
 #[cfg(test)]
 mod session_tests {
     use super::*;
+    #[test] fn route_uses_observed_controls_before_class_hints(){
+        for name in ["TkTopLevel","Chrome_WidgetWin_1","Qt6QWindowIcon","Other"] {
+            assert_eq!(interaction(name,true)["next"],"controls");
+        }
+        for name in ["TkTopLevel","Chrome_WidgetWin_1"] {
+            assert_eq!(interaction(name,false)["next"],"observeOnly");
+        }
+        assert_eq!(interaction("Qt6QWindowIcon",false)["next"],"inspectImage");
+        assert_eq!(interaction("Other",false)["familyHint"],"unknown");
+    }
     #[test] fn clipboard_metadata_during_read_and_input(){
         let watch=ClipboardWatch::new(11);
         assert!(watch.observe(40,11,||panic!("no owner check when unchanged")));

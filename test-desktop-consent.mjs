@@ -250,6 +250,8 @@ async function exercise(status,audit) {
       assert(second.pid===first.pid && second.startedPid>0 && second.startedPid!==first.pid);
       const owners=new Map([[first.pid,fixture],[second.startedPid,other]]);
       audit([...owners.keys()],{distinctStarts:true});
+      // Refresh the process tree while both short-lived apps are still connected.
+      await status('tracking workspace '+[...owners.keys()].join(' '));
       const state=await s.call('desktop_status');
       assert(state.ready && state.isolated && !state.paused && state.pid===first.pid &&
         state.path===fixture && state.workspace===workspaceKey);

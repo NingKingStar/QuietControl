@@ -8,7 +8,7 @@ import {copyFileSync,mkdtempSync,readFileSync,realpathSync,writeFileSync} from '
 import {basename,dirname,join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {inflateSync} from 'node:zlib';
+import {pngRow} from './png-row.mjs';
 import {observe} from '../../tests/observe.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
@@ -37,34 +37,7 @@ const {acceptance,until,point,countLabel}=await import(pathToFileURL(modulePath)
 // Check the actual PNG, including the blue handle, track and destination ring
 // from ChildSurface.cs, before permitting the scripted drag coordinates.
 function checkSlider(png) {
-  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  assert.equal(png.toString('ascii',12,16),'IHDR');
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[640,400]);
-  const channels=png[25]===2?3:png[25]===6?4:0;
-  assert(channels && png[24]===8 && png[28]===0,'Expected RGB or RGBA 8-bit PNG');
-  const pieces=[];
-  for(let i=8;i+12<=png.length;){
-    const size=png.readUInt32BE(i);
-    assert(i+12+size<=png.length);
-    if(png.toString('ascii',i+4,i+8)==='IDAT') pieces.push(png.subarray(i+8,i+8+size));
-    i+=12+size;
-  }
-  const stride=640*channels;
-  const raw=inflateSync(Buffer.concat(pieces),{maxOutputLength:400*(stride+1)});
-  assert.equal(raw.length,400*(stride+1));
-  const row=Buffer.alloc(stride);
-  for(let y=0;y<=285;y++){
-    let i=y*(stride+1),upperLeft=0;
-    const f=raw[i++];
-    assert(f<=4);
-    for(let x=0;x<stride;x++){
-      const a=x<channels?0:row[x-channels],b=row[x],c=x<channels?0:row[x-channels];
-      const pa=Math.abs(b-c),pb=Math.abs(a-c),pc=Math.abs(a+b-2*c);
-      const p=pa<=pb && pa<=pc?a:pb<=pc?b:c;
-      row[x]=raw[i++]+[0,a,b,(a+b)>>1,p][f];
-    }
-  }
-  const near=(x,rgb)=>rgb.every((v,k)=>Math.abs(row[x*channels+k]-v)<15);
+  const near=pngRow(png,640,400,285);
   assert(near(120,[255,255,255]) && near(132,[24,101,199]) && near(295,[210,222,238]) &&
     near(501,[24,101,199]),'Unknown slider pixels, refusing drag');
 }

@@ -243,10 +243,15 @@ async function memo(call,window,pid,n,kind) {
     const dialog=await newWindow(call,pid,caption);
     await call('desktop_click',{window:old,...xy},'blocked');
     const controls=await inspect(call,dialog);
-    // The system list and the OK button can both have ID 1. Match
-    // the locally observed role too. Do not print shell dialog contents.
-    const target=controls.filter(i=>i.id===button && i.kind===buttonKind && i.xy);
-    assert.equal(target.length,1,'dialog button missing '+button);
+    // Some shell versions expose Open as a split button. A list item can
+    // also have ID 1. Require a unique button and never log dialog contents.
+    const roles=new Set([buttonKind]);
+    if(kind==='files' && id==='open' && button==='1') {
+      roles.add('拆分按钮');
+      roles.add('split button');
+    }
+    const target=controls.filter(i=>i.id===button && roles.has(i.kind));
+    assert.equal(target.length,1,'missing or ambiguous dialog button '+button);
     assert((await call('desktop_click',{window:dialog,...point(target[0])},'transition')).dispatched);
     window=await newWindow(call,pid,'Quiet memo');
   }

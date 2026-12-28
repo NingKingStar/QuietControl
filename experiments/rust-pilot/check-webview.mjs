@@ -5,11 +5,16 @@ import {basename,join} from 'node:path';
 import {copyFileSync,existsSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {laboratory,until} from './private-run.mjs';
-const expectBlocked=process.argv[4]==='--expect-blocked';
-assert.equal(process.argv.length,expectBlocked?5:4,'Usage: node check-webview.mjs <controller> <SDK folder> [--expect-blocked]');
+const flags=new Set(process.argv.slice(4));
+assert(process.argv.length===4+flags.size && [...flags].every(f=>
+  ['--expect-blocked','--diagnose','--disable-gpu'].includes(f)),
+  'Usage: node check-webview.mjs <controller> <SDK folder> [--expect-blocked] [--diagnose] [--disable-gpu]');
+const expectBlocked=flags.has('--expect-blocked');
 const {dir,approved,here,compile,exercise,digest}=laboratory('webfixture');
 const sdk=realpathSync(process.argv[3]);
 const refs=['/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll'];
+if(flags.has('--diagnose'))refs.push('/define:DIAGNOSE');
+if(flags.has('--disable-gpu'))refs.push('/define:DISABLE_GPU');
 for(const [name,sha] of Object.entries({
   'Microsoft.Web.WebView2.WinForms.dll':'8427511721A4CB7ADA8D0E4466A46EF34106A20F9DFDF51F3FF0B12D969EC494',
   'Microsoft.Web.WebView2.Core.dll':'E0D7CE1A7CD11F5BA3CA15986EEF8FEE405B40B72AA69D0FA98030BAA910B9E7',
@@ -63,7 +68,9 @@ await exercise('',async({call,launch,checked,verify,stop})=>{
     data.some(l=>/^process Renderer \d+$/.test(l)) && data.some(l=>l.startsWith('navigation True '));
   const blocked=failure==='failure RenderProcessExited LaunchFailed 18' && !!browser &&
     !data.includes('ready') && state==='Failed';
-  const outcome={rendered,host:s.pid,mode:'app',jobUI:223,state,
+  const outcome={rendered,host:s.pid,mode:'app',jobUI:223,state,flags:[...flags],
+    fileNavigationRequested:data.includes('navigate file'),
+    fileNavigationStarted:data.includes('starting file'),
     stage:rendered?'loaded':blocked?'renderer-blocked':failure?'failed':'unconfirmed',
     failure:failure||null,events:data};
   console.log('WebView2',JSON.stringify(outcome));

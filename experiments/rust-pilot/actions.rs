@@ -69,8 +69,18 @@ fn written<'a>(items:&'a[Item],old:&Item)->Reply<&'a Item>{
     need(old.action=="写入" && (old.handle!=0 || !old.id.trim().is_empty()),"缺少输入框标识")?;
     let mut matches=items.iter().filter(|i|i.handle==old.handle && i.id==old.id &&
         i.kind==old.kind && i.action==old.action && !i.label);
-    let now=matches.next().ok_or("输入框不可用")?;
-    need(matches.next().is_none() && now.xy.is_some() &&
+    let first=matches.next().ok_or("输入框不可用")?;
+    if matches.next().is_some() {
+        // A multi-field plan can watch several virtual edits with the same ID.
+        // Reflow is not admissible here: require one unchanged name and position.
+        need(uia::named_virtual(old),"输入框标识不唯一")?;
+        let mut named=items.iter().filter(|i|i.handle==0 && i.id==old.id && i.name==old.name);
+        let now=named.next().ok_or("输入框名称已变化")?;
+        need(named.next().is_none() && same(now,old),"输入框标识不唯一或已变更")?;
+        return Ok(now);
+    }
+    let now=first;
+    need(now.xy.is_some() &&
          (now.xy==old.xy || now.name==old.name),"输入框标识不唯一或已变更")?;
     Ok(now)
 }
@@ -157,6 +167,12 @@ impl Active{
     fn gesture(&self,v:&Observation,step:&Step,attempted:&mut bool)->Reply<()>{
         let root=v.root;
         let h=step.hit.handle;
+        // Tk 8.6 on Windows derives Button1Mask from GetKeyState, not the
+        // wParam of WM_LBUTTONDOWN. A successful SendMessage would be a
+        // false positive. This guard only applies to the raw mouse fallback.
+        if matches!(step.hit.class.as_str(),"TkChild"|"TkTopLevel") && class(root)?=="TkTopLevel" {
+            return Err("Tk 自绘区域依赖实际鼠标状态，隔离模式不发送坐标点击或拖动".into());
+        }
         let mut send=|msg,buttons,pos|->Reply<()>{
             let [x,y]=local(root,h,pos)?;
             self.mouse(v,h,msg,buttons,((y<<16)|x) as isize,attempted)
@@ -439,6 +455,16 @@ mod tests {
         assert_eq!(normalize("a\nb\r\nc",true).unwrap(),"a\r\nb\r\nc");
         for s in ["bad\0","a\n","a\tb","a\rb"]{assert!(normalize(s,false).is_err());}
         assert!(normalize(&"好".repeat(2049),true).is_err());
+    }
+    #[test] fn shared_virtual_id_needs_unique_name_and_fixed_geometry(){
+        let a=Item{id:"QLineEdit".into(),kind:"edit".into(),handle:0,action:"写入".into(),
+            state:"".into(),name:"备注".into(),xy:Some([90,20]),label:false};
+        let b=Item{name:"地址".into(),xy:Some([90,60]),..a.clone()};
+        let updated=Item{state:"已填".into(),..a.clone()};
+        assert_eq!(written(&[b.clone(),updated.clone()],&a).unwrap().state,"已填");
+        assert!(written(&[updated.clone(),Item{name:a.name.clone(),..b.clone()}],&a).is_err());
+        assert!(written(&[b.clone(),Item{xy:Some([80,20]),..updated.clone()}],&a).is_err());
+        assert!(written(&[b,Item{name:"其他".into(),..updated}],&a).is_err());
     }
     #[test] fn only_pixel_integers(){
         for bad in [json!(-1),json!(1.2),json!(32768),json!("30")]{

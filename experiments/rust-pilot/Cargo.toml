@@ -21,6 +21,12 @@ serde_json = "1"
 
 [features]
 direct = []
+portable = ["direct"]
+
+[[bin]]
+name = "quiet-web"
+path = "web-server.rs"
+required-features = ["portable"]
 
 [[bin]]
 name = "quiet-rust"
@@ -32,3 +38,6 @@ opt-level = "s"
 strip = true
 lto = "thin"
 codegen-units = 1
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(simulate_print_failure)'] }

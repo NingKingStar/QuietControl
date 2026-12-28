@@ -84,6 +84,22 @@ powershell.exe -NoProfile -NonInteractive -File "$pilot\Check-Project.ps1" -Stag
 node "$pilot\check-webview.mjs" "$stage\quiet-rust.exe" "$sdk"
 ```
 
+2026-12-28 在 Runtime 159.0.4402.78、SDK 1.0.4402.50 和 UI 限制 223 下做了四组对照。下列命令只用于复现已知故障。检查修复时去掉 `--expect-blocked`，以 `rendered=true` 为通过条件。
+
+```powershell
+foreach ($mode in 'baseline','gpuOff','diagnose','both') {
+    $options = @('--expect-blocked')
+    if ($mode -in 'gpuOff','both') { $options += '--disable-gpu' }
+    if ($mode -in 'diagnose','both') { $options += '--diagnose' }
+    node "$pilot\check-webview.mjs" "$stage\quiet-rust.exe" "$sdk" @options
+    if ($LASTEXITCODE) { throw "Unexpected result in $mode" }
+}
+```
+
+`--diagnose` 在本次测试的 `project/browser.log` 启用浏览器日志，并在注册事件后等 1.5 秒再请求离线文件。日志可能含本机路径，分享前请脱敏。`webview-result.json` 中的 `fileNavigationRequested` 表示程序走到 Navigate 调用处，`fileNavigationStarted` 表示收到目标文件的 NavigationStarting 事件。
+
+四组均出现 `RenderProcessExited LaunchFailed 18`。立即导航的两组发起了请求，但没有收到文件导航开始事件。开启诊断的两组在请求文件前就失败。关闭 GPU 加速没有恢复渲染。每组均追踪到 3 个指定进程，其中仅开启诊断的一组另有 2 个子进程未追踪到。现有证据无法确定具体是哪项系统限制导致失败。
+
 普通权限样例只加载自己生成的本地页面，要求隔离桌面和完整的作业 UI 限制。核对应用身份、网页回调、导航、渲染进程及控件状态，结果写到测试目录里的 `webview-result.json`。默认退出码 2 表示未证实渲染成功。`--expect-blocked` 只验证能否复现本机观测到的 `RenderProcessExited LaunchFailed 18`，报告仍标记 `rendered=false`。这项诊断不会发送点击，不涉及管理员权限。
 
 在一次单独授权的对照中，管理员辅助进程仅创建临时非交互窗口站，普通权限程序使用站级隔离，保留浏览器沙箱和作业进程树清理。样例提供的 WebView2 客户区预览和浏览器子窗口身份核对配合后，三次独立启动均收到可信点击事件、显示完成并仅写入一条结果。三轮点击调用分别耗时 98.92、101.27、99.26 ms，合计 3,597 次观察未记录主桌面鼠标、焦点或剪贴板变化。常规窗口捕获未能获取该窗口站里的网页画面。这轮验证不覆盖其他 WebView2 软件的通用直播。已释放窗口站，临时程序与例外没有进入本地控制器。
@@ -122,6 +138,50 @@ node "$pilot\check-webview.mjs" "$stage\quiet-rust.exe" "$sdk"
 WPF 无编号按钮测试的两轮记录各有一个短命进程在采样确认前退出，目标程序和控制器均已跟踪。独立复测 `virtual-57ckpn` 没有漏记，两个拒绝案例都未投递输入，唯一有效按钮只触发一次。
 
 标准项目模式下的 WebView2 离线样例两次均报告 `RenderProcessExited LaunchFailed 18`，未加载页面。独立窗口站的成功结果只适用于上面的[离线对照](#离线-webview2-验证)。当前安装版没有这些本地改动。
+
+### Rust 嵌套作业探针（2026-12-28）
+
+在仓库根目录使用 x64 Windows Rust 工具链编译。探针只运行自身的无窗口子进程，不需要浏览器或管理员权限，不改变控制器配置。
+
+```powershell
+rustc --edition 2021 -D warnings experiments/rust-pilot/job-probe.rs -o bin/rust-lab/job-probe.exe
+if ($LASTEXITCODE) { throw 'Probe compilation failed' }
+& .\bin\rust-lab\job-probe.exe
+```
+
+每个工作进程进入一个新作业，两组都使用项目模式的 32 进程上限和关闭时终止。先普通启动自身，再通过 CreateProcessW 的 PROC_THREAD_ATTRIBUTE_JOB_LIST 指定一个额外的作业。内层 UI 掩码分别为 0 和 223。输出数字为成功时的 0 或创建失败时立即取得的 Win32 错误码。探针退出成功仅表示测量完成。
+
+本机连续三轮结果一致。普通创建均成功。外层 UI 掩码为 0 时两种嵌套都成功，外层为 223 时只有内层同样为 223 的组合失败，错误为 50（ERROR_NOT_SUPPORTED）。参见 [Windows 嵌套作业](https://learn.microsoft.com/en-us/windows/win32/procthread/nested-jobs) 和 [Chromium 作业策略](https://github.com/chromium/chromium/blob/main/sandbox/win/src/job.cc)。
+
+该探针没有加载 WebView2，也未模拟浏览器令牌或切换桌面。错误 50 来自探针，不能直接视为 WebView2 的底层错误。后续应在保持浏览器沙箱的前提下，独立验证站级隔离对剪贴板、桌面访问、前台焦点和进程清理的保护。不要直接去掉共享窗口站上的 UI 限制。
+
+### Rust 独立窗口站原型
+
+`station-probe.rs` 仅操作自身创建的 Win32 STATIC 窗口。在仓库根目录用 x64 Windows Rust 编译，普通权限运行对照。
+
+```powershell
+rustc --edition 2021 -D warnings -C target-feature=+crt-static experiments/rust-pilot/station-probe.rs -o bin/rust-lab/station-probe.exe
+if ($LASTEXITCODE) { throw 'Station probe compilation failed' }
+& .\bin\rust-lab\station-probe.exe --desktop
+```
+
+`--desktop` 先只读核对交互站属性，再创建独立桌面。`--create` 用 32 位十六进制随机后缀创建新站，持有 15 秒后关闭。Windows 对自定义站名有[管理员权限要求](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createwindowstationw)。需用户单独授权，程序自身不发起提升。仅在普通权限进程中运行同一后缀的 `--test`，核对非交互站和非输入桌面后再创建窗口。最后用 `--closed` 确认站名已不存在。
+
+测试分别用 PrintWindow、WM_PRINTCLIENT 和 WM_PRINT 取空白、文字、恢复空白三帧，记录像素变化和首尾一致性，不保存图片。至少一条路径符合变化阈值且首尾一致才通过，各路径结果需单独查看。该测试仅覆盖同进程 GDI 控件，不证明浏览器合成画面、跨进程捕获或不受信任应用的隔离有效。
+
+2026-12-28 修正站属性读取权限后，三次普通权限进程均进入同一临时非交互站，在各自非输入桌面创建了窗口。三次 PrintWindow 均返回 FALSE，旧版随即中止，未测试消息捕获。旧版记录到的错误 122 可能来自更早的调用，不能据此断定缓冲区不足。辅助进程正常退出，已确认站名消失。
+
+随后改为调用前清零错误码，逐项记录失败并继续。在普通隔离桌面对照中三种方法均改变 309 个像素并恢复原图。另用编译选项 `--cfg simulate_print_failure` 模拟首项失败，后两项仍通过。
+
+2026-12-28 再次创建一个临时非交互站，普通权限进程先后三次运行 `--test`，每次新建一个桌面。三轮均得到以下结果。
+
+| 方法 | 独立站内 STATIC 控件，128 × 32 像素 |
+|---|---|
+| PrintWindow | 返回 FALSE，调用后错误码为 0，未提供具体原因 |
+| WM_PRINTCLIENT | 309 个像素变化，清空文字后首尾像素完全一致 |
+| WM_PRINT | 309 个像素变化，清空文字后首尾像素完全一致 |
+
+三次测试及辅助进程均以 0 退出，`--closed` 确认窗口站已释放。对该控件可优先测试消息绘制。下一步应分离窗口进程和捕获进程验证，再单独测试 WebView2 网页内容；仅取得宿主控件图像不能算网页捕获成功。
 
 ## 真实项目的验证范围
 

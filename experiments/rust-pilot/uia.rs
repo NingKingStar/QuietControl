@@ -38,6 +38,7 @@ const INVOKE: Pattern = Pattern(10000,Guid(0xfb377fbe,0x8ea6,0x46d5,[0x9c,0x73,0
 const TOGGLE: Pattern = Pattern(10015,Guid(0x94cf8058,0x9b8d,0x4ab9,[0x8b,0xfd,0x4c,0xd0,0xa3,0x3c,0x8c,0x70]));
 const SELECT: Pattern = Pattern(10010,Guid(0xa8efa66a,0x0fda,0x421a,[0x91,0x94,0x38,0x02,0x1f,0x35,0x78,0xea]));
 const EDIT: i32 = 50004;
+const LIST_ITEM: i32 = 50007;
 const TEXT: i32 = 50020;
 const DATA_ITEM: i32 = 50029;
 const HAS_VALUE: i32 = 30043;
@@ -295,6 +296,14 @@ fn isolated_button(i:&Item)->bool {
         i.xy.is_some() && !i.name.trim().is_empty() && !i.name.chars().any(char::is_control) &&
         i.name.encode_utf16().count()<=256
 }
+// Some virtual providers (notably Qt Widgets) assign the same AutomationId
+// to every sibling of a class. A name can narrow that ID, never replace it.
+pub(super) fn named_virtual(i:&Item)->bool {
+    i.handle==0 && !i.id.trim().is_empty() && !i.label && i.xy.is_some() &&
+        matches!(i.action.as_str(),"点击"|"切换"|"选中"|"写入") &&
+        !i.name.trim().is_empty() && i.name.encode_utf16().count()<=256 &&
+        !i.name.chars().any(char::is_control)
+}
 impl Snapshot {
     // No HWND or AutomationId. The cached name only narrows candidates.
     // Require an exact snapshot and a separate live CompareElements check.
@@ -319,6 +328,17 @@ impl Snapshot {
         let bound=matches.next().ok_or("Control not in most recent scan")?;
         require(matches.next().is_none(),"Ambiguous UIA control")?;
         Ok(bound)
+    }
+    fn named_candidate(&self,requested:&Item)->R<&Bound>{
+        require(named_virtual(requested),"缺少可核对的虚拟控件名称")?;
+        let mut found=None;
+        for b in self.items.iter().filter(|b|b.handle==0 && b.id==requested.id && b.kind==requested.kind){
+            if b.element.string(55)?==requested.name {
+                require(found.is_none(),"同一标识下有重名控件，未发送输入")?;
+                found=Some(b);
+            }
+        }
+        found.ok_or_else(||"当前页面找不到该控件".into())
     }
 }
 
@@ -384,7 +404,7 @@ impl Client {
         }
         Err("Cannot verify virtual UIA ancestry".into())
     }
-    fn unique_virtual(&self,root:&Com,requested:&Item,e:&Com)->R<()>{
+    fn unique_virtual(&self,root:&Com,requested:&Item,e:&Com,allow_named:bool)->R<()>{
         // The query includes disabled, protected and off-page peers. A
         // duplicate is always ambiguous. Never dispatch by label alone.
         let by_name=requested.id.is_empty();
@@ -393,7 +413,21 @@ impl Client {
         let all=Com::obtain(|out|unsafe{
             method!(root,6,i32,Raw,*mut Raw)(root.ptr(),4,condition.ptr(),out)
         },"FindAll for identity")?;
-        require(all.int(3)?==1 && self.identical(e,&all.at(0)?)?,
+        let count=all.int(3)?;
+        if count>1 && allow_named && named_virtual(requested) {
+            // Include protected, disabled and off-page peers in the live
+            // uniqueness check. Do not read their values or choose by index.
+            let name=BStr::new(&requested.name)?;
+            let by_label=self.api.property(30005,Variant::new(8,name.0 as u64))?;
+            let pair=self.api.join(true,&condition,&by_label)?;
+            let matches=Com::obtain(|out|unsafe{
+                method!(root,6,i32,Raw,*mut Raw)(root.ptr(),4,pair.ptr(),out)
+            },"FindAll for ID and name")?;
+            require(matches.int(3)?==1 && self.identical(e,&matches.at(0)?)?,
+                "同一标识下的控件重名或已更换，请重新核对")?;
+            return self.virtual_child(root,e);
+        }
+        require(count==1 && self.identical(e,&all.at(0)?)?,
                 "虚拟控件不唯一或已更换，请重新核对")?;
         if by_name {self.virtual_child(root,e)?;}
         Ok(())
@@ -488,6 +522,11 @@ fn item(root:H,pid:u32,e:&Com,current:bool)->R<Item>{
                 0=>"ToggleState_Off", 1=>"ToggleState_On", 2=>"ToggleState_Indeterminate",
                 _=>return Err("Invalid toggle".into())
             }.into();
+        } else if ty==LIST_ITEM && crate::existing::bound(root,pid).is_none() && e.flag(HAS_SELECT,current)? {
+            // On Qt and similar providers Invoke may activate/open a row.
+            // Select changes the selection without activating its default command.
+            action="选中";
+            state=if e.pattern(&SELECT)?.int(6)?==0 {"unselected"}else{"selected"}.into();
         } else if e.flag(HAS_INVOKE,current)? {
             action="点击";
         } else if e.flag(HAS_SELECT,current)? {
@@ -579,12 +618,19 @@ pub fn refresh(root:H,pid:u32,wanted:&[Item])->R<Vec<Item>>{
         let mut result=Vec::with_capacity(wanted.len());
         let mut virtual_root=None;
         for requested in wanted {
-            let bound=page.find(requested)?;
+            let (bound,named)=match page.find(requested) {
+                Ok(b)=>(b,false),
+                Err(_) if named_virtual(requested) && crate::existing::bound(root,pid).is_none() =>
+                    (page.named_candidate(requested)?,true),
+                Err(e)=>return Err(e),
+            };
             let e=&bound.element;
             require(e.int(20)? as u32==pid && e.int(35)?==0,"Protected or unrelated UIA element")?;
             if bound.handle==0 {
                 if virtual_root.is_none(){ virtual_root=Some(c.root_element(root,pid)?); }
-                c.virtual_child(virtual_root.as_ref().unwrap(),e)?;
+                let parent=virtual_root.as_ref().unwrap();
+                if named {c.unique_virtual(parent,requested,e,true)?;}
+                else {c.virtual_child(parent,e)?;}
             } else {
                 require(belongs(bound.handle,pid) && unsafe{GetAncestor(bound.handle,2)}==root,
                         "Native element moved to another window")?;
@@ -595,7 +641,8 @@ pub fn refresh(root:H,pid:u32,wanted:&[Item])->R<Vec<Item>>{
             require(c.identical(e,&updated)? && updated.int(53)?==bound.control_type,
                     "UIA identity changed")?;
             let now=item(root,pid,&updated,false)?;
-            require(now.id==bound.id && now.handle==bound.handle && now.kind==bound.kind,
+            require(now.id==bound.id && now.handle==bound.handle && now.kind==bound.kind &&
+                    (!named || now.name==requested.name),
                     "UIA control changed")?;
             result.push(now);
         }
@@ -638,10 +685,16 @@ fn perform(root:H,pid:u32,requested:&Item,text:Option<&str>,isolated:bool,attemp
     } else {None};
     client(|c|{
         let page=c.last_scan(root,pid,&windows)?;
-        let bound=if no_id{page.click_candidate(requested)?}else{page.find(requested)?};
+        let allow_named=isolated && named_virtual(requested) && crate::existing::bound(root,pid).is_none();
+        let bound=if no_id {page.click_candidate(requested)?}
+            else {match page.find(requested) {
+                Ok(b)=>b,
+                Err(_) if allow_named=>page.named_candidate(requested)?,
+                Err(e)=>return Err(e),
+            }};
         let e=&bound.element;
         if requested.handle==0 {
-            c.unique_virtual(&c.root_element(root,pid)?,requested,e)?;
+            c.unique_virtual(&c.root_element(root,pid)?,requested,e,allow_named)?;
         } else {
             let h=requested.handle;
             require(belongs(h,pid) && unsafe{GetAncestor(h,2)==root && IsWindowEnabled(h)!=0 &&
@@ -687,6 +740,18 @@ mod tests {
         }
         let mut attempted=false;
         assert!(act_isolated(0,0,&button,None,&mut attempted).is_err() && !attempted);
+    }
+    #[test]
+    fn shared_id_disambiguation_only_for_named_virtual_inputs(){
+        let field=Item{id:"Form.Edit".into(),name:"订单备注".into(),kind:"编辑".into(),
+            action:"写入".into(),xy:Some([40,60]),state:String::new(),handle:0,label:false};
+        assert!(named_virtual(&field));
+        for invalid in [Item{handle:10,..field.clone()},Item{xy:None,..field.clone()},
+            Item{label:true,..field.clone()},Item{id:" ".into(),..field.clone()},
+            Item{name:"\t".into(),..field.clone()},Item{name:"a\0b".into(),..field.clone()},
+            Item{name:"🔧".repeat(129),..field.clone()},Item{action:"".into(),..field.clone()}] {
+            assert!(!named_virtual(&invalid));
+        }
     }
     #[test]
     fn rejects_missing_task_before_com() {
