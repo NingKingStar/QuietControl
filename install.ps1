@@ -1,11 +1,13 @@
 #requires -Version 5.1
-# Skill by default. Only -Mode MCP -Register may change client settings.
+# Default: Rust skills and local MCP. -Legacy selects the original installer.
 [CmdletBinding()]
 param(
-    [ValidateSet('Auto','Agents','Codex','Claude','OpenCode','VSCode','Cursor','Json','Toml',
+    [ValidateSet('Auto','Kettu','Agents','Codex','Claude','OpenCode','VSCode','Cursor','Json','Toml',
                  'Qwen','Kimi','TraeCN','TraeCLI','CodeBuddy','Qoder','CodeArts')]
     [string]$Client = 'Auto',
-    [ValidateSet('Skill','MCP')][string]$Mode = 'Skill',
+    [ValidateSet('Full','Skill','MCP')][string]$Mode = 'Full',
+    [switch]$Legacy,
+    [string]$Archive,
     [switch]$Register
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +15,8 @@ if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or ![Environment]::Is64BitO
     throw 'QuietControl needs a local Windows x64 user session.'
 }
 if ($Client -eq 'Auto') {
-    $Client = if ($env:QWEN_CODE -eq '1' -or $env:QWEN_CODE_SESSION_ID) { 'Qwen' }
+    $Client = if (!$Legacy -and $env:KETTU_MCP_SESSION) { 'Kettu' }
+              elseif ($env:QWEN_CODE -eq '1' -or $env:QWEN_CODE_SESSION_ID) { 'Qwen' }
               elseif ($env:CLAUDECODE -eq '1') { 'Claude' }
               elseif ($env:CODEX_THREAD_ID -or $env:CODEX_SESSION_ID) { 'Codex' }
               elseif ($env:OPENCODE -eq '1') { 'OpenCode' }
@@ -22,7 +25,8 @@ if ($Client -eq 'Auto') {
               elseif ($env:CODEX_HOME -and !$env:CLAUDE_CONFIG_DIR) { 'Codex' }
               else { 'Agents' }
 }
-if ($Register -and ($Mode -ne 'MCP' -or $Client -notin 'Codex','Claude')) {
+if ($Legacy -and $Mode -eq 'Full') { $Mode='Skill' }
+if ($Register -and ($Mode -eq 'Skill' -or $Client -notin 'Codex','Claude')) {
     throw 'Registration requires -Mode MCP and a Codex or Claude client.'
 }
 if ($Mode -eq 'Skill' -and $Client -in 'Json','Toml') { throw 'Configuration formats require -Mode MCP.' }
@@ -43,6 +47,10 @@ $base = switch ($Client) {
 }
 if ($base -notmatch '^[a-z]:[\\/]') { throw 'Expected an absolute local client directory.' }
 $parent = [IO.Path]::GetFullPath([IO.Path]::Combine($base, 'skills'))
+if (!$Legacy) {
+    & "$PSScriptRoot\packaging\install-rust.ps1" -Client $Client -Mode $Mode -Skills $parent -Archive $Archive -Register:$Register
+    return
+}
 $name = 'quiet-desktop'
 $dest = [IO.Path]::Combine($parent, $name)
 $source = Join-Path $PSScriptRoot 'skills\quiet-desktop'

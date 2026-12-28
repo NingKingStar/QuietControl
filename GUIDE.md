@@ -1,18 +1,25 @@
 # QuietControl 使用与开发说明
 
-[返回首页](README.md) · [查看技能](skills/quiet-desktop/SKILL.md)
+[返回首页](README.md) · [Rust 桌面技能](experiments/rust-pilot/portable/skills/quiet-desktop/SKILL.md) · [Rust 网页技能](experiments/rust-pilot/portable/skills/quiet-web/SKILL.md)
 
 ## 按客户端接入
 
-用户只需给出仓库首页。执行安装的 AI 先确认来源可信、客户端能在本机 Windows x64 运行，以及用户希望安装。复用已有安装，每个客户端选一种方式。单纯克隆不会改配置。仓库私有时需要读取权限，不要把访问令牌写入命令、配置或聊天。
+### 默认安装 Rust 预览版
 
-| 客户端能力或用户需求 | 建议做法 | 安装后核对 |
-| --- | --- | --- |
-| 支持 Agent Skills 和本机命令 | 安装唯一技能，或在仓库根目录运行 `.\install.ps1` | 新会话列出 `quiet-desktop` |
-| 用户指定安装原生插件 | 用下方 Codex、Claude Code 或 Gemini CLI 命令 | 仅找到一份相应技能 |
-| 只支持本机 MCP，或用户明确要 MCP | 运行 `.\install.ps1 -Mode MCP`，根据客户端合并配置 | 10 个工具，初始状态空闲 |
-| Kettu 或 Claude Desktop 离线安装 | 运行 `.\package-desktop.ps1 -UseBundledRuntime`，导入相应包 | 授权后核对服务名和工具 |
-| 只支持远端地址，或命令只能在云端运行 | 无法操作本地 Windows 桌面 | 不要将仓库地址当成 HTTP MCP 地址 |
+用户明确要求安装后，确认仓库来源为 https://github.com/NingKingStar/QuietControl ，在本地 Windows x64 普通权限下操作。只需下载源码时不要运行安装器。服务使用 stdio，仓库 URL 不能作为 MCP 地址。
+
+1. 先检查客户端已有 Skill、插件和 MCP 服务，包含项目级、禁用和待审核项。已正常接入时复用。若有不同来源的同名服务或插件，先核对并保留，不重复注册。不要向客户端发送密钥。
+2. 在仓库根目录运行 Windows PowerShell 的 `.\install.ps1`。优先显式指定下表中的客户端。安装器从 GitHub Releases 下载仓库固定版本，校验 SHA256，运行空闲自检，将程序放入 `%LOCALAPPDATA%\QuietControl\rust\current`，并将 quiet-desktop 和 quiet-web 安装到客户端技能目录。缺少 WebView2 时仅输出桌面服务，征得用户同意后可运行 current 里的 Setup.cmd 安装运行时，再重新运行安装器。
+3. 根据客户端完成注册。保留所有其他配置，不以生成的片段覆盖配置文件。只有客户端明确支持的目录才安装技能。
+4. 刷新客户端或开启新会话，核实技能能被发现，检查 quiet-desktop 的 10 个工具和 quiet-web 的 7 个工具。调用 desktop_status、web_status 核对空闲状态。自检不启动应用、不触发项目授权或 UAC。仅导出配置时不能声称已接通。
+
+| 客户端 | 安装参数与动作 |
+|---|---|
+| Kettu | `-Client Kettu`。AI 先用 list_mcp_servers 查重，核对已有配置。说明待添加服务、命令及作用范围后，将输出的 mcpServers 拆成每次仅含一个服务的 JSON，用 add_mcp_server 添加缺少的条目，按用户授权范围操作。用 check_mcp_server 逐项验证。不得自行开启禁用项或绕过审核。 |
+| Codex CLI、Claude Code | `-Client Codex` 或 `-Client Claude`。使用相应 CLI 注册到用户范围。CLI 不可用时按下方导出配置并通过客户端完成接入。 |
+| 其他本机客户端 | 按下表指定客户端。脚本生成配置，由 AI 按客户端支持的方式合并并验证。只有 MCP 的客户端使用 `-Mode MCP`。无法操作客户端配置时明确标注待接入。 |
+
+仅安装操作指引用 `-Mode Skill`，需已有对应 MCP。仅生成服务配置用 `-Mode MCP`。离线安装可加 `-Archive 已下载的ZIP路径`，仍会验证哈希。更新仓库后重新执行可升级安装器管理的未修改版本，保留旧目录备份。与仓库旧版完全一致的独立桌面 Skill 会在完整安装时备份后迁移，自定义副本或其他旧服务需单独核对。升级前关闭自己的任务并退出服务。
 
 ### 国产模型与客户端
 
@@ -22,7 +29,7 @@
 | --- | --- | --- |
 | [通义千问 Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/) | `.\install.ps1 -Client Qwen` | [用户设置](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/)的 `mcpServers` |
 | [Kimi Code CLI](https://moonshotai.github.io/kimi-code/en/customization/skills.html) | `.\install.ps1 -Client Kimi` | [当前版本](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp)的 `$KIMI_CODE_HOME/mcp.json`，默认 `~/.kimi-code/mcp.json` |
-| [TRAE 中国版 IDE](https://docs.trae.cn/ide_skills) 或 [TRAE CLI](https://docs.trae.cn/cli_skill?lang=zh) | IDE 用 `-Client TraeCN`，CLI 用 `-Client TraeCLI` | [中国版 IDE](https://docs.trae.cn/ide_add-mcp-servers) 的程序路径不能含空格，有空格时优先用技能 |
+| [TRAE 中国版 IDE](https://docs.trae.cn/ide_skills) 或 [TRAE CLI](https://docs.trae.cn/cli_skill?lang=zh) | IDE 用 `-Client TraeCN`，CLI 用 `-Client TraeCLI` | [中国版 IDE](https://docs.trae.cn/ide_add-mcp-servers) 的程序路径不能含空格，有空格时改用无空格的便携目录 |
 | [腾讯 CodeBuddy](https://www.codebuddy.cn/docs/cli/skills) | `.\install.ps1 -Client CodeBuddy` | [IDE](https://www.codebuddy.cn/docs/ide/User-guide/MCP) 与 [CLI](https://www.codebuddy.cn/docs/cli/mcp) 配置文件名不同，按当前客户端导入 |
 | [Qoder](https://docs.qoder.com/extensions/skills) | `.\install.ps1 -Client Qoder` | 通过 [MCP 设置](https://docs.qoder.com/user-guide/chat/model-context-protocol)导入 |
 | [华为云码道](https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent_ug_0024.html) | `.\install.ps1 -Client CodeArts` | [MCP 配置](https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent_ug_0010.html)使用 `mcpServers` |
@@ -37,7 +44,7 @@ qwen extensions install https://github.com/NingKingStar/QuietControl:quiet-contr
 
 **无法读图时**，先用 `inspect_window` 获取控件文字、状态和坐标，操作后回读控件或核对输出文件。自绘区域缺少有效控件时保留未验项，不猜测坐标。可在新对话测试“在内置练习窗口填入后台验收 67，计数加一，回读确认后关闭练习”。
 
-### 原生插件
+### 旧版原生插件
 
 以下命令供执行安装的 AI 按当前客户端选用。首次信任仓库、启用插件和授权工具时遵守客户端提示。插件由本仓库提供，使用 Git 来源，无需提交到公共插件市场。临时克隆只用于安装技能和生成配置，长期插件源请用仓库地址或固定目录。
 
@@ -65,7 +72,7 @@ gemini mcp list
 
 ### 单独接入本地 MCP
 
-在可信的仓库根目录用 Windows PowerShell 运行。默认自检并将程序、配置助手放在 `%LOCALAPPDATA%\QuietControl\mcp` 下，输出当前机器适用的配置片段，保留客户端原有设置。合并后可删除临时克隆。服务直接执行本机程序，不需要 Node、额外的安装服务或网络端口。
+在可信的仓库根目录用 Windows PowerShell 运行。默认自检并将程序、配置助手放在 `%LOCALAPPDATA%\QuietControl\rust\current` 下，输出当前机器适用的配置片段，保留客户端原有设置。合并后可删除临时克隆。服务直接执行本机程序，不需要 Node、额外的安装服务或网络端口。
 
 | 客户端 | 输出配置的命令 | 格式 |
 | --- | --- | --- |
@@ -78,11 +85,11 @@ gemini mcp list
 
 服务起始应为 `desktop_status` 返回 `mode=idle`、`pid=0`。卸载先停止自己的测试、移除客户端条目，再确认没有其他客户端引用相应目录。卸载插件用客户端原生管理功能。更新后核对客户端实际指向的程序路径。
 
-### 独立技能
+### 旧版独立技能
 
 使用 [Skills CLI](https://github.com/vercel-labs/skills) 的客户端可直接向安装器提供仓库地址，例如 `npx skills add NingKingStar/QuietControl`。只选择当前客户端和需要的范围。私有仓库无法由安装器读取时，可先用自己的 Git 权限正常克隆，再从本地目录安装。
 
-让当前 AI 安装本仓库唯一的技能。支持从 Git 仓库发现技能的客户端可以直接安装完整的 `skills/quiet-desktop` 目录。普通克隆也可在根目录用 Windows PowerShell 运行 `.\install.ps1`。两种方式选一个即可。安装脚本先检查运行程序和空闲状态，再把技能文件复制到当前用户的技能目录。已有相同副本时复用，有差异则保留原文件并报告冲突。
+支持从 Git 仓库发现技能的客户端可以直接安装完整的 `skills/quiet-desktop` 目录。旧版也可在根目录用 Windows PowerShell 运行 `.\install.ps1 -Legacy`。两种方式选一个即可。安装脚本先检查运行程序和空闲状态，再把技能文件复制到当前用户的技能目录。已有相同副本时复用，有差异则保留原文件并报告冲突。
 
 脚本通过环境变量判断当前客户端。若客户端使用自定义目录，下面的参数供执行安装的 AI 排查。不要将相同技能安装到多个位置。
 
@@ -111,6 +118,8 @@ node .\test-desktop-skill.mjs .\bin\skill-check
 维护者更新运行程序时可显式执行 `.\package-skill.ps1 -RefreshFromBuild`，从仓库源代码重新构建并替换技能内的 EXE 和校验值。普通打包不会更改源文件。卸载时关闭该技能创建的测试实例并移除所安装的技能目录，单独注册的 MCP 需按原客户端流程管理。
 
 ## 使用打包好的 MCP
+
+以下桌面打包、直播、面板和独立技能说明适用于旧版。Rust 安装和自检请使用上方默认流程。
 
 **v0.10.0-preview 将两种操作合并到一次项目授权。** 支持本地 MCP stdio 的 Windows 客户端可以直接启动新版 `QuietDesktop.exe`，无需 Kettu、额外 DLL 或管理员权限。连接时默认空闲，需要时才启动独立桌面。AI 可以读取控件、按需截图、写入文本、点击和拖动。你明确指定的已有后台窗口可按控件操作，不能移入临时桌面。
 

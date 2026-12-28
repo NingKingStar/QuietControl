@@ -79,7 +79,7 @@ function profile(name) {
   }
   function run(args=[],fail=false) {
     const r=spawnSync(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass',
-      '-File',join(repo,'install.ps1'),...args],{cwd,env,windowsHide:true,encoding:'utf8',timeout:25000});
+      '-File',join(repo,'install.ps1'),'-Legacy',...args],{cwd,env,windowsHide:true,encoding:'utf8',timeout:25000});
     if(r.error) throw r.error;
     assert(Number.isInteger(r.status) && (r.status!==0)===fail,
       JSON.stringify({name,args,fail,status:r.status,stdout:r.stdout,stderr:r.stderr}));
