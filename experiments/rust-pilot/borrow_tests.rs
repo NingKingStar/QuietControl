@@ -1,6 +1,8 @@
 //! Run only from check-borrowed.mjs, using its private project and profile.
 //! No production switch can simulate a foreground signal.
 use super::*;
+#[path="borrow_lifetime.rs"]
+mod lifetime;
 fn server()->Service{
     Service{worker:None,workflow:false,monitor:None,project:true,existing:None,
         consent:Default::default(),expected:None}
@@ -21,6 +23,14 @@ fn step(p:&V,id:&str)->V{
 #[test]
 #[ignore="requires a fresh private test build and isolated process"]
 fn borrowed_controls(){
+    borrowed_fixture(true);
+}
+#[test]
+#[ignore="requires a fresh private test build and isolated process"]
+fn borrowed_without_viewer(){
+    borrowed_fixture(false);
+}
+fn borrowed_fixture(with_viewer:bool){
     unsafe{SetErrorMode(0x8003);SetProcessDpiAwarenessContext(-4);}
     let root=env::current_dir().unwrap();
     assert!(root.file_name().unwrap().to_string_lossy().starts_with("borrow-"));
@@ -31,12 +41,20 @@ fn borrowed_controls(){
     assert_eq!(std::path::Path::new(&file).parent(),Some(root.as_path()));
     assert!(pinned(&std::fs::read(&file).unwrap(),&env::var("QC_REVIEW_HASH").unwrap()));
     let mut owner=server();
-    owner.monitor=Some(Arc::new(std::sync::Mutex::new(mirror::Viewer::new(mirror::Mode::Bench).unwrap())));
     assert_eq!(call(&mut owner,"desktop_status",json!({}))["mode"],"idle");
-    let state=call(&mut owner,"desktop_start",json!({"mode":"app","path":file}));
+    let state=if with_viewer {
+        owner.monitor=Some(Arc::new(std::sync::Mutex::new(mirror::Viewer::new(mirror::Mode::Bench).unwrap())));
+        call(&mut owner,"desktop_start",json!({"mode":"app","path":file}))
+    }else{
+        // This fixture needs the owner's private desktop handle for a second
+        // test thread. The normal project-process path is covered by check-session.
+        owner.worker=Some(Task::Local(Worker::open(false,None,Some(file.clone())).unwrap()));
+        call(&mut owner,"desktop_status",json!({}))
+    };
     let pid=state["pid"].as_u64().unwrap() as u32;
     assert!(pid>0 && state["ready"]==true && state["isolated"]==true && state["paused"]==false && state["path"]==file);
-    let desk=owner.worker.as_ref().unwrap().desk.load(Ordering::Acquire);
+    let Task::Local(worker)=owner.worker.as_ref().unwrap() else{panic!("expected local viewer")};
+    let desk=worker.desk.load(Ordering::Acquire);
     assert!(desk!=0 && is_input(desk,0));
     println!("AUDIT {} {}",std::process::id(),pid);
     let mut target=None;
@@ -60,10 +78,12 @@ fn borrowed_controls(){
         }
         panic!("viewer state timeout");
     };
-    wait_for_view(&mut owner,true);
-    owner.monitor.as_ref().unwrap().lock().unwrap().check_and_close().unwrap();
-    wait_for_view(&mut owner,false);
-    println!("PASS nonactivating title-bar hit, minimize, restore, close and keep task");
+    if with_viewer {
+        wait_for_view(&mut owner,true);
+        owner.monitor.as_ref().unwrap().lock().unwrap().check_and_close().unwrap();
+        wait_for_view(&mut owner,false);
+        println!("PASS nonactivating title-bar hit, minimize, restore, close and keep task");
+    }
     thread::sleep(Duration::from_millis(550)); // keep both PIDs available for the independent sampler
     thread::spawn(move||{
         assert!(unsafe{SetThreadDesktop(desk)}!=0 && current()==desk && is_input(desk,0));
@@ -72,6 +92,9 @@ fn borrowed_controls(){
         assert_eq!(call(&mut client,"desktop_status",json!({}))["mode"],"idle");
         assert!(client.tool("desktop_start",&bind).is_err());
         existing::signal(pid,std::process::id());
+        if !with_viewer {
+            lifetime::repeat(&mut client,&bind,pid);
+        }
         let s=call(&mut client,"desktop_start",bind.clone());
         assert!(s["pid"]==pid && s["ready"]==true && s["paused"]==false && s["isolated"]==false);
         let rows=call(&mut client,"list_windows",json!({}));
@@ -81,6 +104,8 @@ fn borrowed_controls(){
         for name in ["desktop_screenshot","desktop_click","desktop_drag","desktop_type"]{
             assert!(client.tool(name,&json!({"window":w,"x":1,"y":1})).is_err());
         }
+        let wheel=json!({"window":w,"x":1,"y":1,"direction":"down"});
+        assert!(matches!(client.tool("desktop_scroll",&wheel),Err(e) if e.contains("已有窗口只支持")));
         let mut bad=step(&p,"toggle");
         bad["x"]=json!(1);
         assert!(client.tool("desktop_plan",&json!({"window":w,"view":p["view"],"steps":[bad]})).is_err());

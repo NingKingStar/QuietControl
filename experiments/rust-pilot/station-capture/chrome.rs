@@ -19,17 +19,15 @@ extern "system" {
     ) -> i32;
     fn BCryptCloseAlgorithmProvider(alg: H, flags: u32) -> i32;
 }
-unsafe fn chrome_test(station: &str, reversed: bool) {
+unsafe fn lock_binary(exe: &std::path::Path, max: u64, digest: &str) -> std::fs::File {
     use std::os::windows::fs::OpenOptionsExt;
-    let exe = std::path::PathBuf::from(env::var_os("LOCALAPPDATA").unwrap())
-        .join(r"ms-playwright\chromium-1254\chrome-win64\chrome.exe");
     assert!(exe.is_absolute() && !exe.starts_with(r"\\"));
     let mut lock = std::fs::OpenOptions::new()
         .read(true)
         .share_mode(1)
-        .open(&exe)
+        .open(exe)
         .unwrap();
-    assert!(lock.metadata().unwrap().len() <= 16_000_000);
+    assert!(lock.metadata().unwrap().len() <= max);
     let mut bytes = Vec::new();
     lock.read_to_end(&mut bytes).unwrap();
     let mut alg = 0;
@@ -51,9 +49,18 @@ unsafe fn chrome_test(station: &str, reversed: bool) {
     assert_eq!(result, 0);
     assert_eq!(
         hash.iter().map(|b| format!("{b:02X}")).collect::<String>(),
-        "DAFAF388C1194EB610FC5706BA986EB38E5EBEDB1FAE44F39569E20940A3BAE2"
+        digest
     );
-    drop(bytes);
+    lock
+}
+const CHROME_DIGEST: &str = "DAFAF388C1194EB610FC5706BA986EB38E5EBEDB1FAE44F39569E20940A3BAE2";
+fn chrome_path() -> std::path::PathBuf {
+    std::path::PathBuf::from(env::var_os("LOCALAPPDATA").unwrap())
+        .join(r"ms-playwright\chromium-1254\chrome-win64\chrome.exe")
+}
+unsafe fn chrome_test(station: &str, reversed: bool) {
+    let exe = chrome_path();
+    let _lock = lock_binary(&exe, 16_000_000, CHROME_DIGEST);
     let d = guid();
     bind(station, &d);
     let job = handle(CreateJobObjectW(0, 0));

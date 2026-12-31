@@ -19,7 +19,7 @@ const peerExe=join(peerDir,'Partner-'+basename(dir)+'.exe');
 compile(peerExe,'winexe',['/define:COMPANION','/reference:System.Windows.Forms.dll',
   '/reference:System.Drawing.dll'],join(here,'ProjectForm.cs'));
 
-await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop,state,server,settings,metrics})=>{
+await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,verifyAutomation,stop,state,server,settings,metrics})=>{
   const testLog=join(dir,'viewer-'+server+'.jsonl');
   // The watcher appends newline-delimited records asynchronously. Read only
   // completed rows, without sending a request that might drive the viewer.
@@ -52,6 +52,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   };
   const page=(w,exe)=>read(main,w,exe);
   for(const w of windows) await page(w,w.pid===helper?sheet:main);
+  const nestedUia=await verifyAutomation(sheet,helper,{nested:true});
   const hasPhase=phase=>records().some(e=>e.phase===phase);
   await until(()=>hasPhase('minimized'));
   const primary=windows.find(w=>w.pid===s.pid);
@@ -110,7 +111,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   };
   for(const w of windows)await saveToDisk(main,w,w.pid===helper?sheet:main);
   await stop();
-  await Promise.all([helper,excluded].map(released));
+  await Promise.all([helper,excluded,nestedUia.pid].map(released));
   const empty=records().at(-1);
   assert(empty.phase==='clear' && empty.changed===0);
   // Cover at least one background clock tick with no running app or
@@ -179,7 +180,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   assert(second.ready && !second.paused && second.isolated && second.pid===next.pid &&
     second.path===sheet && second.workspace===next.workspace && second.startedPid!==next.pid);
   const extra=second.startedPid;
-  verifyStart(peerExe,extra,hash);
+  await verifyStart(peerExe,extra,hash);
   assert.deepEqual(second.companions,[{pid:extra,path:peerExe}]);
   const after=await checked(sheet);
   assert.deepEqual(after.companions,second.companions);
@@ -203,6 +204,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   const ticks=records().slice(priorTicks);
   assert(ticks.length>=2 && ticks.every(e=>e.phase==='idle-live' && e.layers===2) && ticks.some(e=>e.changed>1000));
   for(const w of scene)await saveToDisk(sheet,w,w.pid===extra?peerExe:sheet);
+  const peerUia=await verifyAutomation(peerExe,extra);
   assert.equal(readFileSync(settings,'utf8'),grant);
   console.log('Independent applications',next.pid,extra,'same desktop, two live clients, ignored empty utility, ticks',ticks.length);
 
@@ -210,6 +212,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   const closing=records().length;
   writeFileSync(join(peerDir,'close-'+extra+'.signal'),'',{flag:'wx'});
   await released(extra);
+  await released(peerUia.pid);
   await until(()=>records().slice(closing).some(e=>e.phase==='live' && e.layers===1 && e.changed>1000));
   const alone=await checked(sheet);
   assert.equal(alone.workspace,next.workspace);
@@ -225,11 +228,12 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   const partner=restarted.startedPid;
   assert(restarted.ready && restarted.isolated && !restarted.paused && restarted.pid===next.pid);
   assert.deepEqual(restarted.companions,[{pid:partner,path:peerExe}]);
-  verifyStart(peerExe,partner,hash);
+  await verifyStart(peerExe,partner,hash);
   await until(()=>records().slice(restarting).some(e=>e.phase==='live' && e.layers===2 && e.changed>1000));
   const reset=await until(async()=>(await list()).find(w=>w.pid===partner && w.enabled &&
     w.title==='ProjectForm '+partner));
   const blank=await read(sheet,reset,peerExe);
+  const joinedUia=await verifyAutomation(peerExe,partner);
   assert(blank.items.some(i=>i.id==='status' && i.name==='Draft'));
   assert.equal(readFileSync(join(peerDir,'own-desktop-'+partner+'.txt'),'utf8'),desk);
   console.log('PASS companion exited, main retained data, fresh companion rejoined without a new grant');
@@ -255,6 +259,7 @@ await exercise('--watch-test',async({call,launch,checked,verify,verifyStart,stop
   assert.equal(revoked.workspace,undefined);
   await stop();
   await released(partner);
+  await released(joinedUia.pid);
   assert((await call('desktop_start',add,true)).uncertain,'stale token started a new workspace');
   assert.equal((await state()).mode,'idle');
   try{

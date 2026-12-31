@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import tomllib
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parent
 lab = root.parents[1] / "bin/rust-lab"
@@ -24,6 +24,13 @@ def build(target, *args):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest().upper()
+
+
+# Preserve this release's exact text bytes even when Git checks out other EOLs.
+# read_text normalizes LF/CRLF and encoding="utf-8" preserves an existing BOM.
+def archive_text(path, crlf=False):
+    text = path.read_text(encoding="utf-8")
+    return (text.replace("\n", "\r\n") if crlf else text).encode("utf-8")
 
 
 def pinned(path, sha):
@@ -54,12 +61,12 @@ with ZipFile(sdk) as z:
 aliases = {"quiet-rust.exe": "quiet-desktop", "quiet-web.exe": "quiet-web"}
 hashes = {aliases.get(n, n): digest(data) for n, data in files.items() if n.endswith((".exe", ".dll"))}
 files["checksums.json"] = json.dumps(hashes, indent=2).encode()
-files["Setup.cmd"] = (root.parents[1]/"packaging/portable/Setup.cmd").read_bytes()
+files["Setup.cmd"] = archive_text(root.parents[1]/"packaging/portable/Setup.cmd", crlf=True)
 for skill in ("quiet-desktop", "quiet-web"):
     name = f"skills/{skill}/SKILL.md"
-    files[name] = (root/"portable"/name).read_bytes()
+    files[name] = archive_text(root/"portable"/name, crlf=True)
 for name in ["Setup.ps1", "README.md"]:
-    files[name] = (root/"portable"/name).read_bytes()
+    files[name] = archive_text(root/"portable"/name, crlf=name.endswith(".md"))
 for lock in (root/"Cargo.lock", root/"station-capture/Cargo.lock"):
     for crate in tomllib.loads(lock.read_text("utf8"))["package"]:
         if "source" not in crate:
@@ -75,9 +82,11 @@ for lock in (root/"Cargo.lock", root/"station-capture/Cargo.lock"):
             raise ValueError("Check license: " + key)
         for p in notices:
             files[f"licenses/{key}/{p.name}"] = p.read_bytes()
-output = lab.parent / "QuietControl-Rust-win-x64-preview.zip"
+# Keep the earlier published and qualified candidates intact.
+output = lab.parent / "QuietControl-Rust-win-x64-preview.6.zip"
 with ZipFile(output.with_suffix(".tmp"), "w", compression=ZIP_DEFLATED) as archive:
     for name in sorted(files):
-        archive.writestr(name, files[name])
+        # Do not vary the installation pin with the time of repackaging.
+        archive.writestr(ZipInfo(name, (2026, 12, 29, 0, 0, 0)), files[name], compress_type=ZIP_DEFLATED)
 output.with_suffix(".tmp").replace(output)
 print(output, digest(output.read_bytes()))

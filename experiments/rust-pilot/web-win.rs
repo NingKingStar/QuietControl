@@ -76,51 +76,103 @@ unsafe fn verify_name(h: H, expected: &str) {
     let chars = std::slice::from_raw_parts(buf.as_ptr().cast::<u16>(), bytes as usize / 2);
     assert_eq!(chars, wide(expected));
 }
-unsafe fn bind(station: &str, desktop: &str) {
+unsafe fn bind_station(station: &str) -> io::Result<()> {
     assert!(valid(station));
-    {
-        assert!(valid(station));
-        let name = wide(&format!("QCProbe-{station}"));
-        let h = handle(OpenWindowStationW(name.as_ptr(), 0, 0x2033f));
-        verify_station(h);
-        check(SetProcessWindowStation(h));
-        assert_eq!(GetProcessWindowStation(), h);
-        verify_station(h);
+    let name = wide(&format!("QCProbe-{station}"));
+    let h = OpenWindowStationW(name.as_ptr(), 0, 0x2033f);
+    if h == 0 {
+        return Err(io::Error::last_os_error());
     }
-    bind_desktop(desktop);
+    verify_station(h);
+    if SetProcessWindowStation(h) == 0 {
+        let error = io::Error::last_os_error();
+        CloseWindowStation(h);
+        return Err(error);
+    }
+    assert_eq!(GetProcessWindowStation(), h);
+    verify_station(h);
+    Ok(())
 }
 
-unsafe fn bind_desktop(desktop: &str) {
-    assert!(valid(desktop));
+// Only CreateDesktopW results enter these slots. The thread's original desktop
+// is borrowed and must never be closed. Windows owns final teardown of the
+// still-bound handle when the MCP process exits.
+#[derive(Default)]
+struct TaskDesktops {
+    bound: H,
+    pending: H,
+}
+impl TaskDesktops {
+    unsafe fn release_pending(&mut self) -> io::Result<()> {
+        if self.pending != 0 {
+            if CloseDesktop(self.pending) == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            self.pending = 0;
+        }
+        Ok(())
+    }
 
+    unsafe fn bind_next(&mut self, desktop: &str) -> io::Result<()> {
+        // Retry a failed close before allocating anything else.
+        self.release_pending()?;
+        if !valid(desktop) {
+            return Err(io::Error::other("invalid desktop"));
+        }
+        self.pending = create_task_desktop(desktop)?;
+        if SetThreadDesktop(self.pending) == 0 {
+            let error = io::Error::last_os_error();
+            self.release_pending()?;
+            return Err(error);
+        }
+        std::mem::swap(&mut self.bound, &mut self.pending);
+        self.release_pending()?;
+        if GetThreadDesktop(GetCurrentThreadId()) != self.bound {
+            return Err(io::Error::other("desktop binding changed"));
+        }
+        let (mut input, mut used) = (1, 0);
+        if GetUserObjectInformationW(self.bound, 6, &mut input, 4, &mut used) == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        if (input, used) != (0, 4) {
+            return Err(io::Error::other("expected a non-input desktop"));
+        }
+        Ok(())
+    }
+}
+impl Drop for TaskDesktops {
+    fn drop(&mut self) {
+        // The last desktop can only be closed once its worker thread exits.
+        unsafe {
+            let _ = self.release_pending();
+            if self.bound != 0 && GetThreadDesktop(GetCurrentThreadId()) != self.bound {
+                CloseDesktop(self.bound);
+            }
+        }
+    }
+}
+
+unsafe fn create_task_desktop(desktop: &str) -> io::Result<H> {
     let name = wide(&format!("QuietControl-{desktop}"));
     let sid = token_info().1;
     let acl = wide(&format!("D:P(A;;GA;;;SY)(A;;GA;;;{sid})"));
     let mut descriptor = 0;
-    check(ConvertStringSecurityDescriptorToSecurityDescriptorW(
-        acl.as_ptr(),
-        1,
-        &mut descriptor,
-        0,
-    ));
+    if ConvertStringSecurityDescriptorToSecurityDescriptorW(acl.as_ptr(), 1, &mut descriptor, 0)
+        == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
     let sa = Security {
         size: 24,
         descriptor,
         inherit: 0,
     };
-    let d = handle(CreateDesktopW(
-        name.as_ptr(),
-        0,
-        0,
-        0,
-        0xc7,
-        &sa as *const Security as H,
-    ));
+    let d = CreateDesktopW(name.as_ptr(), 0, 0, 0, 0xc7, &sa as *const Security as H);
+    let result = if d == 0 {
+        Err(io::Error::last_os_error())
+    } else {
+        Ok(d)
+    };
     LocalFree(descriptor);
-    check(SetThreadDesktop(d));
-    assert_eq!(GetThreadDesktop(GetCurrentThreadId()), d);
-    let (mut input, mut used) = (1, 0);
-    check(GetUserObjectInformationW(d, 6, &mut input, 4, &mut used));
-    assert_eq!((input, used), (0, 4));
-    // Bound handles stay alive for this short-lived process.
+    result
 }

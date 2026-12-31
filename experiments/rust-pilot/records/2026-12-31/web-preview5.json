@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-31",
+  "package": "QuietControl-Rust-win-x64-preview.5.zip",
+  "sha256": "FBF799BA396C64CC64103060563FF86C0B3264359A03C69AA956567F749AD584",
+  "webBinary": "3E1D3826FE7986ACC899E360DD1D576AAF7A131D62FBB4CE035AB911A4AEB782",
+  "scenario": "--production-approval",
+  "page": "demo",
+  "functionalResult": "PASS",
+  "desktopAttribution": "INCOMPLETE",
+  "stationRelease": "verified via station-probe --closed",
+  "tasks": [
+    {
+      "engine": "chrome",
+      "version": "159.0.8154.113",
+      "verified": [
+        "Chinese input readback",
+        "stale view rejection",
+        "single click receipt",
+        "before/after PNG",
+        "process exit",
+        "profile cleanup"
+      ],
+      "afterPngBytes": 17736,
+      "stop": "web_stop"
+    },
+    {
+      "engine": "edge",
+      "version": "159.0.4402.78",
+      "verified": [
+        "Chinese input readback",
+        "stale view rejection",
+        "single click receipt",
+        "before/after PNG",
+        "process exit",
+        "profile cleanup"
+      ],
+      "afterPngBytes": 17900,
+      "stop": "web_stop"
+    },
+    {
+      "engine": "webview2",
+      "version": "159.0.4402.78",
+      "verified": [
+        "Chinese input readback",
+        "stale view rejection",
+        "single click receipt",
+        "before/after PNG",
+        "process exit",
+        "profile cleanup"
+      ],
+      "afterPngBytes": 17924,
+      "stop": "MCP disconnect"
+    }
+  ],
+  "observer": {
+    "taskStarts": 5,
+    "taskStartsTracked": 5,
+    "missedChildren": 0,
+    "samples": 263,
+    "unavailable": 108,
+    "pointerChanges": 15,
+    "foregroundChanges": 2,
+    "focusChanges": 2,
+    "clipboardChanges": 0,
+    "fgSamples": {
+      "total": 263,
+      "owned": 0,
+      "other": 262,
+      "unknown": 0,
+      "noWindow": 1,
+      "taskMatches": 0
+    },
+    "focusSamples": {
+      "total": 263,
+      "owned": 0,
+      "other": 262,
+      "unknown": 0,
+      "noWindow": 1,
+      "taskMatches": 0
+    },
+    "fgEvents": {
+      "total": 1,
+      "owned": 0,
+      "other": 1,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    },
+    "focusEvents": {
+      "total": 1,
+      "owned": 0,
+      "other": 1,
+      "unknown": 0,
+      "noWindow": 0,
+      "taskMatches": 0
+    }
+  }
+}

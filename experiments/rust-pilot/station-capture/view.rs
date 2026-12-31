@@ -1,4 +1,11 @@
+#[path = "../web-scope.rs"]
+#[allow(dead_code)]
+mod web_scope;
 use std::sync::mpsc;
+use std::{
+    cell::{Cell, OnceCell},
+    rc::Rc,
+};
 use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
 use windows::{
     core::{Interface, PCWSTR},
@@ -9,6 +16,8 @@ use windows::{
 };
 
 pub struct Browser {
+    scope: Rc<OnceCell<web_scope::Scope>>,
+    blocked: Rc<Cell<bool>>,
     pub pid: u32,
     view: ICoreWebView2,
     controller: ICoreWebView2Controller,
@@ -74,10 +83,45 @@ impl Browser {
         settings.SetAreHostObjectsAllowed(false).unwrap();
         settings.SetAreDefaultScriptDialogsEnabled(false).unwrap();
         let mut token = 0;
+        let scope = Rc::new(OnceCell::<web_scope::Scope>::new());
+        let allowed = scope.clone();
+        let blocked = Rc::new(Cell::new(false));
+        let blocked_nav = blocked.clone();
+        view.add_NavigationStarting(
+            &NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                if let Some(a) = args {
+                    let mut uri = windows::core::PWSTR::null();
+                    let read = a.Uri(&mut uri).is_ok();
+                    let url = take_pwstr(uri);
+                    let ok = allowed
+                        .get()
+                        .map_or(url == "about:blank", |s| s.allows(&url));
+                    if !read || !ok || blocked_nav.get() {
+                        blocked_nav.set(true);
+                        a.SetCancel(true)?;
+                    }
+                }
+                Ok(())
+            })),
+            &mut token,
+        )
+        .unwrap();
+        view.add_PermissionRequested(
+            &PermissionRequestedEventHandler::create(Box::new(|_, args| {
+                if let Some(a) = args {
+                    a.SetState(COREWEBVIEW2_PERMISSION_STATE_DENY)?;
+                }
+                Ok(())
+            })),
+            &mut token,
+        )
+        .unwrap();
+        let blocked_download = blocked.clone();
         view.cast::<ICoreWebView2_4>()
             .unwrap()
             .add_DownloadStarting(
-                &DownloadStartingEventHandler::create(Box::new(|_, a| {
+                &DownloadStartingEventHandler::create(Box::new(move |_, a| {
+                    blocked_download.set(true);
                     if let Some(a) = a {
                         a.SetCancel(true)?;
                     }
@@ -86,8 +130,10 @@ impl Browser {
                 &mut token,
             )
             .unwrap();
+        let blocked_popup = blocked.clone();
         view.add_NewWindowRequested(
-            &NewWindowRequestedEventHandler::create(Box::new(|_, a| {
+            &NewWindowRequestedEventHandler::create(Box::new(move |_, a| {
+                blocked_popup.set(true);
                 if let Some(a) = a {
                     a.SetHandled(true)?;
                 }
@@ -100,6 +146,8 @@ impl Browser {
         view.BrowserProcessId(&mut pid).unwrap();
         eprintln!("WebView2 browser PID {pid}");
         Self {
+            scope,
+            blocked,
             view,
             controller,
             pid,
@@ -210,8 +258,22 @@ mod host {
                     | "Emulation.setDeviceMetricsOverride"
                     | "Page.setDownloadBehavior"
             ));
-            let value = b.call(method, q["params"].to_string());
-            let result = if value.is_null() {
+            if method == "Page.navigate" {
+                let initial = q["params"]["url"]
+                    .as_str()
+                    .and_then(super::web_scope::Scope::new);
+                if initial.is_none_or(|s| b.scope.set(s).is_err()) {
+                    b.blocked.set(true);
+                }
+            }
+            let value = if b.blocked.get() {
+                serde_json::Value::Null
+            } else {
+                b.call(method, q["params"].to_string())
+            };
+            let result = if b.blocked.get() {
+                serde_json::json!({"id":q["id"],"blocked":true})
+            } else if value.is_null() {
                 serde_json::json!({"id":q["id"],"error":true})
             } else {
                 serde_json::json!({"id":q["id"],"result":value})

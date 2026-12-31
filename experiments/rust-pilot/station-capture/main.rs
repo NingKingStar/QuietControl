@@ -6,6 +6,10 @@ mod probe {
     include!("run.rs");
     include!("session.rs");
     include!("chrome.rs");
+    mod offline {
+        use super::*;
+        include!("offline.rs");
+    }
 }
 mod web;
 fn main() {

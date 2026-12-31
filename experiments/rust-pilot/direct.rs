@@ -14,6 +14,10 @@ use std::{collections::HashMap,sync::{Arc,atomic::{AtomicIsize,Ordering},mpsc}};
 use uia::Item;
 
 type Reply<T> = std::result::Result<T,String>;
+#[link(name="kernel32")]
+extern "system" {
+    fn GetExitCodeProcess(handle:H,code:*mut u32)->i32;
+}
 const DEMO:&str="998FCF3544D7283A9DB2A1812DF8816F7D78ED864FE0C435669E7EC35BC7212A";
 
 #[link(name="bcrypt")]
@@ -72,25 +76,41 @@ impl Discovery {
 }
 // Hints for a complete, isolated observation only. A window class is never
 // authority to launch a helper, relax isolation or send an input.
-fn interaction(class:&str,controls:bool)->V{
-    let family=if class=="TkTopLevel" {"tk"}
-        else if class.starts_with("Chrome_WidgetWin_") {"chromium"}
+fn window_family(class:&str)->&'static str {
+    if matches!(class,"TkTopLevel"|"TkChild") {"tk"}
+        else if matches!(class,"SunAwtFrame"|"SunAwtDialog") {"awt"}
+        else if class.starts_with("Chrome_WidgetWin_") || class=="Chrome_RenderWidgetHostHWND" {"chromium"}
         else if class.starts_with("Qt") && class.contains("QWindow") {"qt"}
         else if class.starts_with("HwndWrapper[") {"wpf"}
         else if class.starts_with("WindowsForms10.") {"winforms"}
-        else {"unknown"};
+        else {"unknown"}
+}
+// The same policy drives the hint and dispatch. Looking at a screenshot
+// never promotes an unverified Tk/AWT/Chromium target to an input target.
+fn control_required(class:&str)->Option<&'static str>{
+    match window_family(class) {
+        "tk"=>Some("Tk 窗口未核实控件，只能观察，未发送输入"),
+        "awt"=>Some("AWT 窗口未核实控件，只能观察，未发送输入"),
+        "chromium"=>Some("Chromium 窗口未核实控件，只能观察，未发送输入"),
+        _=>None,
+    }
+}
+fn interaction(class:&str,controls:bool)->V{
+    let family=window_family(class);
     let next=if controls {"controls"}
-        else if matches!(family,"tk"|"chromium") {"observeOnly"}
+        else if control_required(class).is_some() {"observeOnly"}
         else {"inspectImage"};
     json!({"familyHint":family,"next":next})
 }
 struct Observation {
     root:H, token:String, items:Vec<Item>, size:[i32;2], siblings:Vec<H>,
     discovery:Option<Discovery>,
+    scrollbars:Vec<actions::scroll::Snapshot>, tiles:Option<capture::Tiles>,
 }
 #[cfg(test)]
 static POPUP_DURING_READ:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
 struct Active {
+    automation:protocol::Automation,
     s:Arc<Session>, listed:HashMap<String,(H,u32)>, last:Option<Observation>, paused:bool,
     app:Option<String>,workspace:Option<policy::Workspace>,relist:bool,
 }
@@ -105,6 +125,11 @@ impl Active {
     }
     fn check_grant(&mut self){
         if let Some(w)=&mut self.workspace{w.retire_exited();}
+        if self.automation.retire().is_err() {
+            self.last=None;
+            self.listed.clear();
+            self.paused=true;
+        }
         if !self.paused && !self.permitted(){
             self.paused=true;
             self.last=None;
@@ -137,17 +162,31 @@ impl Active {
     }
     fn status(&mut self)->V {
         let state=self.s.check();
-        if state.is_err(){ self.paused=true; }
+        if state.is_err(){
+            self.paused=true;
+            self.last=None;
+            self.listed.clear();
+        }
+        let child_gone=state==Err("child exited");
         let note=match state{
             Err("desktop changed")=>"输入桌面发生变化或无法核实，已暂停。请停止本实例。",
             Err("clipboard changed")=>"操作期间剪贴板版本变化或来源无法核实，已暂停。请核对结果。",
-            Err(_)=>"隔离进程已退出，请停止本实例。",
+            Err(_)=>"隔离进程已退出，未关联其他实例。请停止本任务并核对，勿重复启动。",
             Ok(()) if self.paused=>"暂停，请停止本实例",
             _=>"隔离桌面就绪"
         };
         let mut state=json!({"mode":if self.app.is_some(){"app"}else{"demo"},
             "ready":!self.paused,"isolated":!self.paused,"pid":self.s.child.pid,
             "paused":self.paused,"status":note,"path":self.app});
+        if child_gone {
+            // Only report the exact process we created. Never search for a
+            // replacement by image name or follow an application's launcher.
+            let mut code=0;
+            let child=self.s.child.process;
+            if unsafe{WaitForSingleObject(child,0)==0 && GetExitCodeProcess(child,&mut code)!=0}{
+                state["exitCode"]=json!(code);
+            }
+        }
         if let Some(w)=self.workspace.as_ref().filter(|_|!self.paused){w.describe(&mut state);}
         state
     }
@@ -226,11 +265,11 @@ impl Active {
         let chain=previous.filter(|v|v.root==root && !v.token.is_empty() &&
             v.siblings==siblings && v.size==size).and_then(|v|v.discovery);
         let fresh=chain.filter(|c|!partial_page && (known || (auto && !c.due())))
-            .and_then(|_|uia::known(root,pid));
+            .and_then(|_|self.automation.known(&self.s,root,pid));
         let refreshed=fresh.is_some();
         let (items,next)=match partial.or(fresh) {
             Some(items)=>(items,None),
-            None=>uia::page(root,pid,&ids,offset)?
+            None=>self.automation.page(&self.s,root,pid,&ids,offset)?
         };
         self.s.check_control(root,root)?;
         need(siblings==self.roots()?,uia::CHANGED_WINDOWS)?;
@@ -252,7 +291,10 @@ impl Active {
             reply["scope"]=json!("known");
             reply["partial"]=json!(true);
         }else if known {reply["scope"]=json!("full");}
-        self.last=Some(Observation{root,token:view,items,size,siblings,discovery});
+        // From the client rect checked on both sides of the UIA read. A PNG
+        // header alone cannot tell a caller whether the layout has changed.
+        reply["clientSize"]=json!(size);
+        self.last=Some(Observation{root,token:view,items,size,siblings,discovery,scrollbars:vec![],tiles:None});
         Ok(reply)
     }
     fn call(&mut self,name:&str,a:&V)->Reply<Output>{
@@ -302,18 +344,25 @@ impl Active {
                 self.last=None;
                 let siblings=self.guard(root,None)?;
                 let size=actions::size(root)?;
-                let result=capture::screenshot(root,pid,self.s.desk);
+                let editor=actions::editor_area(&self.s,root,size);
+                let scrollbars=if self.app.is_some(){actions::scroll::snapshot(&self.s,root)}else{vec![]};
+                let result=capture::frame(root,pid,self.s.desk,editor,None);
                 if result.is_err(){self.paused=true;}
                 let image=result?;
                 self.guard(root,Some(&siblings))?;
                 need(size==actions::size(root)?,"截图期间窗口变化")?;
+                need(editor==actions::editor_area(&self.s,root,size),"截图期间编辑区域变化")?;
                 if let Some(data)=image{
-                    self.last=Some(Observation{root,token:String::new(),items:vec![],size,siblings,discovery:None});
-                    Ok(Output::Image(data))
+                    self.last=Some(Observation{root,token:String::new(),items:vec![],size,siblings,discovery:None,scrollbars,tiles:Some(data.tiles)});
+                    Ok(Output::Image(data.png))
                 }else{
                     let page=self.page(root,&V::Null,true,None,None)?;
                     need(!self.last.as_ref().unwrap().items.is_empty(),"未获得图像或控件")?;
-                    Ok(Output::Text(json!({"imageAvailable":false,"source":"controls","page":page})))
+                    let mut fallback=json!({"imageAvailable":false,"source":"controls","page":page});
+                    if editor.is_some(){
+                        fallback["reason"]=json!("无法验证 Scintilla 编辑区画面，请依据控件操作，勿按空白区域推断文档内容");
+                    }
+                    Ok(Output::Text(fallback))
                 }
             }
             _=>{
@@ -366,7 +415,7 @@ impl Worker {
                     #[cfg(test)]
                     release.store(s.desk,Ordering::Release);
                     s.clipboard.input.store(false,Ordering::Relaxed);
-                    let mut active=Active{s:Arc::new(s),listed:HashMap::new(),last:None,paused:false,app,workspace,relist:false};
+                    let mut active=Active{automation:Default::default(),s:Arc::new(s),listed:HashMap::new(),last:None,paused:false,app,workspace,relist:false};
                     if startup.send(Ok(())).is_ok(){
                         let mut watching=monitor.is_some();
                         let mut next_view=Instant::now();
@@ -431,10 +480,20 @@ impl Worker {
         }
     }
 }
+fn worker_finished(join:&thread::JoinHandle<()>,timeout_ms:u32)->bool {
+    use std::os::windows::io::AsRawHandle;
+    unsafe {WaitForSingleObject(join.as_raw_handle() as H,timeout_ms)==0}
+}
 impl Drop for Worker{
     fn drop(&mut self){
         drop(self.tx.take());
-        if let Some(join)=self.join.take(){let _=join.join();}
+        if let Some(join)=self.join.take(){
+            // A startup timeout or stalled UIA shutdown must not turn into an
+            // unbounded join. Don't detach a task or free its bound desktop.
+            // As on an RPC timeout, exit to close this server's own kill job.
+            if !worker_finished(&join,4000){std::process::exit(70);}
+            let _=join.join();
+        }
         let desk=self.desk.load(Ordering::Acquire);
         if desk!=0 {unsafe{CloseDesktop(desk);}}
     }
@@ -453,12 +512,21 @@ fn main(){
 #[cfg(test)]
 mod session_tests {
     use super::*;
+    #[test] fn worker_shutdown_deadline(){
+        let (tx,rx)=mpsc::channel::<()>();
+        let join=thread::spawn(move||{let _=rx.recv();});
+        assert!(!worker_finished(&join,10));
+        drop(tx);
+        assert!(worker_finished(&join,4000));
+        join.join().unwrap();
+    }
     #[test] fn route_uses_observed_controls_before_class_hints(){
-        for name in ["TkTopLevel","Chrome_WidgetWin_1","Qt6QWindowIcon","Other"] {
+        for name in ["TkTopLevel","Chrome_WidgetWin_1","Qt6QWindowIcon","SunAwtFrame","SunAwtDialog","Other"] {
             assert_eq!(interaction(name,true)["next"],"controls");
         }
-        for name in ["TkTopLevel","Chrome_WidgetWin_1"] {
+        for name in ["TkTopLevel","TkChild","Chrome_WidgetWin_1","Chrome_RenderWidgetHostHWND","SunAwtFrame","SunAwtDialog"] {
             assert_eq!(interaction(name,false)["next"],"observeOnly");
+            assert!(control_required(name).is_some());
         }
         assert_eq!(interaction("Qt6QWindowIcon",false)["next"],"inspectImage");
         assert_eq!(interaction("Other",false)["familyHint"],"unknown");

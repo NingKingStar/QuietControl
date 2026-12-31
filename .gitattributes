@@ -6,3 +6,4 @@
 *.md text eol=lf
 *.json text eol=lf
 skills/quiet-desktop/scripts/QuietDesktop.exe binary
+experiments/rust-pilot/web-page.js text eol=lf

@@ -59,7 +59,7 @@ function compile(path,source,...flags) {
 
 // Strict ordering makes an unexpected second prompt, late grant or reply to
 // a cancelled request fail the next read, even when the server stays alive.
-async function session(profile,capabilities,test) {
+async function startSession(status,audit,profile,capabilities,test) {
   const opts=options(profile);
   const child=spawn(exe,['--mcp-desktop','--interactive',...(rust?['--project']:[])],opts);
   const closed=once(child,'close');
@@ -152,6 +152,10 @@ async function session(profile,capabilities,test) {
     const info=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities,
       clientInfo:{name:'consent-test',version:'1'}});
     assert.equal(info.serverInfo.name,'quiet-desktop');
+    // Short refusal and disconnect sessions can end between tree scans.
+    // Keep the server alive until the independent observer has refreshed.
+    audit([child.pid],{distinctStarts:true});
+    await status();
     send({method:'notifications/initialized'});
     const {tools}=await rpc('tools/list');
     assert.equal(tools.length,10);
@@ -169,7 +173,12 @@ async function session(profile,capabilities,test) {
   }
 }
 
-async function exercise(status,audit) {
+// Build all versions before sampling. During the grant test the file still
+// changes in place, without a short compiler process inside the tested tree.
+const alternate=join(folder,'tools','Another'+run.slice(0,10)+'.exe');
+const rebuilt=join(temp,'rebuilt',basename(fixture));
+const otherBuild=join(dirname(rebuilt),basename(alternate));
+function prepareFixtures() {
   if(!process.argv[2]) {
     const ps=join(system,'System32','WindowsPowerShell','v1.0','powershell.exe');
     execFileSync(ps,['-NoProfile','-NonInteractive','-File','build.ps1','-OutputDirectory',output],
@@ -178,12 +187,18 @@ async function exercise(status,audit) {
   const buildApp=(path,...extra)=>compile(path,'AutoSurface.cs','/target:winexe','/reference:System.Windows.Forms.dll','/reference:System.Drawing.dll',
     ...(rust?['/define:LIVE_MCP_TEST']:[]),...extra);
   buildApp(fixture);
+  mkdirSync(dirname(rebuilt));
+  buildApp(rebuilt,'/optimize-');
+  buildApp(otherBuild);
   for(const copy of [nested,outside,sibling,projectFile,clientFile,neighbor,parentFile]) copyFileSync(fixture,copy);
   mkdirSync(join(folder,'.git'));
   mkdirSync(join(siblingRoot,'.git'));
   writeFileSync(join(dotnet,'Example.csproj'),'<Project />');
   writeFileSync(invalid,'Not a GUI executable');
+}
 
+async function exercise(status,audit) {
+  const session=(...args)=>startSession(status,audit,...args);
   async function click({call,idle},path,projects,started) {
     const s=started??await call('desktop_start',app(path));
     const {pid}=s;
@@ -191,7 +206,7 @@ async function exercise(status,audit) {
       assert(state.mode==='app' && state.pid===pid && pid>0 && state.path===path &&
         state.ready && state.isolated && !state.paused,state.status);
     }
-    audit([pid]);
+    audit([pid],{distinctStarts:true});
     await status('tracking '+pid);
     let window;
     for(let i=0;i<60 && !window;i++) {
@@ -396,7 +411,6 @@ async function exercise(status,audit) {
 
   // Only the first call is allowed to ask. Every subsequent launch consumes
   // exactly one tools/call result, even from a brand new host connection.
-  const alternate=join(folder,'tools','Another'+run.slice(0,10)+'.exe');
   const userA='first-user',userB='second-user';
   const grant=grantPath(userA);
   await session(userA,form,async s=>{
@@ -418,10 +432,10 @@ async function exercise(status,audit) {
   assert(!existsSync(grantPath(userB)),'declining wrote a project grant');
   assert.deepEqual(readFileSync(grant),saved,'another profile changed the first grant');
   const previous=readFileSync(fixture);
-  buildApp(fixture,'/optimize-');
+  copyFileSync(rebuilt,fixture);
   assert(!previous.equals(readFileSync(fixture)),'expected a different build');
   mkdirSync(dirname(alternate));
-  buildApp(alternate);
+  copyFileSync(otherBuild,alternate);
   for(const [client,path] of [[withRoots,fixture],[{},alternate],[legacy,nested]]) {
     await session(userA,client,async s=>{
       await s.idle('granted',folder);
@@ -546,6 +560,7 @@ try {
   for(const path of [fixture,nested,outside,sibling,projectFile,clientFile,neighbor,parentFile])
     mkdirSync(dirname(path),{recursive:true});
   compile(focus,'FocusProbe.cs','/target:exe','/reference:System.Web.Extensions.dll');
+  prepareFixtures();
   await observe(focus,exercise);
 } finally {
   assert.equal(realpathSync(temp),temp);

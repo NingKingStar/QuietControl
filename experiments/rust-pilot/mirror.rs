@@ -617,6 +617,7 @@ fn worker(desk:H,name:String,mode:Mode,wake:H,ready:Sender<Reply<()>>,requests:R
 
 pub struct Viewer {
     desk:H, wake:H, requests:Sender<Request>, thread:Option<thread::JoinHandle<()>>,
+    offline:bool,
     count:std::sync::Arc<std::sync::atomic::AtomicUsize>,
 }
 impl Viewer {
@@ -629,7 +630,7 @@ impl Viewer {
         }else{current()};
         let (requests,rx)=mpsc::channel();
         let count=std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let mut viewer=Self{desk:if mode.private(){desk}else{0},wake:0,requests,thread:None,count:count.clone()};
+        let mut viewer=Self{desk:if mode.private(){desk}else{0},wake:0,requests,thread:None,offline:false,count:count.clone()};
         if mode.private(){require(identity(desk)?==name,"viewer: desktop")?;}
         let wake=unsafe{CreateEventW(0,0,0,null())};
         viewer.wake=wake;
@@ -640,14 +641,23 @@ impl Viewer {
         result.recv_timeout(Duration::from_secs(4)).map_err(|_|"viewer: startup failed")??;
         Ok(viewer)
     }
-    fn request(&self,command:Command)->Reply<()> {
+    fn request(&mut self,command:Command)->Reply<()> {
+        self.request_with_timeout(command,Duration::from_secs(4))
+    }
+    fn request_with_timeout(&mut self,command:Command,timeout:Duration)->Reply<()> {
+        require(!self.offline,"viewer: offline")?;
+        // A blocked compositor must not build up work or delay every following
+        // status check. A late response loses its receiver and ends the viewer.
+        self.offline=true;
         let (tx,rx)=mpsc::channel();
         self.requests.send((command,tx)).map_err(|_|"viewer: offline")?;
         require(unsafe{SetEvent(self.wake)}!=0,"viewer: signal")?;
-        rx.recv_timeout(Duration::from_secs(4)).map_err(|_|"viewer: no response")?
+        let result=rx.recv_timeout(timeout).map_err(|_|"viewer: no response")?;
+        self.offline=false;
+        result
     }
     pub fn status(&self)->Option<usize>{
-        self.thread.as_ref().filter(|t|!t.is_finished()).map(|_|self.count.load(std::sync::atomic::Ordering::Relaxed))
+        self.thread.as_ref().filter(|t|!self.offline && !t.is_finished()).map(|_|self.count.load(std::sync::atomic::Ordering::Relaxed))
     }
     pub fn show(&mut self,desktop:isize,windows:Vec<(H,u32)>)->Reply<()> {
         match Source::from_worker(desktop,windows) {
@@ -656,7 +666,7 @@ impl Viewer {
         }
     }
     #[cfg(test)]
-    pub(super) fn check_and_close(&self)->Reply<()>{self.request(Command::CheckCaption)}
+    pub(super) fn check_and_close(&mut self)->Reply<()>{self.request(Command::CheckCaption)}
     pub fn clear(&mut self){let _=self.request(Command::Clear);}
 }
 impl Drop for Viewer {
@@ -664,6 +674,9 @@ impl Drop for Viewer {
         if let Some(worker)=self.thread.take(){
             let _=self.requests.send((Command::Stop,mpsc::channel().0));
             unsafe{SetEvent(self.wake);}
+            // This is the service-lifetime viewer. On a stuck shutdown never
+            // release the desktop/event underneath a thread still using them.
+            if !super::worker_finished(&worker,4000){std::process::exit(70);}
             let _=worker.join();
         }
         unsafe {
@@ -709,6 +722,20 @@ fn check_caption(win:&Window)->Reply<()>{
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn stalled_viewer_stops_queuing_requests(){
+        let (requests,rx)=mpsc::channel();
+        let (done,stop)=mpsc::channel();
+        let wake=unsafe{CreateEventW(0,0,0,null())};
+        assert_ne!(wake,0);
+        let thread=thread::spawn(move||{let _=stop.recv_timeout(Duration::from_secs(1));});
+        let mut viewer=Viewer{desk:0,wake,requests,thread:Some(thread),offline:false,count:Default::default()};
+        assert_eq!(viewer.status(),Some(0));
+        assert!(viewer.request_with_timeout(Command::Clear,Duration::from_millis(5)).is_err());
+        assert_eq!(viewer.status(),None);
+        viewer.clear();
+        assert_eq!(rx.try_iter().count(),1);
+        let _=done.send(());
+    }
     fn client(left:i32,top:i32,w:i32,h:i32)->Client{
         Client{hwnd:1,pid:2,tid:1,bounds:Rect{left,top,right:left+w,bottom:top+h}}
     }

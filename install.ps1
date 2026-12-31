@@ -11,6 +11,10 @@ param(
     [switch]$Register
 )
 $ErrorActionPreference = 'Stop'
+if (!$Legacy -and $PSVersionTable.PSEdition -eq 'Desktop') {
+    # A Windows PowerShell child may inherit incompatible PowerShell 7 modules.
+    Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1" -Scope Local
+}
 if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or ![Environment]::Is64BitOperatingSystem) {
     throw 'QuietControl needs a local Windows x64 user session.'
 }
@@ -43,6 +47,8 @@ $base = switch ($Client) {
     'CodeBuddy' { Join-Path $profileRoot '.codebuddy' }
     'CodeArts' { Join-Path $profileRoot '.codeartsdoer' }
     'Qoder'    { Join-Path $profileRoot '.qoder' }
+    { !$Legacy -and $_ -eq 'VSCode' } { Join-Path $profileRoot '.copilot' }
+    { !$Legacy -and $_ -eq 'Cursor' } { Join-Path $profileRoot '.cursor' }
     default    { Join-Path $profileRoot '.agents' }
 }
 if ($base -notmatch '^[a-z]:[\\/]') { throw 'Expected an absolute local client directory.' }

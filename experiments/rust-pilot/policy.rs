@@ -170,6 +170,11 @@ impl Locked {
         need(self.id.index==now.id.index && self.id.volume==now.id.volume,UNSAFE)
     }
 }
+// Keep the controller and its parent directories fixed while starting a session.
+pub(super) fn lock_controller(path:&Path)->Result<impl Sized>{
+    let raw=path.to_str().ok_or(UNSAFE)?;
+    Locked::open(&candidate(raw.strip_prefix(r"\\?\").unwrap_or(raw))?)
+}
 fn policy()->Result<(Grants,Locked)>{
     let home=absolute(&env::var("LOCALAPPDATA").map_err(|_|PROFILE)?)?;
     let path=absolute(&format!("{}\\QuietControl\\auto-launch.txt",home.trim_end_matches('\\')))?;
@@ -246,7 +251,7 @@ pub fn verify_existing(process:H,path:&str)->Result<()>{
         && n<512 && same(&actual[..n as usize],&requested),UNSAFE)?;
     file.verify(path)
 }
-fn project_helper(project:&str,process:H)->bool{
+pub(super) fn project_helper(project:&str,process:H)->bool{
     let mut actual=[0u16;512];
     let mut n=512;
     if unsafe{QueryFullProcessImageNameW(process,0,actual.as_mut_ptr(),&mut n)}==0 || n>=512 {return false;}

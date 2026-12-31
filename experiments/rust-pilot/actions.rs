@@ -1,4 +1,6 @@
 use super::*;
+#[path="scroll.rs"]
+pub(crate) mod scroll;
 type Pos=[i32;2];
 #[repr(C)]
 struct Rect {l:i32,t:i32,r:i32,b:i32}
@@ -47,6 +49,19 @@ fn hit(s:&Session,root:H,p:Pos)->Reply<Hit>{
     }
     Err("控件嵌套层级过深".into())
 }
+
+// The editor can be a blank DirectWrite surface even when the surrounding
+// tabs and toolbar render. Only use bounds from an owned, visible client.
+pub(super) fn editor_area(s:&Session,root:H,[w,h]:Pos)->Option<[i32;4]>{
+    let center=[w/2,h/2];
+    let target=hit(s,root,center).ok()?;
+    if target.class!="Scintilla" {return None;}
+    let [width,height]=target.dimensions;
+    let x=center[0]-target.point[0];
+    let y=center[1]-target.point[1];
+    (width>=128 && height>=96 && x>=0 && y>=0 && x+width<=w && y+height<=h)
+        .then_some([x,y,width,height])
+}
 fn normalize(text:&str,multiline:bool)->Reply<String>{
     need(!text.chars().any(|c|c.is_control() && (!multiline || !matches!(c,'\r'|'\n'))),"不支持的控制字符")?;
     let s=text.replace("\r\n","\n").replace('\r',"\n").replace('\n',"\r\n");
@@ -94,6 +109,22 @@ struct Step {
     pos:Pos, end:Pos, hit:Hit, item:Option<Item>, text:Option<String>, expect:Option<String>, drag:bool
 }
 impl Step {
+    fn uses_ui_automation(&self,root:H)->bool{
+        !self.drag && self.item.as_ref().is_some_and(|item|
+            self.text.is_some() || (item.handle==0 && self.hit.handle==root &&
+                matches!(item.action.as_str(),"点击"|"切换"|"选中")))
+    }
+    fn native_button(&self)->bool{
+        !self.drag && (self.hit.class=="Button" || self.hit.class.starts_with("WindowsForms10.BUTTON."))
+    }
+    fn check_route(&self,root:H)->Reply<()>{
+        if let Some(why)=control_required(&class(root)?).or_else(||control_required(&self.hit.class)){
+            need(self.uses_ui_automation(root) || self.native_button() &&
+                self.item.as_ref().is_some_and(|i|i.handle==self.hit.handle &&
+                    matches!(i.action.as_str(),"点击"|"切换")),why)?;
+        }
+        Ok(())
+    }
     fn path(&self)->impl Iterator<Item=Pos>{
         let [dx,dy]=[self.end[0]-self.pos[0],self.end[1]-self.pos[1]];
         let n=((dx.abs().max(dy.abs())+7)/8).min(48);
@@ -149,6 +180,8 @@ impl Active{
             step.expect=Some(expected.into());
         }
         keys(a,&fields)?;
+        // Check every step before a batch starts, then again at dispatch.
+        step.check_route(v.root)?;
         Ok(step)
     }
     fn recheck(&self,v:&Observation,step:&Step)->Reply<()>{
@@ -167,12 +200,6 @@ impl Active{
     fn gesture(&self,v:&Observation,step:&Step,attempted:&mut bool)->Reply<()>{
         let root=v.root;
         let h=step.hit.handle;
-        // Tk 8.6 on Windows derives Button1Mask from GetKeyState, not the
-        // wParam of WM_LBUTTONDOWN. A successful SendMessage would be a
-        // false positive. This guard only applies to the raw mouse fallback.
-        if matches!(step.hit.class.as_str(),"TkChild"|"TkTopLevel") && class(root)?=="TkTopLevel" {
-            return Err("Tk 自绘区域依赖实际鼠标状态，隔离模式不发送坐标点击或拖动".into());
-        }
         let mut send=|msg,buttons,pos|->Reply<()>{
             let [x,y]=local(root,h,pos)?;
             self.mouse(v,h,msg,buttons,((y<<16)|x) as isize,attempted)
@@ -270,17 +297,12 @@ impl Active{
     }
     fn dispatch_locked(&self,v:&Observation,step:&Step,attempted:&mut bool)->Reply<()>{
         self.recheck(v,step)?;
-        if !step.drag {
-            if let Some(item)=&step.item {
-                if step.text.is_some() || (item.handle==0 && step.hit.handle==v.root &&
-                        matches!(item.action.as_str(),"点击"|"切换"|"选中")){
-                    return uia::act_isolated(v.root,self.s.owner(v.root)?,item,step.text.as_deref(),attempted);
-                }
-            }
-            if step.hit.class=="Button" || step.hit.class.starts_with("WindowsForms10.BUTTON."){
-                return self.button(v,step,attempted);
-            }
+        step.check_route(v.root)?;
+        if step.uses_ui_automation(v.root) {
+            return self.automation.act(&self.s,v.root,self.s.owner(v.root)?,step.item.as_ref().ok_or("控件已变化")?,
+                step.text.as_deref(),attempted);
         }
+        if step.native_button(){return self.button(v,step,attempted);}
         self.gesture(v,step,attempted)
     }
     pub(super) fn input(&mut self,root:H,name:&str,a:&V)->Answer{
@@ -288,6 +310,13 @@ impl Active{
         need(v.root==root,"请对目标窗口重新 inspect_window")?;
         self.guard(root,Some(&v.siblings))?;
         need(size(root)?==v.size,"窗口大小变化")?;
+        if !v.items.iter().any(|i|i.xy.is_some()) {
+            if let Some(why)=control_required(&class(root)?) {
+                return Ok(Output::Invalid(json!({"dispatched":false,"verified":false,
+                    "phase":"preflight","readbackError":why,"hint":"只能观察，请勿重试输入"}).to_string()));
+            }
+        }
+        if name=="desktop_scroll"{return self.scroll(&v,a);}
         let back=flag(a,"readback")?;
         if name=="desktop_plan"{
             keys(a,&["window","view","steps","readback","resultsOnly"])?;
@@ -329,8 +358,8 @@ impl Active{
             for ms in [0,18,35,60,90,120,150] {
                 if ms>0 {thread::sleep(Duration::from_millis(ms));}
                 if self.guard(root,Some(&v.siblings)).is_err() || start.elapsed()>Duration::from_millis(700) {break;}
-                let observed=uia::refresh(root,pid,std::slice::from_ref(field))
-                    .or_else(|_|uia::scan(root,pid));
+                let observed=self.automation.refresh(&self.s,root,pid,std::slice::from_ref(field))
+                    .or_else(|_|self.automation.scan(&self.s,root,pid));
                 let Ok(items)=observed else {break;};
                 let Ok(now)=written(&items,field) else{break;};
                 if &now.state==text {verified=true;break;}
@@ -361,9 +390,9 @@ impl Active{
             let scan=||->Reply<Vec<Item>>{
                 let pid=self.s.owner(v.root)?;
                 if watched.len()<=16 {
-                    if let Ok(now)=uia::refresh(v.root,pid,&watched){return Ok(now);}
+                    if let Ok(now)=self.automation.refresh(&self.s,v.root,pid,&watched){return Ok(now);}
                 }
-                uia::scan(v.root,pid)
+                self.automation.scan(&self.s,v.root,pid)
             };
             let mut current=scan()?;
             for step in &steps{

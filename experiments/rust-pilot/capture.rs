@@ -114,12 +114,30 @@ fn has_content(w:i32,h:i32,pixel:impl Fn(i32,i32)->Capture<u32>)->Capture<bool> 
     Ok(false)
 }
 
-fn empty(reason:&str)->Capture<Option<String>> {
+fn empty(reason:&str)->Capture<Option<Frame>> {
     if std::env::var("QC_CAPTURE_TEST").as_deref()==Ok("1") { return Err(reason.into()); }
     Ok(None)
 }
 
-fn render_bitmap(w:i32,h:i32,draw:impl FnOnce(H)->Capture<bool>)->Capture<Option<String>> {
+fn check_editor([x,y,w,h]:[i32;4],pixel:impl Fn(i32,i32)->Capture<u32>)->Capture<bool>{
+    // Ignore external borders and scrollbars. Include the top line and
+    // line-number gutter, which can be the only marks in a short document.
+    let first=pixel(x+4,y+4)?;
+    for row in (4..h-4).step_by((h/96).clamp(1,5) as usize) {
+        for col in (4..w-4).step_by((w/128).max(1) as usize) {
+            if pixel(x+col,y+row)?!=first{return Ok(true);}
+        }
+    }
+    Ok(false)
+}
+
+pub(crate) type Row=[u32;24];
+pub(crate) struct Frame { pub png:String, pub rows:Vec<Row>,pub tiles:Tiles }
+#[path="capture-tiles.rs"]
+mod tiles;
+pub(crate) use tiles::Tiles;
+
+fn render_bitmap(w:i32,h:i32,editor:Option<[i32;4]>,area:Option<[i32;4]>,draw:impl FnOnce(H)->Capture<bool>)->Capture<Option<Frame>> {
     if w<=0 || h<=0 || w as u64*h as u64>MAX_PIXELS { return Err("invalid bitmap".into()); }
     unsafe {
         let gdip=Library::system("gdiplus.dll")?;
@@ -162,12 +180,30 @@ fn render_bitmap(w:i32,h:i32,draw:impl FnOnce(H)->Capture<bool>)->Capture<Option
             if code!=0 { return Err("GDI+ release DC".into()); }
             if !rendered? { return empty("capture: PrintWindow returned false"); }
         }
-        let content=has_content(w,h,|x,y|{
+        let sample=|x,y|{
             let mut color=0;
             if pixel(image.0,x,y,&mut color)!=0 { return Err("GDI+ pixel sample".into()); }
             Ok(color)
-        })?;
-        if !content { return empty("capture: uniform client interior"); }
+        };
+        if !has_content(w,h,&sample)? { return empty("capture: uniform client interior"); }
+        if let Some(rect)=editor {
+            if !check_editor(rect,&sample)? {return empty("capture: uniform editor surface");}
+        }
+        let tiles=tiles::read(&gdip,image.0,w,h)?;
+        let mut rows=Vec::new();
+        if let Some([x,y,width,height])=area {
+            if !(64..=1024).contains(&width) || !(64..=512).contains(&height) ||
+                x<0 || y<0 || x>w-width || y>h-height {return Err("invalid sample area".into());}
+            for line in y..y+height {
+                let mut row=[0;24];
+                for (i,slot) in row.iter_mut().enumerate(){
+                    *slot=sample(x+((2*i as i32+1)*width)/48,line)?;
+                }
+                rows.push(row);
+            }
+        }
+        // Internal scroll checks only need pixels, not a second PNG stream.
+        if area.is_some(){return Ok(Some(Frame{png:String::new(),rows,tiles}));}
         let stream=create(null(),0);
         if stream==0 { return Err("cannot create memory stream".into()); }
         let stream=Stream(stream);
@@ -180,7 +216,7 @@ fn render_bitmap(w:i32,h:i32,draw:impl FnOnce(H)->Capture<bool>)->Capture<Option
         if reset(stream.0)!=0 || read(stream.0,bytes.as_mut_ptr(),len as u32)!=0 ||
            !bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes[16..20]!=w.to_be_bytes() ||
            bytes[20..24]!=h.to_be_bytes() { return Err("invalid PNG stream".into()); }
-        Ok(Some(base64(&bytes)))
+        Ok(Some(Frame{png:base64(&bytes),rows,tiles}))
     }
 }
 
@@ -236,22 +272,32 @@ impl Target {
         Ok((tid,r.right,r.bottom))
     }
 
-    fn render(self)->Capture<Option<String>> {
+    fn render(self,editor:Option<[i32;4]>,area:Option<[i32;4]>)->Capture<Option<Frame>> {
         if private_name(self.desk)?!=self.name || unsafe { SetThreadDesktop(self.desk) }==0 {
             return Err("cannot bind capture thread".into());
         }
         let original=self.verify()?;
         let (_,w,h)=original;
-        let result=render_bitmap(w,h,|dc|{
+        if let Some([x,y,width,height])=editor {
+            if x<0 || y<0 || width<128 || height<96 || x>w-width || y>h-height {
+                return Err("invalid editor region".into());
+            }
+        }
+        let result=render_bitmap(w,h,editor,area,|dc|{
             if self.verify()?!=original { return Err("window changed before capture".into()); }
-            // PW_CLIENTONLY | PW_RENDERFULLCONTENT. Only this verified client.
-            let rendered=unsafe{PrintWindow(self.root,dc,3)}!=0;
+            // The additional full-content flag can copy a partially repainted
+            // surface. Request the verified client only. The slow repaint
+            // fixture checks both a changing frame number and all PID bits.
+            const PW_CLIENTONLY:u32=1;
+            let rendered=unsafe{PrintWindow(self.root,dc,PW_CLIENTONLY)}!=0;
             if self.verify()?!=original { return Err("window changed during capture".into()); }
             Ok(rendered)
         })?;
         if self.verify()?!=original { return Err("window changed during encoding".into()); }
-        if result.is_some(){return Ok(result);}
-        let extra=render_bitmap(w,h,|dc|{
+        // DWM can include nonclient menu pixels above the editor. These
+        // cannot be validated against client-relative editor coordinates.
+        if result.is_some() || editor.is_some(){return Ok(result);}
+        let extra=render_bitmap(w,h,None,area,|dc|{
             if self.verify()?!=original { return Err("window changed before DWM capture".into()); }
             let ok=super::mirror::composite_client(self.desk,self.root,self.pid,w,h,dc)?;
             if self.verify()?!=original { return Err("window changed during DWM capture".into()); }
@@ -262,12 +308,12 @@ impl Target {
     }
 }
 
-pub fn screenshot(root:isize,pid:u32,desktop:isize)->Result<Option<String>,String> {
+pub(crate) fn frame(root:H,pid:u32,desktop:H,editor:Option<[i32;4]>,area:Option<[i32;4]>)->Capture<Option<Frame>> {
     if root==0 || pid==0 { return Err("no isolated target".into()); }
     let target=Target{root,pid,desk:desktop,name:private_name(desktop)?};
     let (send,receive)=mpsc::sync_channel(1);
     let worker=thread::Builder::new().name("isolated capture".into())
-        .spawn(move || { let _=send.send(target.render()); })
+        .spawn(move || { let _=send.send(target.render(editor,area)); })
         .map_err(|e|e.to_string())?;
     match receive.recv_timeout(Duration::from_secs(3)) {
         Ok(result)=>{ worker.join().map_err(|_|"capture thread failed")?; result }
@@ -290,12 +336,20 @@ mod tests {
         assert_eq!(base64(b"foo"),"Zm9v");
     }
     #[test]
+    fn toolbar_does_not_prove_editor_rendered(){
+        let rect=[6,75,800,350];
+        let toolbar=|x,y|Ok((y<75 || x<7 || x>=806 || y>=425) as u32);
+        assert!(has_content(840,460,toolbar).unwrap());
+        assert!(!check_editor(rect,toolbar).unwrap());
+        assert!(check_editor(rect,|x,y|Ok((y<93 && x>120 && x<220) as u32)).unwrap());
+    }
+    #[test]
     fn synthetic_png() {
         #[link(name="gdi32")]
         extern "system" { fn SetPixelV(dc:H,x:i32,y:i32,color:u32)->i32; }
-        let png=render_bitmap(2,2,|dc|Ok(unsafe{
+        let png=render_bitmap(2,2,None,None,|dc|Ok(unsafe{
             SetPixelV(dc,0,0,0x0000ff)!=0 && SetPixelV(dc,1,1,0xff0000)!=0
         })).unwrap().unwrap();
-        assert!(png.starts_with("iVBORw0KGgo"));
+        assert!(png.png.starts_with("iVBORw0KGgo"));
     }
 }

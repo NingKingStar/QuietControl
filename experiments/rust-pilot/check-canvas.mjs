@@ -1,3 +1,4 @@
+import {checkReadOnly} from './read-only-cases.mjs';
 import assert from 'node:assert/strict';
 import {cpSync,copyFileSync,readFileSync,existsSync} from 'node:fs';
 import {join,basename} from 'node:path';
@@ -29,19 +30,12 @@ await exercise('',async({call,launch,checked,stop})=>{
         assert(near(128,left) && near(240,[248,250,252]) && near(352,[217,77,55]),
             'Unexpected canvas layout or color');
     }
-    for(const [name,args] of [['desktop_click',{}],['desktop_drag',{endX:150,endY:150}]]){
-        await image([24,101,199]);
-        assert(!existsSync(receipt));
-        await checked(exe);
-        const result=await call(name,{window,x:128,y:150,...args},true);
-        assert(result.uncertain,JSON.stringify(result));
-        const detail=JSON.parse(result.error);
-        assert.equal(detail.dispatched,false);
-        assert.equal(detail.phase,'preflight');
-        assert.match(detail.readbackError,/Tk/);
-    }
+    const check=()=>checked(exe);
+    await checkReadOnly({call,window,x:128,y:150,reason:/Tk/,check,
+        capture:()=>image([24,101,199]),noInput:()=>assert(!existsSync(receipt)),
+        inspect:async()=>{await check();return call('inspect_window',{window,refreshKnown:false});}});
     await image([24,101,199]);
     await stop();
     assert(!existsSync(receipt));
-    console.log('PASS Tk Canvas: verified PNG, unsafe click and drag both refused before dispatch');
+    console.log('PASS Tk Canvas: verified PNG, click, drag, type and plan refused before dispatch');
 });

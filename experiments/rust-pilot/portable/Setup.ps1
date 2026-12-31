@@ -2,6 +2,10 @@
 [CmdletBinding()]
 param([ValidateSet('Check','Menu','Json','Toml')][string]$Client='Check')
 $ErrorActionPreference='Stop'
+if($PSVersionTable.PSEdition -eq 'Desktop'){
+    # Keep the inbox hash command even under a PowerShell 7 parent process.
+    Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1" -Scope Local
+}
 $utf8=[Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding=$utf8
 if(![Environment]::Is64BitOperatingSystem){throw '需要 Windows x64。'}
@@ -47,7 +51,7 @@ foreach($name in $entries.Keys){
         if(($rows.id -join ',') -ne '1,2,3' -or $rows[0].result.serverInfo.name -ne $name -or $rows[2].result.isError){throw "$name 握手失败。"}
         $state=$rows[2].result.content[0].text | ConvertFrom-Json
         if($name -eq 'quiet-desktop'){
-            if($state.mode -ne 'idle' -or $state.pid -ne 0 -or $rows[1].result.tools.Count -ne 10){throw '桌面自检失败。'}
+            if($state.mode -ne 'idle' -or $state.pid -ne 0 -or ($rows[1].result.tools | Where-Object { $_.name -ne 'desktop_scroll' } | Measure-Object).Count -ne 10 -or $rows[1].result.tools.Count -gt 11){throw '桌面自检失败。'}
         }else{
             if($state.active -or $state.privateStation -or $rows[1].result.tools.Count -ne 7){throw '浏览器自检失败。'}
             if(!$state.engine){$entriesToRemove=$true}
@@ -61,6 +65,9 @@ foreach($name in $entries.Keys){
 $runtime=Find-WebRuntime
 if(!$runtime -and $Client -eq 'Menu'){
     if((Read-Host '缺少 WebView2。现在联网运行微软安装程序吗？输入 Y 同意，回车跳过') -eq 'Y'){
+        if($PSVersionTable.PSEdition -eq 'Desktop'){
+            Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1" -Scope Local
+        }
         $setup="$PSScriptRoot\MicrosoftEdgeWebview2Setup.exe"
         $sig=Get-AuthenticodeSignature -LiteralPath $setup
         if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation,*'){throw '无法验证微软签名。'}

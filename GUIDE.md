@@ -11,15 +11,26 @@
 1. 先检查客户端已有 Skill、插件和 MCP 服务，包含项目级、禁用和待审核项。已正常接入时复用。若有不同来源的同名服务或插件，先核对并保留，不重复注册。不要向客户端发送密钥。
 2. 在仓库根目录运行 Windows PowerShell 的 `.\install.ps1`。优先显式指定下表中的客户端。安装器从 GitHub Releases 下载仓库固定版本，校验 SHA256，运行空闲自检，将程序放入 `%LOCALAPPDATA%\QuietControl\rust\current`，并将 quiet-desktop 和 quiet-web 安装到客户端技能目录。缺少 WebView2 时仅输出桌面服务，征得用户同意后可运行 current 里的 Setup.cmd 安装运行时，再重新运行安装器。
 3. 根据客户端完成注册。保留所有其他配置，不以生成的片段覆盖配置文件。只有客户端明确支持的目录才安装技能。
-4. 刷新客户端或开启新会话，核实技能能被发现，检查 quiet-desktop 的 10 个工具和 quiet-web 的 7 个工具。调用 desktop_status、web_status 核对空闲状态。自检不启动应用、不触发项目授权或 UAC。仅导出配置时不能声称已接通。
+4. 刷新客户端或开启新会话，核实技能能被发现，检查 quiet-desktop 和 quiet-web 的工具列表。已发布的旧桌面版本有 10 个工具，桌面预览版 6 的项目模式增加 desktop_scroll，共 11 个。网页服务有 7 个工具。调用 desktop_status、web_status 核对空闲状态。自检不启动应用、不触发项目授权或 UAC。仅导出配置时不能声称已接通。
 
 | 客户端 | 安装参数与动作 |
 |---|---|
 | Kettu | `-Client Kettu`。AI 先用 list_mcp_servers 查重，核对已有配置。说明待添加服务、命令及作用范围后，将输出的 mcpServers 拆成每次仅含一个服务的 JSON，用 add_mcp_server 添加缺少的条目，按用户授权范围操作。用 check_mcp_server 逐项验证。不得自行开启禁用项或绕过审核。 |
 | Codex CLI、Claude Code | `-Client Codex` 或 `-Client Claude`。使用相应 CLI 注册到用户范围。CLI 不可用时按下方导出配置并通过客户端完成接入。 |
+| VS Code、Cursor | `-Client VSCode` 或 `-Client Cursor`。脚本校验两份技能文件，分别使用用户目录下的 `.copilot/skills` 和 `.cursor/skills`，已有共享技能时优先复用。另需把输出的 MCP 配置合并到相应客户端。 |
 | 其他本机客户端 | 按下表指定客户端。脚本生成配置，由 AI 按客户端支持的方式合并并验证。只有 MCP 的客户端使用 `-Mode MCP`。无法操作客户端配置时明确标注待接入。 |
 
-仅安装操作指引用 `-Mode Skill`，需已有对应 MCP。仅生成服务配置用 `-Mode MCP`。离线安装可加 `-Archive 已下载的ZIP路径`，仍会验证哈希。更新仓库后重新执行可升级安装器管理的未修改版本，保留旧目录备份。与仓库旧版完全一致的独立桌面 Skill 会在完整安装时备份后迁移，自定义副本或其他旧服务需单独核对。升级前关闭自己的任务并退出服务。
+仅安装操作指引用 `-Mode Skill`，需已有对应 MCP。仅生成服务配置用 `-Mode MCP`。离线安装可加 `-Archive 已下载的ZIP路径`，仍会验证哈希。更新仓库后可指定新版 ZIP 升级安装器管理的未修改版本，保留旧目录备份。与仓库旧版完全一致的独立桌面 Skill 会在完整安装时备份后迁移，自定义副本或其他旧服务需单独核对。升级前关闭自己的任务并退出服务。
+
+### 升级与回退
+
+首次在线安装默认下载[预览版 6](https://github.com/NingKingStar/QuietControl/releases/tag/rust-v0.1.0-preview.6)，包含桌面服务 preview.6 和网页服务 preview.5。已经选定版本的安装会继续使用原版本。要明确升级，请先更新源码，下载发布页的 `QuietControl-Rust-win-x64-preview.6.zip`，退出相关服务，在原安装命令中加上 `-Archive` 和该 ZIP 的完整路径。保留原客户端和模式参数。不要重复注册已有服务。
+
+显式传入 `-Archive` 也可以退回安装器信任的旧版本。成功后会记住本次选择，重复运行时先核对对应缓存。选中的离线包缺失或损坏时，请重新提供同版本可信 ZIP。不要自行修改哈希、移动安装目录或删除恢复记录。
+
+如果安装被中断，在相同账户下使用同一客户端和安装方式重试。安装器会先核对未结束的替换及备份。遇到锁定文件，先停止自己的任务、退出本次服务。提示已有自定义文件或恢复记录不一致时，保留现场并核对，避免覆盖修改。客户端注册部分成功时，再次运行会检查已有条目，保留禁用项与冲突项。
+
+如果注册中断，请先核对已写入的服务。Codex 和 Claude Code 每次添加后都会读回配置，重新执行时跳过已匹配的条目，只补缺项。遇到禁用、配置冲突或读回失败时停止，保留已有设置。文件校验完成后仍需在客户端核对工具和技能发现。
 
 ### 国产模型与客户端
 
@@ -42,7 +53,7 @@ qwen extensions install https://github.com/NingKingStar/QuietControl:quiet-contr
 
 **DeepSeek 与 GLM** 可复用已经配置好模型的编程助手，例如 [DeepSeek 的 OpenCode 接入](https://api-docs.deepseek.com/quick_start/agent_integrations/opencode/) 或 [智谱 GLM 的 Claude Code 接入](https://docs.bigmodel.cn/cn/coding-plan/best-practice/claude-code)。对应选择 `-Client OpenCode` 或 `-Client Claude`。若用户用的是国内 IDE，则按上表选择对应 IDE。不要替用户改模型提供商。
 
-**无法读图时**，先用 `inspect_window` 获取控件文字、状态和坐标，操作后回读控件或核对输出文件。自绘区域缺少有效控件时保留未验项，不猜测坐标。可在新对话测试“在内置练习窗口填入后台验收 67，计数加一，回读确认后关闭练习”。
+**无法读图时**，先用 `inspect_window` 获取控件文字、状态和坐标，操作后回读控件或核对输出文件。自绘区域缺少有效控件时保留未验项，不猜测坐标。Rust 版桌面服务先用 `desktop_status` 验证空闲，再隔离启动已获授权的测试项目。Rust 内置离线示例由网页服务提供，调用 `web_start` 并将 `url` 设为 `demo`，首次会请求 UAC。
 
 ### 旧版原生插件
 

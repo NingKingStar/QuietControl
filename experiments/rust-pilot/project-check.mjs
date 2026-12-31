@@ -11,7 +11,9 @@ import {createInterface} from 'node:readline';
 import {setTimeout as wait} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {observe} from '../../tests/observe.mjs';
+import {verifyFormSize} from './form-image.mjs';
 import {createSampler} from './duel-sampler.mjs';
+import {verifyOwner} from './project-process.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
 const root=realpathSync(resolve(here,'../..'));
@@ -88,20 +90,21 @@ async function released(pid){
 }
 function verifyProcess(exe,server,target,child){
   assert.equal(hash(target),binaries.get(target));
-  const check=String.raw`$ErrorActionPreference='Stop'
+  const check=verifyOwner+String.raw`$ErrorActionPreference='Stop'
     $s=[int]$env:QC_VERIFY_SERVICE
     $p=[int]$env:QC_VERIFY_CHILD
     $rows=Get-CimInstance Win32_Process -Filter ("ProcessId=$s OR ProcessId=$p")
     $service=$rows | Where-Object ProcessId -eq $s
     $app=$rows | Where-Object ProcessId -eq $p
     if($service.ParentProcessId -ne [int]$env:QC_VERIFY_PARENT -or $service.ExecutablePath -ne $env:QC_VERIFY_EXE -or
-       $service.CommandLine -cnotmatch $env:QC_VERIFY_MODE -or $app.ParentProcessId -ne $s -or
+       $service.CommandLine -cnotmatch $env:QC_VERIFY_MODE -or
        $app.CreationDate -lt $service.CreationDate -or $app.ExecutablePath -ne $env:QC_VERIFY_TARGET -or
        $app.CommandLine.Trim() -cne ('"'+$env:QC_VERIFY_TARGET+'"')){throw 'Unexpected server, process or command line'}
+    $null=Get-VerifiedOwner $service $app ($env:QC_VERIFY_REMOTE -eq 'yes')
     Start-Sleep -Milliseconds 380`;
   execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',check],{
     windowsHide:true,timeout:12000,env:{...process.env,QC_VERIFY_SERVICE:String(server),QC_VERIFY_CHILD:String(child),
-      QC_VERIFY_PARENT:String(process.pid),QC_VERIFY_EXE:exe,QC_VERIFY_TARGET:target,
+      QC_VERIFY_PARENT:String(process.pid),QC_VERIFY_EXE:exe,QC_VERIFY_TARGET:target,QC_VERIFY_REMOTE:exe===rust?'yes':'no',
       QC_VERIFY_MODE:exe===rust?'\\s--mcp-desktop\\s+--interactive\\s+--project\\s*$':'\\s--mcp-desktop\\s+--interactive\\s*$'}
   });
 }
@@ -210,7 +213,7 @@ async function session(exe,verify,body) {
     assert(init.serverInfo);
     await rpc('notifications/initialized',{},true);
     const {tools}=await rpc('tools/list',{});
-    assert.equal(tools.length,10);
+    assert.equal(tools.length,exe===rust&&tools.some(t=>t.name==='desktop_scroll')?11:10);
     const schema=tools.find(x=>x.name==='desktop_start').inputSchema;
     if(exe===rust) assert.deepEqual(schema.properties.mode.enum,['app','existing']);
     await idle();
@@ -283,7 +286,9 @@ async function review(s){
   assert(shot.type==='image' && shot.mimeType==='image/png');
   const png=Buffer.from(shot.data,'base64');
   assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[600,240]);
+  const clientSize=page.clientSize===undefined?[600,240]:page.clientSize;
+  verifyFormSize(clientSize);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],clientSize);
   writeFileSync(join(run,'review-'+pid+'.png'),png,{flag:'wx'});
   const fresh=await s.call('inspect_window',{window});
   assert(!fresh.scope,'Image must end the refresh chain');

@@ -546,7 +546,8 @@ pub unsafe fn run() {
     }
     let start = Instant::now();
     if let [mode, id] = args.as_slice() {
-        if mode == "--retain" && valid(id) {
+        if matches!(mode.as_str(), "--retain" | "--hold-form") && valid(id) {
+            let seconds = if mode == "--hold-form" { 145 } else { 240 };
             let name = wide(&format!("QCProbe-{id}"));
             let station = handle(OpenWindowStationW(name.as_ptr(), 0, WINSTA_READATTRIBUTES));
             verify_station(station);
@@ -556,7 +557,7 @@ pub unsafe fn run() {
                 .unwrap()
                 .join(format!("release-{id}"));
             println!("holding existing noninteractive station as unprivileged user");
-            while start.elapsed() < Duration::from_secs(240) && !stop.exists() {
+            while start.elapsed() < Duration::from_secs(seconds) && !stop.exists() {
                 sleep(Duration::from_millis(200));
             }
             check(CloseWindowStation(station));
@@ -569,6 +570,14 @@ pub unsafe fn run() {
         std::process::exit(124);
     });
     match args.as_slice() {
+        [mode, station, engine, key]
+            if mode == "--offline-form"
+                && valid(station)
+                && valid(key)
+                && matches!(engine.as_str(), "electron" | "chrome") =>
+        {
+            offline::run_form(station, engine, key)
+        }
         [mode, station]
             if matches!(mode.as_str(), "--chrome-test" | "--chrome-reversed")
                 && (valid(station) || station == "desktop") =>

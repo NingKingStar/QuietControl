@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-TESTKEY'; base-uri 'none'; form-action 'none'">
+<title>QuietControl TESTKEY</title>
+<style>
+html {height:100%;background:linear-gradient(to right,#dc4820 50%,#2468d0 50%)}
+html.saved {background:linear-gradient(to left,#dc4820 50%,#2468d0 50%)}
+body {margin:8px}
+input,button,output {font:16px sans-serif}
+input {width:215px}
+output {color:white}
+</style>
+<input aria-label="编号" autocomplete="off"><button>保存</button><output></output>
+<script nonce="TESTKEY">
+const input = document.querySelector("input"), receipt = document.querySelector("output");
+let count=0;
+input.addEventListener("input", e => {if (e.isTrusted) input.dataset.received="yes"});
+document.querySelector("button").addEventListener("click", e => {
+  if (!e.isTrusted || input.dataset.received!=="yes" || !input.value) return;
+  receipt.textContent=String(++count)+" "+input.value;
+  document.documentElement.classList.add("saved");
+});
+</script>
